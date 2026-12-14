@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mô phỏng iPhone 11 Pro — CPU Thermal &amp; Overload</title>
+  <title>iPhone Duo 3D — Mô phỏng Gập Mở &amp; RNG Sọc Màn OLED</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --background: #0b0e14;
+      --background: #090b10;
       --foreground: #f3f4f6;
       --muted-foreground: #9ca3af;
-      --card: #131822;
+      --card: #121620;
       --card-border: rgba(255, 255, 255, 0.11);
       --border: rgba(255, 255, 255, 0.16);
       --primary: #3b82f6;
@@ -21,12 +21,12 @@
     }
 
     html.light {
-      --background: #f8fafc;
+      --background: #f3f5f8;
       --foreground: #0f172a;
       --muted-foreground: #64748b;
       --card: #ffffff;
-      --card-border: rgba(15, 23, 42, 0.1);
-      --border: rgba(15, 23, 42, 0.16);
+      --card-border: rgba(15, 23, 42, 0.09);
+      --border: rgba(15, 23, 42, 0.15);
       --primary: #2563eb;
       --primary-foreground: #ffffff;
       --success: #16a34a;
@@ -41,1111 +41,2109 @@
     }
   </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col justify-center p-4 sm:p-6 select-none transition-colors duration-200">
-  <main class="w-full max-w-2xl mx-auto space-y-3">
-    <!-- Header -->
-    <div class="flex items-center justify-between gap-2">
+<body class="antialiased min-h-screen flex flex-col justify-center p-3 sm:p-6 select-none transition-colors duration-200">
+  <main class="w-full max-w-4xl mx-auto space-y-3">
+    <!-- Studio Header -->
+    <div class="flex items-center justify-between gap-3">
       <div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">
-          iPhone 11 Pro — Mô phỏng Nhiệt &amp; Quá tải CPU
+        <h1 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
+          iPhone Duo 3D — Interactive Foldable Studio
         </h1>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Kéo thanh trượt vượt 80% để thử nghiệm giảm xung nhiệt (Thermal Throttling) và phát nổ ở 105°C.
+          Kéo trên khung hình để xoay 3D 360° · Mở tới 170°–180° có tỉ lệ RNG tự nhảy sọc OLED · Bẻ quá 185° gây vỡ kính UTG.
         </p>
       </div>
       <button
         id="theme-btn"
         type="button"
-        title="Đổi giao diện Sáng / Tối"
-        class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0 cursor-pointer"
+        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0 cursor-pointer"
       >
         Sáng / Tối
       </button>
     </div>
 
-    <!-- Main Widget Container -->
-    <div class="p-3.5 sm:p-4 rounded-xl border border-[var(--card-border)] bg-[var(--card)] shadow-lg space-y-3 min-w-0">
-      <!-- Control Row -->
-      <div class="flex items-center gap-2.5 pb-3 border-b border-[var(--card-border)] text-xs sm:text-sm">
-        <label for="cpu-slider" class="text-[var(--muted-foreground)] font-medium shrink-0">
-          CPU Load
-        </label>
-        <input
-          id="cpu-slider"
-          type="range"
-          min="0"
-          max="100"
-          value="18"
-          class="flex-1 min-w-0 accent-[var(--primary)] cursor-pointer h-5 disabled:opacity-40 disabled:cursor-not-allowed"
-        />
-        <span id="cpu-readout" class="font-mono font-semibold tabular-nums w-11 text-right shrink-0 text-[var(--foreground)]">
-          18%
-        </span>
-        <button
-          id="reset-btn"
-          type="button"
-          class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium shrink-0 transition-all active:scale-95 cursor-pointer"
-        >
-          Khôi phục
+    <!-- 3D WebGL2 Studio Stage -->
+    <div
+      id="viewport-box"
+      class="relative w-full overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[var(--card)] shadow-xl"
+      style="height: 480px; touch-action: none;"
+    >
+      <canvas id="gl-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- Top-Left Status & RNG Telemetry -->
+      <div class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1 max-w-[62%]">
+        <div class="px-3 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight">iPhone Duo</span>
+            <span id="angle-badge" class="font-mono font-semibold tabular-nums text-[var(--primary)]">154°</span>
+            <span id="fold-count-badge" class="font-mono tabular-nums text-[var(--muted-foreground)]">Lần mở: 1</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="state-dot" class="inline-block w-2 h-2 rounded-full shrink-0" style="background: var(--success);"></span>
+            <span id="state-text" class="truncate font-medium" style="color: var(--success);">Màn OLED bình thường</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right Finishes (Silver White & Midnight Black + Natural) & RNG Rate -->
+      <div class="absolute top-3 right-3 flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs shadow-sm">
+        <button type="button" data-finish="silver" title="Trắng Bạc (Silver White)" class="finish-btn w-4 h-4 rounded-full border border-slate-400/80 ring-2 ring-[var(--primary)] cursor-pointer transition-transform active:scale-90" style="background: linear-gradient(135deg,#f8fafc,#cbd5e1);"></button>
+        <button type="button" data-finish="midnight" title="Đen Midnight (Space Black)" class="finish-btn w-4 h-4 rounded-full border border-white/40 cursor-pointer transition-transform active:scale-90" style="background: linear-gradient(135deg,#333b48,#141820);"></button>
+        <button type="button" data-finish="natural" title="Titan Tự nhiên" class="finish-btn w-4 h-4 rounded-full border border-white/50 cursor-pointer transition-transform active:scale-90" style="background: linear-gradient(135deg,#c2bcb3,#857f76);"></button>
+        <span class="w-px h-3.5 bg-[var(--border)] mx-0.5"></span>
+        <button id="rng-btn" type="button" title="Tỉ lệ ngẫu hứng tự sọc màn khi mở tới 170°–180°" class="px-1 font-mono font-semibold text-[var(--foreground)] cursor-pointer hover:opacity-80">
+          RNG: 40%
         </button>
       </div>
 
-      <!-- Compact Telemetry Strip -->
-      <div class="grid grid-cols-3 gap-2.5 text-xs">
-        <div class="px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)] min-w-0">
-          <div class="text-[var(--muted-foreground)] truncate">Nhiệt độ</div>
-          <div id="temp-readout" class="font-mono font-bold tabular-nums text-sm sm:text-base mt-0.5 truncate">
-            33.5°C
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-[var(--border)] mt-1.5 overflow-hidden">
-            <div id="temp-bar" class="h-full transition-all duration-100" style="width: 18%; background: var(--success);"></div>
-          </div>
-        </div>
-
-        <div class="px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)] min-w-0">
-          <div class="text-[var(--muted-foreground)] truncate">Hiệu năng</div>
-          <div id="fps-readout" class="font-mono font-bold tabular-nums text-sm sm:text-base mt-0.5 truncate">
-            60 FPS
-          </div>
-          <div class="w-full h-1.5 rounded-full bg-[var(--border)] mt-1.5 overflow-hidden">
-            <div id="fps-bar" class="h-full transition-all duration-100" style="width: 100%; background: var(--primary);"></div>
-          </div>
-        </div>
-
-        <div class="px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--background)] min-w-0">
-          <div class="text-[var(--muted-foreground)] truncate">Trạng thái</div>
-          <div id="status-readout" class="font-semibold text-sm sm:text-base mt-0.5 truncate" style="color: var(--success);">
-            Ổn định
-          </div>
-          <div id="chip-sub" class="text-[var(--muted-foreground)] truncate mt-0.5">
-            A13 Bionic
-          </div>
-        </div>
+      <!-- Bottom-Left Camera Presets -->
+      <div class="absolute bottom-3 left-3 flex items-center gap-1 px-1.5 py-1 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs shadow-sm">
+        <button type="button" data-cam="hero" class="cam-btn px-2.5 py-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition">3D</button>
+        <button type="button" data-cam="front" class="cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">Màn trong</button>
+        <button type="button" data-cam="back" class="cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">Mặt lưng</button>
+        <button type="button" data-cam="closed" class="cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">Gập đôi</button>
       </div>
 
-      <!-- Interactive Simulation Canvas -->
-      <div id="stage-wrap" class="relative w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--background)]" style="height: 290px;">
-        <canvas id="sim-canvas" class="block w-full h-full"></canvas>
+      <!-- Bottom-Right Audio & Repair Controls -->
+      <div class="absolute bottom-3 right-3 flex items-center gap-1.5">
+        <button
+          id="audio-btn"
+          type="button"
+          class="px-2.5 py-1 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition"
+        >
+          Âm: Bật
+        </button>
+        <button
+          id="repair-btn"
+          type="button"
+          class="hidden px-3 py-1 rounded-xl border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-md cursor-pointer transition active:scale-95"
+        >
+          Fix sọc màn
+        </button>
       </div>
+    </div>
+
+    <!-- Hinge Control Bar -->
+    <div class="p-3 sm:p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--card)] shadow-sm flex items-center gap-3 text-xs sm:text-sm">
+      <button
+        id="auto-fold-btn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium shrink-0 cursor-pointer transition active:scale-95"
+      >
+        Gập lại
+      </button>
+      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+        <input
+          id="fold-slider"
+          type="range"
+          min="0"
+          max="198"
+          step="0.5"
+          value="154"
+          class="w-full accent-[var(--primary)] cursor-pointer h-4"
+        />
+        <div class="flex justify-between text-xs text-[var(--muted-foreground)] leading-none">
+          <span>0° Đóng</span>
+          <span>90°</span>
+          <span style="color: var(--warning);">170°–180° (Vùng RNG sọc)</span>
+          <span style="color: var(--error);">198° Bẻ gãy!</span>
+        </div>
+      </div>
+      <button
+        id="reset-all-btn"
+        type="button"
+        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium shrink-0 cursor-pointer transition active:scale-95"
+      >
+        Khôi phục
+      </button>
     </div>
   </main>
 
   <script>
     (() => {
-      const slider = document.getElementById('cpu-slider');
-      const cpuReadout = document.getElementById('cpu-readout');
-      const tempReadout = document.getElementById('temp-readout');
-      const fpsReadout = document.getElementById('fps-readout');
-      const statusReadout = document.getElementById('status-readout');
-      const chipSub = document.getElementById('chip-sub');
-      const tempBar = document.getElementById('temp-bar');
-      const fpsBar = document.getElementById('fps-bar');
-      const resetBtn = document.getElementById('reset-btn');
-      const themeBtn = document.getElementById('theme-btn');
-      const stageWrap = document.getElementById('stage-wrap');
-      const canvas = document.getElementById('sim-canvas');
-      const ctx = canvas.getContext('2d');
+      // Default to crisp studio light mode matching Apple product photography, toggleable anytime
+      document.documentElement.classList.add('light');
 
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        document.documentElement.classList.add('light');
+      const viewportBox = document.getElementById('viewport-box');
+      function updateViewportHeight() {
+        const h = Math.max(360, Math.min(680, window.innerHeight - 170));
+        viewportBox.style.height = h + 'px';
+      }
+      updateViewportHeight();
+      window.addEventListener('resize', updateViewportHeight);
+
+      const canvas = document.getElementById('gl-canvas');
+      const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true });
+      if (!gl) {
+        viewportBox.innerHTML = '<div class="flex items-center justify-center h-full text-xs p-4">Trình duyệt không hỗ trợ WebGL2.</div>';
+        return;
       }
 
+      const foldSlider = document.getElementById('fold-slider');
+      const angleBadge = document.getElementById('angle-badge');
+      const foldCountBadge = document.getElementById('fold-count-badge');
+      const stateDot = document.getElementById('state-dot');
+      const stateText = document.getElementById('state-text');
+      const autoFoldBtn = document.getElementById('auto-fold-btn');
+      const repairBtn = document.getElementById('repair-btn');
+      const resetAllBtn = document.getElementById('reset-all-btn');
+      const rngBtn = document.getElementById('rng-btn');
+      const audioBtn = document.getElementById('audio-btn');
+      const themeBtn = document.getElementById('theme-btn');
+      const finishBtns = document.querySelectorAll('.finish-btn');
+      const camBtns = document.querySelectorAll('.cam-btn');
+
+      let isLightTheme = document.documentElement.classList.contains('light');
       themeBtn.addEventListener('click', () => {
         document.documentElement.classList.toggle('light');
-        syncTheme();
+        isLightTheme = document.documentElement.classList.contains('light');
       });
 
-      const CRITICAL_TEMP = 105.0;
-      const INITIAL_LOAD = 18;
-      const INITIAL_TEMP = 33.5;
+      // 1. Web Audio
+      let audioCtx = null;
+      let soundEnabled = true;
 
-      const state = {
-        cpuLoad: INITIAL_LOAD,
-        temp: INITIAL_TEMP,
-        fps: 60,
-        battery: 94,
-        exploded: false,
-        flashAlpha: 0,
-        shakeMag: 0,
-        restoreGlow: 0,
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playDetentClick(freq = 210, dur = 0.04, vol = 0.11) {
+        const ctxA = ensureAudio();
+        if (!ctxA) return;
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctxA.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(60, ctxA.currentTime + dur);
+        gain.gain.setValueAtTime(vol, ctxA.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctxA.currentTime + dur);
+        osc.connect(gain).connect(ctxA.destination);
+        osc.start();
+        osc.stop(ctxA.currentTime + dur);
+      }
+
+      function playStripeZapSound() {
+        const ctxA = ensureAudio();
+        if (!ctxA) return;
+        const now = ctxA.currentTime;
+        const osc = ctxA.createOscillator();
+        const gain = ctxA.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1950, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(gain).connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + 0.10);
+      }
+
+      function playGlassCrackSound(intensity = 1.0) {
+        const ctxA = ensureAudio();
+        if (!ctxA) return;
+        const now = ctxA.currentTime;
+        const len = Math.floor(ctxA.sampleRate * 0.24);
+        const buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.exp(-i / (ctxA.sampleRate * 0.04));
+          const pop = (i % 620 < 22) ? 1.8 : 1.0;
+          data[i] = (Math.random() * 2 - 1) * env * pop;
+        }
+        const noise = ctxA.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(3300, now);
+        filter.Q.setValueAtTime(1.5, now);
+
+        const gain = ctxA.createGain();
+        gain.gain.setValueAtTime(Math.min(0.42, 0.25 * intensity), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+
+        noise.connect(filter).connect(gain).connect(ctxA.destination);
+        noise.start(now);
+      }
+
+      audioBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        audioBtn.textContent = soundEnabled ? 'Âm: Bật' : 'Âm: Tắt';
+      });
+
+      // 2. Finishes
+      const FINISHES = {
+        silver: {
+          frame: [0.85, 0.86, 0.88],
+          backGlass: [0.92, 0.93, 0.94],
+          visor: [0.90, 0.91, 0.93],
+          logoColor: 'rgba(155, 162, 172, 0.95)'
+        },
+        midnight: {
+          frame: [0.20, 0.23, 0.28],
+          backGlass: [0.16, 0.19, 0.24],
+          visor: [0.10, 0.12, 0.16],
+          logoColor: 'rgba(18, 22, 29, 0.95)'
+        },
+        natural: {
+          frame: [0.66, 0.63, 0.59],
+          backGlass: [0.58, 0.55, 0.51],
+          visor: [0.52, 0.49, 0.46],
+          logoColor: 'rgba(72, 68, 63, 0.95)'
+        }
+      };
+
+      let currentFinishKey = 'silver';
+      let currentFinish = FINISHES.silver;
+
+      // 3. Simulation & RNG State
+      const HYPER_LIMIT_DEG = 185.0;
+      const RNG_RATES = [0.40, 0.70, 1.00, 0.20, 0.0];
+      let rngRateIdx = 0;
+
+      const sim = {
+        targetAngle: 154,
+        angle: 16,
+        angVel: 0,
+        rngChance: RNG_RATES[0],
+        rngArmed: true,
+        rngTriggerAngle: 171 + Math.random() * 8.8,
+        idleRngTimer: 0,
+        unfoldCount: 1,
+        hasStripes: false,
+        glassCracked: false,
+        severity: 0,
+        inkSpread: 0,
+        shake: 0,
         time: 0,
-        benchAngle: 0,
-        benchAccum: 0,
-        history: [],
-        historyAccum: 0,
-        particles: [],
-        debris: [],
-        shockwaves: [],
-        cracksFront: [],
-        cracksBack: []
+        wasClosedSnap: false,
+        wasFlatSnap: false,
+        stripeLines: [],
+        crackBranches: [],
+        inkBlobs: []
       };
 
-      const theme = {
-        isLight: false,
-        fg: '#f3f4f6',
-        muted: '#9ca3af',
-        border: 'rgba(255,255,255,0.12)',
-        primary: '#3b82f6',
-        success: '#22c55e',
-        warning: '#f59e0b',
-        error: '#ef4444'
-      };
-
-      function syncTheme() {
-        const docEl = document.documentElement;
-        const cs = getComputedStyle(docEl);
-        theme.isLight = docEl.classList.contains('light');
-        const read = (prop, fallback) => {
-          const v = cs.getPropertyValue(prop).trim();
-          return v || fallback;
-        };
-        theme.fg = read('--foreground', theme.isLight ? '#0f172a' : '#f3f4f6');
-        theme.muted = read('--muted-foreground', theme.isLight ? '#64748b' : '#9ca3af');
-        theme.border = read('--card-border', theme.isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)');
-        theme.primary = read('--primary', '#3b82f6');
-        theme.success = read('--success', '#22c55e');
-        theme.warning = read('--warning', '#f59e0b');
-        theme.error = read('--error', '#ef4444');
-      }
-
-      syncTheme();
-
-      let viewW = 360;
-      let viewH = 290;
-
-      function resizeCanvas() {
-        const rect = stageWrap.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        viewW = Math.max(260, rect.width);
-        viewH = Math.max(240, rect.height);
-        canvas.width = Math.round(viewW * dpr);
-        canvas.height = Math.round(viewH * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      new ResizeObserver(resizeCanvas).observe(stageWrap);
-      resizeCanvas();
-
-      for (let i = 0; i < 60; i++) {
-        state.history.push({ temp: INITIAL_TEMP, fps: 60 });
-      }
-
-      slider.addEventListener('input', (e) => {
-        if (state.exploded) return;
-        state.cpuLoad = Number(e.target.value);
-        cpuReadout.textContent = `${state.cpuLoad}%`;
+      rngBtn.addEventListener('click', () => {
+        rngRateIdx = (rngRateIdx + 1) % RNG_RATES.length;
+        sim.rngChance = RNG_RATES[rngRateIdx];
+        rngBtn.textContent = sim.rngChance === 0 ? 'RNG: Tắt' : `RNG: ${Math.round(sim.rngChance * 100)}%`;
+        sim.rngArmed = true;
+        sim.rngTriggerAngle = 170.2 + Math.random() * 9.5;
+        playDetentClick(340, 0.03, 0.08);
       });
 
-      function buildCrackPaths(originX, originY, w, h, branches) {
-        const paths = [];
-        for (let i = 0; i < branches; i++) {
-          const baseAngle = (Math.PI * 2 * i) / branches + (Math.random() - 0.5) * 0.45;
-          let cx = originX;
-          let cy = originY;
+      function rollNextRngCycle() {
+        sim.rngArmed = true;
+        sim.rngTriggerAngle = 170.0 + Math.random() * 9.8;
+        sim.idleRngTimer = 0;
+      }
+
+      function triggerRngStripe() {
+        sim.hasStripes = true;
+        sim.shake = 0.25;
+        repairBtn.classList.remove('hidden');
+        playStripeZapSound();
+        if (navigator.vibrate) {
+          try { navigator.vibrate([25, 20, 45]); } catch (_) {}
+        }
+
+        const palette = [
+          '#00ff66', '#00ff80', '#22ff55',
+          '#ff18b0', '#ff44cc',
+          '#ffffff'
+        ];
+
+        const addCount = 1 + (Math.random() < 0.45 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);
+        for (let i = 0; i < addCount; i++) {
+          if (sim.stripeLines.length >= 28) break;
+          const nearCrease = Math.random() < 0.68;
+          const pos = nearCrease
+            ? 0.5 + (Math.random() - 0.5) * 0.14
+            : 0.10 + Math.random() * 0.80;
+          sim.stripeLines.push({
+            vertical: true,
+            pos: Math.max(0.05, Math.min(0.95, pos)),
+            width: 1.2 + Math.random() * 2.1,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            flickerFreq: 16 + Math.random() * 40,
+            flickerPhase: Math.random() * Math.PI * 2,
+            partial: false
+          });
+        }
+        oledDirty = true;
+      }
+
+      function triggerHyperFracture(targetSev) {
+        const wasCracked = sim.glassCracked;
+        sim.hasStripes = true;
+        sim.glassCracked = true;
+        sim.severity = Math.min(1.0, Math.max(sim.severity, targetSev));
+        sim.shake = 0.65;
+        repairBtn.classList.remove('hidden');
+
+        if (!wasCracked || targetSev > sim.severity + 0.1) {
+          playGlassCrackSound(0.7 + sim.severity * 0.5);
+          if (navigator.vibrate) {
+            try { navigator.vibrate([50, 25, 120]); } catch (_) {}
+          }
+        }
+
+        const palette = ['#00ff66', '#00ff88', '#ff11aa', '#ffffff', '#00e5ff', '#ff44cc'];
+        const wantStripes = Math.min(26, Math.floor(5 + sim.severity * 20));
+        while (sim.stripeLines.length < wantStripes) {
+          const isVert = Math.random() < 0.82;
+          const pos = isVert
+            ? 0.5 + (Math.random() - 0.5) * 0.24 * (0.5 + sim.severity)
+            : 0.12 + Math.random() * 0.76;
+          sim.stripeLines.push({
+            vertical: isVert,
+            pos: Math.max(0.05, Math.min(0.95, pos)),
+            width: isVert ? (1.2 + Math.random() * 2.5) : (1.0 + Math.random() * 1.6),
+            color: palette[Math.floor(Math.random() * palette.length)],
+            flickerFreq: 18 + Math.random() * 46,
+            flickerPhase: Math.random() * Math.PI * 2,
+            partial: !isVert && Math.random() < 0.55
+          });
+        }
+
+        const wantBlobs = Math.min(14, Math.floor(2 + sim.severity * 12));
+        while (sim.inkBlobs.length < wantBlobs) {
+          sim.inkBlobs.push({
+            x: 0.5 + (Math.random() - 0.5) * 0.04,
+            y: 0.08 + Math.random() * 0.84,
+            rx: 0.012 + Math.random() * 0.028 * (0.6 + sim.severity),
+            ry: 0.030 + Math.random() * 0.080 * (0.6 + sim.severity),
+            seed: Math.random() * 10
+          });
+        }
+
+        const wantCracks = Math.min(28, Math.floor(7 + sim.severity * 21));
+        while (sim.crackBranches.length < wantCracks) {
+          const startY = 0.05 + Math.random() * 0.90;
+          const startX = 0.5 + (Math.random() - 0.5) * 0.02;
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          let cx = startX, cy = startY;
+          let ang = (dir > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.2;
           const pts = [{ x: cx, y: cy }];
-          const steps = 4 + Math.floor(Math.random() * 4);
-          for (let s = 1; s <= steps; s++) {
-            const len = 14 + Math.random() * 22;
-            const ang = baseAngle + (Math.random() - 0.5) * 0.65;
-            cx = Math.max(4, Math.min(w - 4, cx + Math.cos(ang) * len));
-            cy = Math.max(4, Math.min(h - 4, cy + Math.sin(ang) * len));
+          const segs = 4 + Math.floor(Math.random() * 5);
+          for (let s = 0; s < segs; s++) {
+            const stepLen = 0.024 + Math.random() * 0.048 * (0.5 + sim.severity);
+            ang += (Math.random() - 0.5) * 0.68;
+            cx = Math.max(0.03, Math.min(0.97, cx + Math.cos(ang) * stepLen));
+            cy = Math.max(0.03, Math.min(0.97, cy + Math.sin(ang) * stepLen));
             pts.push({ x: cx, y: cy });
           }
-          paths.push(pts);
-        }
-        return paths;
-      }
-
-      function triggerExplosion() {
-        state.exploded = true;
-        state.fps = 0;
-        state.flashAlpha = 1.0;
-        state.shakeMag = 18;
-        slider.disabled = true;
-
-        resetBtn.style.background = 'var(--primary)';
-        resetBtn.style.color = 'var(--primary-foreground)';
-        resetBtn.style.borderColor = 'var(--primary)';
-
-        if (navigator.vibrate) {
-          try { navigator.vibrate([90, 40, 180]); } catch (_) {}
+          sim.crackBranches.push(pts);
         }
 
-        state.cracksFront = buildCrackPaths(62, 92, 102, 206, 9);
-        state.cracksBack = buildCrackPaths(60, 86, 102, 206, 10);
-
-        const layout = getStageLayout();
-        const centers = [
-          { x: layout.frontX + layout.pw * 0.58, y: layout.phoneY + layout.ph * 0.46 },
-          { x: layout.backX + layout.pw * 0.60, y: layout.phoneY + layout.ph * 0.43 }
-        ];
-
-        centers.forEach((c) => {
-          state.shockwaves.push({ x: c.x, y: c.y, r: 8, maxR: 185, alpha: 0.95 });
-        });
-
-        centers.forEach((c) => {
-          for (let i = 0; i < 28; i++) {
-            const ang = Math.random() * Math.PI * 2;
-            const spd = 35 + Math.random() * 165;
-            state.particles.push({
-              kind: i % 3 === 0 ? 'spark' : 'fire',
-              x: c.x + (Math.random() - 0.5) * 18,
-              y: c.y + (Math.random() - 0.5) * 24,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 35,
-              size: 5 + Math.random() * 14,
-              life: 0,
-              maxLife: 0.45 + Math.random() * 0.65
-            });
-          }
-
-          for (let i = 0; i < 11; i++) {
-            const ang = -Math.PI + Math.random() * Math.PI * 2;
-            const spd = 70 + Math.random() * 180;
-            state.debris.push({
-              kind: i === 0 ? 'ring' : (i % 2 === 0 ? 'glass' : 'metal'),
-              x: c.x + (Math.random() - 0.5) * 20,
-              y: c.y + (Math.random() - 0.5) * 26,
-              vx: Math.cos(ang) * spd,
-              vy: -Math.abs(Math.sin(ang) * spd) - 45,
-              rot: Math.random() * Math.PI * 2,
-              vrot: (Math.random() - 0.5) * 14,
-              size: 4 + Math.random() * 6,
-              alpha: 1
-            });
-          }
-        });
+        oledDirty = true;
       }
 
-      function restoreSimulation() {
-        state.exploded = false;
-        state.cpuLoad = INITIAL_LOAD;
-        state.temp = INITIAL_TEMP;
-        state.fps = 60;
-        state.battery = 94;
-        state.flashAlpha = 0;
-        state.shakeMag = 0;
-        state.restoreGlow = 1.0;
-        state.particles = [];
-        state.debris = [];
-        state.shockwaves = [];
-        state.cracksFront = [];
-        state.cracksBack = [];
+      function repairScreen(fullReset = false) {
+        sim.hasStripes = false;
+        sim.glassCracked = false;
+        sim.severity = 0;
+        sim.inkSpread = 0;
+        sim.shake = 0;
+        sim.stripeLines = [];
+        sim.crackBranches = [];
+        sim.inkBlobs = [];
+        rollNextRngCycle();
+        repairBtn.classList.add('hidden');
 
-        slider.disabled = false;
-        slider.value = String(INITIAL_LOAD);
-        cpuReadout.textContent = `${INITIAL_LOAD}%`;
-
-        resetBtn.style.background = '';
-        resetBtn.style.color = '';
-        resetBtn.style.borderColor = '';
-      }
-
-      resetBtn.addEventListener('click', restoreSimulation);
-
-      function getStageLayout() {
-        const showGraph = viewW >= 480;
-        const stageW = showGraph ? viewW * 0.58 : viewW;
-        const pw = 102;
-        const ph = 206;
-        const gap = Math.min(32, Math.max(16, (stageW - pw * 2) * 0.28));
-        const totalPhonesW = pw * 2 + gap;
-        const startX = Math.max(10, (stageW - totalPhonesW) * 0.5);
-        const phoneY = Math.max(20, (viewH - ph - 24) * 0.5);
-        return {
-          showGraph,
-          stageW,
-          pw,
-          ph,
-          frontX: startX,
-          backX: startX + pw + gap,
-          phoneY,
-          graphX: stageW + 8,
-          graphW: viewW - stageW - 20,
-          graphY: 22,
-          graphH: viewH - 46
-        };
-      }
-
-      function spawnAmbientParticles(dt, layout) {
-        const hotspots = [
-          { x: layout.frontX + layout.pw * 0.55, y: layout.phoneY + layout.ph * 0.45 },
-          { x: layout.backX + layout.pw * 0.62, y: layout.phoneY + layout.ph * 0.42 }
-        ];
-
-        if (state.exploded) {
-          hotspots.forEach((h) => {
-            if (Math.random() < dt * 36) {
-              state.particles.push({
-                kind: 'fire',
-                x: h.x + (Math.random() - 0.5) * 28,
-                y: h.y + (Math.random() - 0.5) * 30,
-                vx: (Math.random() - 0.5) * 22,
-                vy: -42 - Math.random() * 48,
-                size: 6 + Math.random() * 11,
-                life: 0,
-                maxLife: 0.45 + Math.random() * 0.45
-              });
-            }
-            if (Math.random() < dt * 22) {
-              state.particles.push({
-                kind: 'smoke',
-                x: h.x + (Math.random() - 0.5) * 34,
-                y: h.y - 12 + (Math.random() - 0.5) * 20,
-                vx: (Math.random() - 0.5) * 18,
-                vy: -28 - Math.random() * 32,
-                size: 10 + Math.random() * 16,
-                life: 0,
-                maxLife: 1.1 + Math.random() * 0.9
-              });
-            }
-            if (Math.random() < dt * 7) {
-              const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
-              const spd = 55 + Math.random() * 85;
-              state.particles.push({
-                kind: 'spark',
-                x: h.x + (Math.random() - 0.5) * 16,
-                y: h.y + (Math.random() - 0.5) * 16,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd,
-                size: 2.5,
-                life: 0,
-                maxLife: 0.35 + Math.random() * 0.35
-              });
-            }
-          });
-          return;
+        if (sim.targetAngle > 180) {
+          sim.targetAngle = 180;
+          foldSlider.value = '180';
         }
-
-        if (state.temp > 72) {
-          const intensity = Math.min(1, (state.temp - 72) / (CRITICAL_TEMP - 72));
-          hotspots.forEach((h) => {
-            if (Math.random() < dt * (5 + intensity * 18)) {
-              state.particles.push({
-                kind: 'smoke',
-                x: h.x + (Math.random() - 0.5) * 26,
-                y: layout.phoneY + 8 + Math.random() * (layout.ph - 16),
-                vx: (Math.random() - 0.5) * 15,
-                vy: -22 - Math.random() * 26,
-                size: 6 + Math.random() * 9 * (0.6 + intensity),
-                life: 0,
-                maxLife: 0.8 + Math.random() * 0.7
-              });
-            }
-            if (state.temp > 88 && Math.random() < dt * (4 + intensity * 16)) {
-              const ang = Math.random() * Math.PI * 2;
-              const spd = 40 + Math.random() * 75;
-              state.particles.push({
-                kind: 'spark',
-                x: h.x + (Math.random() - 0.5) * 32,
-                y: h.y + (Math.random() - 0.5) * 40,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 20,
-                size: 2.5,
-                life: 0,
-                maxLife: 0.25 + Math.random() * 0.3
-              });
-            }
-            if (state.temp > 96 && Math.random() < dt * 20) {
-              state.particles.push({
-                kind: 'fire',
-                x: h.x + (Math.random() - 0.5) * 22,
-                y: h.y + (Math.random() - 0.5) * 24,
-                vx: (Math.random() - 0.5) * 18,
-                vy: -38 - Math.random() * 35,
-                size: 5 + Math.random() * 7,
-                life: 0,
-                maxLife: 0.3 + Math.random() * 0.25
-              });
-            }
-          });
+        if (fullReset) {
+          sim.unfoldCount = 1;
+          sim.targetAngle = 154;
+          foldSlider.value = '154';
+          cam.targetYaw = -0.34;
+          cam.targetPitch = 0.22;
+          cam.targetDist = 3.65;
+          setActiveCamBtn('hero');
         }
+        playDetentClick(500, 0.06, 0.13);
+        oledDirty = true;
       }
 
-      function updateSimulation(dt) {
-        state.time += dt;
-        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.4);
-        if (state.restoreGlow > 0) state.restoreGlow = Math.max(0, state.restoreGlow - dt * 1.8);
+      repairBtn.addEventListener('click', () => repairScreen(false));
+      resetAllBtn.addEventListener('click', () => repairScreen(true));
 
-        if (!state.exploded) {
-          const L = state.cpuLoad;
-          let targetTemp;
-          if (L <= 75) {
-            targetTemp = 30 + Math.pow(L / 75, 1.22) * 46;
+      autoFoldBtn.addEventListener('click', () => {
+        ensureAudio();
+        if (sim.targetAngle > 60) {
+          sim.targetAngle = 0;
+          foldSlider.value = '0';
+        } else {
+          sim.targetAngle = 178;
+          foldSlider.value = '178';
+        }
+      });
+
+      foldSlider.addEventListener('input', (e) => {
+        ensureAudio();
+        sim.targetAngle = Number(e.target.value);
+      });
+
+      // 4. Camera Orbit
+      const cam = {
+        yaw: -0.34,
+        pitch: 0.22,
+        dist: 3.65,
+        targetYaw: -0.34,
+        targetPitch: 0.22,
+        targetDist: 3.65,
+        velYaw: 0,
+        velPitch: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      };
+
+      const CAM_PRESETS = {
+        hero:   { yaw: -0.34, pitch: 0.22, dist: 3.65 },
+        front:  { yaw: 0.0,   pitch: 0.04, dist: 3.35 },
+        back:   { yaw: Math.PI - 0.28, pitch: 0.16, dist: 3.50 },
+        closed: { yaw: 1.28,  pitch: 0.14, dist: 3.25, foldTo: 0 }
+      };
+
+      function setActiveCamBtn(id) {
+        camBtns.forEach((b) => {
+          if (b.dataset.cam === id) {
+            b.className = 'cam-btn px-2.5 py-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition';
           } else {
-            const overload = (L - 75) / 25;
-            targetTemp = 76 + overload * 64;
+            b.className = 'cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition';
           }
-
-          const rate = targetTemp > state.temp ? (0.28 + (L / 100) * 0.36) : 0.42;
-          state.temp += (targetTemp - state.temp) * rate * dt;
-          state.battery = Math.max(5, state.battery - (L > 65 ? dt * (L / 100) * 1.4 : 0));
-
-          let targetFps = 60;
-          if (state.temp > 55 && state.temp <= 75) {
-            targetFps = 60 - ((state.temp - 55) / 20) * 24;
-          } else if (state.temp > 75 && state.temp <= 95) {
-            targetFps = 36 - ((state.temp - 75) / 20) * 27;
-          } else if (state.temp > 95) {
-            targetFps = Math.max(2, 9 - ((state.temp - 95) / 10) * 7);
-          }
-          const jitter = L > 50 ? (Math.sin(state.time * 19) * 1.2) : 0;
-          state.fps = Math.max(1, Math.min(60, Math.round(targetFps + jitter)));
-
-          if (state.temp > 80) {
-            state.shakeMag = ((state.temp - 80) / (CRITICAL_TEMP - 80)) * 3.8;
-          } else {
-            state.shakeMag = 0;
-          }
-
-          state.benchAccum += dt;
-          const frameInterval = 1 / Math.max(1, state.fps);
-          if (state.benchAccum >= frameInterval) {
-            const steps = Math.floor(state.benchAccum / frameInterval);
-            state.benchAngle += steps * frameInterval * (1.5 + (L / 100) * 2.4);
-            state.benchAccum %= frameInterval;
-          }
-
-          if (state.temp >= CRITICAL_TEMP) {
-            state.temp = CRITICAL_TEMP;
-            triggerExplosion();
-          }
-        } else {
-          state.shakeMag = Math.max(0, state.shakeMag - dt * 22);
-        }
-
-        state.historyAccum += dt;
-        if (state.historyAccum >= 0.16) {
-          state.historyAccum = 0;
-          state.history.push({
-            temp: state.exploded ? 112 : state.temp,
-            fps: state.exploded ? 0 : state.fps
-          });
-          if (state.history.length > 60) state.history.shift();
-        }
-
-        const layout = getStageLayout();
-        spawnAmbientParticles(dt, layout);
-
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const p = state.particles[i];
-          p.life += dt;
-          if (p.life >= p.maxLife) {
-            state.particles.splice(i, 1);
-            continue;
-          }
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          if (p.kind === 'spark') {
-            p.vy += 190 * dt;
-          } else if (p.kind === 'smoke') {
-            p.vx += Math.sin(state.time * 4 + i) * 12 * dt;
-            p.size += 10 * dt;
-          }
-        }
-
-        const floorY = viewH - 8;
-        for (let i = state.debris.length - 1; i >= 0; i--) {
-          const d = state.debris[i];
-          d.x += d.vx * dt;
-          d.y += d.vy * dt;
-          d.vy += 380 * dt;
-          d.rot += d.vrot * dt;
-          if (d.y >= floorY) {
-            d.y = floorY;
-            d.vy *= -0.38;
-            d.vx *= 0.72;
-            d.vrot *= 0.6;
-          }
-          if (Math.abs(d.vx) < 3 && Math.abs(d.vy) < 8 && d.y >= floorY - 1) {
-            d.vx = 0;
-            d.vy = 0;
-            d.vrot = 0;
-          }
-        }
-
-        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
-          const sw = state.shockwaves[i];
-          sw.r += 340 * dt;
-          sw.alpha -= dt * 1.9;
-          if (sw.alpha <= 0 || sw.r >= sw.maxR) {
-            state.shockwaves.splice(i, 1);
-          }
-        }
-
-        updateDOMReadouts();
-      }
-
-      function updateDOMReadouts() {
-        if (state.exploded) {
-          tempReadout.textContent = 'QUÁ NHIỆT!';
-          tempReadout.style.color = 'var(--error)';
-          tempBar.style.width = '100%';
-          tempBar.style.background = 'var(--error)';
-
-          fpsReadout.textContent = '0 FPS';
-          fpsReadout.style.color = 'var(--error)';
-          fpsBar.style.width = '0%';
-
-          statusReadout.textContent = 'Đã cháy nổ!';
-          statusReadout.style.color = 'var(--error)';
-          chipSub.textContent = 'Nhấn Khôi phục';
-          return;
-        }
-
-        tempReadout.textContent = `${state.temp.toFixed(1)}°C`;
-        const tempPct = Math.max(5, Math.min(100, ((state.temp - 25) / (CRITICAL_TEMP - 25)) * 100));
-        tempBar.style.width = `${tempPct}%`;
-
-        fpsReadout.textContent = `${state.fps} FPS`;
-        fpsReadout.style.color = state.fps < 30 ? 'var(--error)' : (state.fps < 50 ? 'var(--warning)' : 'var(--foreground)');
-        fpsBar.style.width = `${(state.fps / 60) * 100}%`;
-        fpsBar.style.background = state.fps < 30 ? 'var(--error)' : (state.fps < 50 ? 'var(--warning)' : 'var(--primary)');
-
-        if (state.temp >= 85) {
-          tempReadout.style.color = 'var(--error)';
-          tempBar.style.background = 'var(--error)';
-          statusReadout.textContent = 'Nguy hiểm!';
-          statusReadout.style.color = 'var(--error)';
-          chipSub.textContent = 'Sắp phát nổ';
-        } else if (state.temp >= 60) {
-          tempReadout.style.color = 'var(--warning)';
-          tempBar.style.background = 'var(--warning)';
-          statusReadout.textContent = 'Giảm xung';
-          statusReadout.style.color = 'var(--warning)';
-          chipSub.textContent = 'Thermal Throttle';
-        } else {
-          tempReadout.style.color = 'var(--foreground)';
-          tempBar.style.background = 'var(--success)';
-          statusReadout.textContent = 'Ổn định';
-          statusReadout.style.color = 'var(--success)';
-          chipSub.textContent = 'A13 Bionic';
-        }
-      }
-
-      function roundRectPath(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-      }
-
-      function drawCracks(x, y, crackList) {
-        if (!crackList.length) return;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.strokeStyle = 'rgba(235, 242, 250, 0.72)';
-        ctx.lineWidth = 1.1;
-        crackList.forEach((pts) => {
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length; i++) {
-            ctx.lineTo(pts[i].x, pts[i].y);
-          }
-          ctx.stroke();
         });
-        ctx.restore();
       }
 
-      function drawFrontPhone(x, y, w, h) {
-        const r = 18;
+      camBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          const p = CAM_PRESETS[btn.dataset.cam];
+          if (!p) return;
+          cam.targetYaw = p.yaw;
+          cam.targetPitch = p.pitch;
+          cam.targetDist = p.dist;
+          cam.velYaw = 0;
+          cam.velPitch = 0;
+          if (typeof p.foldTo === 'number') {
+            sim.targetAngle = p.foldTo;
+            foldSlider.value = String(p.foldTo);
+          } else if (btn.dataset.cam === 'front' && sim.targetAngle < 120) {
+            sim.targetAngle = 158;
+            foldSlider.value = '158';
+          }
+          setActiveCamBtn(btn.dataset.cam);
+          playDetentClick(280, 0.03, 0.07);
+        });
+      });
 
-        ctx.fillStyle = state.exploded ? '#27272a' : '#58645d';
-        ctx.fillRect(x - 2, y + 38, 2, 11);
-        ctx.fillRect(x - 2, y + 56, 2, 19);
-        ctx.fillRect(x - 2, y + 79, 2, 19);
-        ctx.fillRect(x + w, y + 60, 2, 28);
+      const pointers = new Map();
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          cam.dragging = true;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+          cam.velYaw = 0;
+          cam.velPitch = 0;
+        } else if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          cam.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
 
-        roundRectPath(x, y, w, h, r);
-        ctx.fillStyle = state.exploded ? '#222225' : '#65736b';
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = state.temp > 75 && !state.exploded
-          ? `rgba(255, 110, 40, ${Math.min(0.9, (state.temp - 75) / 30)})`
-          : 'rgba(255,255,255,0.22)';
-        ctx.stroke();
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-        roundRectPath(x + 2.5, y + 2.5, w - 5, h - 5, r - 2);
-        ctx.fillStyle = '#090a0d';
-        ctx.fill();
+        if (pointers.size === 1 && cam.dragging) {
+          const dx = e.clientX - cam.lastX;
+          const dy = e.clientY - cam.lastY;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+          cam.velYaw = dx * 0.0085;
+          cam.velPitch = dy * 0.0075;
+          cam.targetYaw += cam.velYaw;
+          cam.targetPitch = Math.max(-0.48, Math.min(1.25, cam.targetPitch + cam.velPitch));
+          cam.yaw = cam.targetYaw;
+          cam.pitch = cam.targetPitch;
+        } else if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (cam.pinchDist > 10) {
+            const scale = cam.pinchDist / Math.max(10, d);
+            cam.targetDist = Math.max(2.1, Math.min(5.8, cam.targetDist * scale));
+            cam.dist = cam.targetDist;
+          }
+          cam.pinchDist = d;
+        }
+      });
 
-        const sx = x + 5;
-        const sy = y + 5;
-        const sw = w - 10;
-        const sh = h - 10;
+      function endPointer(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size === 0) cam.dragging = false;
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
 
-        ctx.save();
-        roundRectPath(sx, sy, sw, sh, r - 4);
-        ctx.clip();
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.targetDist = Math.max(2.1, Math.min(5.8, cam.targetDist + e.deltaY * 0.003));
+      }, { passive: false });
 
-        if (!state.exploded) {
-          const heatRatio = Math.max(0, (state.temp - 55) / 50);
-          const grad = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
-          grad.addColorStop(0, heatRatio > 0.4 ? '#2b1118' : '#0d172a');
-          grad.addColorStop(1, heatRatio > 0.4 ? '#451512' : '#13283c');
-          ctx.fillStyle = grad;
-          ctx.fillRect(sx, sy, sw, sh);
+      // 5. Matrix Utilities
+      function mat4Identity() {
+        const m = new Float32Array(16);
+        m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
+        return m;
+      }
 
-          const cx = sx + sw * 0.5;
-          const cy = sy + sh * 0.52;
-          const rad = 26;
-          const a = state.benchAngle;
+      function mat4Multiply(a, b) {
+        const out = new Float32Array(16);
+        for (let col = 0; col < 4; col++) {
+          const b0 = b[col * 4], b1 = b[col * 4 + 1], b2 = b[col * 4 + 2], b3 = b[col * 4 + 3];
+          out[col * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+          out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+          out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+          out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+        }
+        return out;
+      }
 
-          ctx.strokeStyle = heatRatio > 0.5 ? 'rgba(251, 146, 60, 0.45)' : 'rgba(56, 189, 248, 0.4)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rad * 1.18, rad * 0.48, a * 0.4, 0, Math.PI * 2);
-          ctx.stroke();
+      function mat4Translate(x, y, z) {
+        const m = mat4Identity();
+        m[12] = x; m[13] = y; m[14] = z;
+        return m;
+      }
 
-          const verts = [
-            { x: 0, y: -1.15, z: 0 },
-            { x: 1, y: 0, z: 0 },
-            { x: 0, y: 0, z: 1 },
-            { x: -1, y: 0, z: 0 },
-            { x: 0, y: 0, z: -1 },
-            { x: 0, y: 1.15, z: 0 }
-          ].map((v) => {
-            const cosY = Math.cos(a);
-            const sinY = Math.sin(a);
-            const rx = v.x * cosY - v.z * sinY;
-            const rz = v.x * sinY + v.z * cosY;
-            const cosX = Math.cos(0.45);
-            const sinX = Math.sin(0.45);
-            const ry = v.y * cosX - rz * sinX;
-            return { x: cx + rx * rad * 0.85, y: cy + ry * rad * 0.85 };
-          });
+      function mat4RotateY(rad) {
+        const m = mat4Identity();
+        const c = Math.cos(rad), s = Math.sin(rad);
+        m[0] = c;  m[8] = s;
+        m[2] = -s; m[10] = c;
+        return m;
+      }
 
-          const edges = [
-            [0, 1], [0, 2], [0, 3], [0, 4],
-            [5, 1], [5, 2], [5, 3], [5, 4],
-            [1, 2], [2, 3], [3, 4], [4, 1]
-          ];
-          ctx.strokeStyle = heatRatio > 0.55 ? '#fb923c' : '#38bdf8';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          edges.forEach(([i, j]) => {
-            ctx.moveTo(verts[i].x, verts[i].y);
-            ctx.lineTo(verts[j].x, verts[j].y);
-          });
-          ctx.stroke();
+      function mat4RotateX(rad) {
+        const m = mat4Identity();
+        const c = Math.cos(rad), s = Math.sin(rad);
+        m[5] = c; m[9] = -s;
+        m[6] = s; m[10] = c;
+        return m;
+      }
 
-          const bx = sx + sw - 18;
-          const by = sy + 6;
-          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(bx, by, 12, 6);
-          ctx.fillStyle = state.temp > 80 ? '#ef4444' : '#4ade80';
-          ctx.fillRect(bx + 1.2, by + 1.2, Math.max(2, (state.battery / 100) * 9.6), 3.6);
+      function mat4Perspective(fovy, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovy * 0.5);
+        const nf = 1.0 / (near - far);
+        const m = new Float32Array(16);
+        m[0] = f / aspect;
+        m[5] = f;
+        m[10] = (far + near) * nf;
+        m[11] = -1;
+        m[14] = (2 * far * near) * nf;
+        return m;
+      }
 
-          if (state.temp > 92) {
-            for (let g = 0; g < 3; g++) {
-              const gy = sy + 20 + ((Math.sin(state.time * 37 + g * 9) * 0.5 + 0.5) * (sh - 35));
-              ctx.fillStyle = g % 2 === 0 ? 'rgba(239, 68, 68, 0.45)' : 'rgba(56, 189, 248, 0.35)';
-              ctx.fillRect(sx, gy, sw, 2.5);
+      function mat4Ortho(l, r, b, t, n, f) {
+        const m = new Float32Array(16);
+        m[0] = 2 / (r - l);
+        m[5] = 2 / (t - b);
+        m[10] = -2 / (f - n);
+        m[12] = -(r + l) / (r - l);
+        m[13] = -(t + b) / (t - b);
+        m[14] = -(f + n) / (f - n);
+        m[15] = 1;
+        return m;
+      }
+
+      function mat4LookAt(eye, target, up) {
+        let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+        let zlen = Math.hypot(zx, zy, zz) || 1;
+        zx /= zlen; zy /= zlen; zz /= zlen;
+
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        let xlen = Math.hypot(xx, xy, xz) || 1;
+        xx /= xlen; xy /= xlen; xz /= xlen;
+
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+
+        const m = new Float32Array(16);
+        m[0] = xx; m[4] = xy; m[8]  = xz; m[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+        m[1] = yx; m[5] = yy; m[9]  = yz; m[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+        m[2] = zx; m[6] = zy; m[10] = zz; m[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+        m[15] = 1;
+        return m;
+      }
+
+      // 6. Shaders
+      const SHADOW_VS = `#version 300 es
+        layout(location = 0) in vec3 aPos;
+        uniform mat4 uLightVP;
+        uniform mat4 uModel;
+        void main() {
+          gl_Position = uLightVP * uModel * vec4(aPos, 1.0);
+        }
+      `;
+
+      const SHADOW_FS = `#version 300 es
+        precision highp float;
+        void main() {}
+      `;
+
+      const PBR_VS = `#version 300 es
+        layout(location = 0) in vec3 aPos;
+        layout(location = 1) in vec3 aNormal;
+        layout(location = 2) in vec2 aUV;
+
+        uniform mat4 uVP;
+        uniform mat4 uModel;
+        uniform mat4 uLightVP;
+
+        out vec3 vWorldPos;
+        out vec3 vLocalPos;
+        out vec3 vNormal;
+        out vec2 vUV;
+        out vec4 vLightSpacePos;
+
+        void main() {
+          vec4 wp = uModel * vec4(aPos, 1.0);
+          vWorldPos = wp.xyz;
+          vLocalPos = aPos;
+          vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
+          vUV = aUV;
+          vLightSpacePos = uLightVP * wp;
+          gl_Position = uVP * wp;
+        }
+      `;
+
+      const PBR_FS = `#version 300 es
+        precision highp float;
+
+        in vec3 vWorldPos;
+        in vec3 vLocalPos;
+        in vec3 vNormal;
+        in vec2 vUV;
+        in vec4 vLightSpacePos;
+
+        uniform vec3 uCamPos;
+        uniform vec3 uLightDir;
+        uniform vec3 uBaseColor;
+        uniform float uMetallic;
+        uniform float uRoughness;
+        uniform float uClearcoat;
+        uniform int uMatType;
+        uniform float uIsLightTheme;
+        uniform float uCreaseStrain;
+        uniform float uTime;
+
+        uniform sampler2D uShadowMap;
+        uniform sampler2D uOledTex;
+        uniform sampler2D uFractureTex;
+        uniform sampler2D uCoverTex;
+        uniform sampler2D uBackLogoTex;
+
+        out vec4 fragColor;
+
+        const float PI = 3.14159265359;
+
+        float computeShadow(vec4 lightSpacePos, vec3 N, vec3 L) {
+          vec3 proj = lightSpacePos.xyz / lightSpacePos.w;
+          proj = proj * 0.5 + 0.5;
+          if (proj.z > 0.998 || proj.x < 0.002 || proj.x > 0.998 || proj.y < 0.002 || proj.y > 0.998) {
+            return 1.0;
+          }
+          float ndotl = max(dot(N, L), 0.0);
+          float bias = max(0.0026 * (1.0 - ndotl), 0.0008);
+          float texel = 1.0 / 2048.0;
+          float shadow = 0.0;
+          float golden = 2.39996323;
+          float hash = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+          float rot = hash * 6.2831853;
+
+          for (int i = 0; i < 16; i++) {
+            float r = sqrt((float(i) + 0.5) / 16.0) * 3.0;
+            float theta = float(i) * golden + rot;
+            vec2 offset = vec2(cos(theta), sin(theta)) * r * texel;
+            float closest = texture(uShadowMap, proj.xy + offset).r;
+            shadow += (proj.z - bias > closest) ? 0.0 : 1.0;
+          }
+          return shadow / 16.0;
+        }
+
+        vec3 sampleStudioEnv(vec3 dir, float rough) {
+          vec3 d = normalize(dir);
+          float blur = rough * rough;
+
+          vec3 zenith = mix(vec3(0.12, 0.14, 0.19), vec3(0.94, 0.95, 0.97), uIsLightTheme);
+          vec3 horizon = mix(vec3(0.05, 0.06, 0.08), vec3(0.82, 0.84, 0.88), uIsLightTheme);
+          vec3 nadir = mix(vec3(0.018, 0.02, 0.028), vec3(0.55, 0.57, 0.62), uIsLightTheme);
+
+          vec3 col = d.y >= 0.0
+            ? mix(horizon, zenith, pow(d.y, 0.65))
+            : mix(horizon, nadir, pow(-d.y, 0.7));
+
+          vec3 sb1Dir = normalize(vec3(0.32, 0.84, 0.44));
+          float sb1 = max(dot(d, sb1Dir), 0.0);
+          col += vec3(1.0, 0.99, 0.97) * pow(sb1, mix(68.0, 4.5, blur)) * mix(2.75, 0.92, blur);
+
+          vec3 sb2Dir = normalize(vec3(-0.82, 0.28, 0.48));
+          float sb2 = max(dot(d, sb2Dir), 0.0);
+          col += vec3(0.78, 0.89, 1.0) * pow(sb2, mix(48.0, 4.0, blur)) * mix(1.65, 0.58, blur);
+
+          vec3 sb3Dir = normalize(vec3(0.84, 0.20, -0.34));
+          float sb3 = max(dot(d, sb3Dir), 0.0);
+          col += vec3(1.0, 0.92, 0.82) * pow(sb3, mix(30.0, 3.5, blur)) * mix(1.2, 0.5, blur);
+
+          return col;
+        }
+
+        float DistributionGGX(vec3 N, vec3 H, float roughness) {
+          float a = roughness * roughness;
+          float a2 = a * a;
+          float NdotH = max(dot(N, H), 0.0);
+          float NdotH2 = NdotH * NdotH;
+          float denom = (NdotH2 * (a2 - 1.0) + 1.0);
+          return a2 / max(PI * denom * denom, 0.00001);
+        }
+
+        float GeometrySchlickGGX(float NdotV, float roughness) {
+          float r = roughness + 1.0;
+          float k = (r * r) / 8.0;
+          return NdotV / (NdotV * (1.0 - k) + k);
+        }
+
+        float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
+          return GeometrySchlickGGX(max(dot(N, V), 0.0), roughness) *
+                 GeometrySchlickGGX(max(dot(N, L), 0.0), roughness);
+        }
+
+        vec3 FresnelSchlick(float cosTheta, vec3 F0) {
+          return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+        }
+
+        vec3 ACESFilm(vec3 x) {
+          float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+
+        void main() {
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(uCamPos - vWorldPos);
+          if (dot(N, V) < 0.0 && uMatType != 3) {
+            N = -N;
+          }
+          vec3 L = normalize(uLightDir);
+          vec3 H = normalize(V + L);
+
+          if (uMatType == 3) {
+            float dist = length(vWorldPos.xz);
+            float radialFade = 1.0 - smoothstep(1.5, 4.3, dist);
+            vec3 floorBase = mix(vec3(0.068, 0.075, 0.095), vec3(0.92, 0.93, 0.95), uIsLightTheme);
+
+            float sh = computeShadow(vLightSpacePos, vec3(0.0, 1.0, 0.0), L);
+            float ao = smoothstep(0.0, 1.25, length(vWorldPos.xz * vec2(0.75, 1.15)));
+            float contact = mix(0.40, 1.0, ao);
+
+            vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
+            vec3 specFloor = sampleStudioEnv(R, 0.44) * 0.11;
+
+            float shadowStrength = mix(0.68, 0.34, uIsLightTheme);
+            float lightFactor = mix(1.0 - shadowStrength, 1.0, sh) * contact;
+
+            vec3 col = floorBase * lightFactor + specFloor * sh;
+            vec3 bgCol = mix(vec3(0.045, 0.050, 0.065), vec3(0.95, 0.96, 0.975), uIsLightTheme);
+            col = mix(bgCol, col, radialFade);
+            col = pow(ACESFilm(col), vec3(1.0 / 2.2));
+            fragColor = vec4(col, 1.0);
+            return;
+          }
+
+          vec3 albedo = uBaseColor;
+          float metallic = uMetallic;
+          float roughness = max(0.035, uRoughness);
+          float clearcoat = uClearcoat;
+          vec3 emissive = vec3(0.0);
+
+          if (uMatType == 6) {
+            float band = smoothstep(0.011, 0.004, abs(abs(vLocalPos.y) - 0.50));
+            if (band > 0.01 && abs(vLocalPos.x) > 0.15) {
+              metallic = mix(metallic, 0.05, band);
+              roughness = mix(roughness, 0.45, band);
+              albedo = mix(albedo, albedo * 0.78 + vec3(0.12), band * 0.65);
             }
           }
 
-          if (state.temp >= 82) {
-            ctx.fillStyle = 'rgba(10, 10, 14, 0.72)';
-            ctx.fillRect(sx, sy, sw, sh);
-
-            const tx = cx;
-            const ty = cy - 12;
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.arc(tx, ty + 8, 5.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#fca5a5';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(tx, ty - 9);
-            ctx.lineTo(tx, ty + 6);
-            ctx.stroke();
-
-            ctx.fillStyle = '#fecaca';
-            ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('QUÁ NHIỆT', cx, cy + 16);
+          if (metallic > 0.75) {
+            float grain = sin(vWorldPos.y * 280.0 + vWorldPos.x * 95.0) * 0.012;
+            roughness = clamp(roughness + grain, 0.05, 0.55);
           }
 
-          ctx.fillStyle = 'rgba(255,255,255,0.65)';
-          roundRectPath(sx + (sw - 34) * 0.5, sy + sh - 6, 34, 2.5, 1.2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = '#070709';
-          ctx.fillRect(sx, sy, sw, sh);
+          if (uMatType == 5) {
+            vec4 logoSample = texture(uBackLogoTex, vUV);
+            float logoMask = logoSample.a;
+            albedo = mix(uBaseColor, logoSample.rgb, logoMask * 0.85);
+            metallic = mix(0.06, 0.82, logoMask);
+            roughness = mix(0.40, 0.05, logoMask);
+            clearcoat = mix(0.12, 1.0, logoMask);
+          }
 
-          const ex = sx + sw * 0.58;
-          const ey = sy + sh * 0.44;
-          const burn = ctx.createRadialGradient(ex, ey, 2, ex, ey, 36);
-          const pulse = 0.75 + Math.sin(state.time * 9) * 0.25;
-          burn.addColorStop(0, `rgba(255, 190, 70, ${0.85 * pulse})`);
-          burn.addColorStop(0.35, `rgba(220, 50, 20, ${0.65 * pulse})`);
-          burn.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = burn;
-          ctx.fillRect(sx, sy, sw, sh);
+          if (uMatType == 1) {
+            vec4 scr = texture(uOledTex, vUV);
+            vec4 frac = texture(uFractureTex, vUV);
 
-          drawCracks(x, y, state.cracksFront);
+            albedo = vec3(0.01, 0.011, 0.014);
+            vec3 oledLin = pow(scr.rgb, vec3(2.2));
+            float stripeBoost = 1.0 + frac.g * 2.8;
+            emissive = oledLin * 1.26 * stripeBoost * (1.0 - frac.b * 0.98);
+
+            float creaseDist = abs(vUV.x - 0.5);
+            if (creaseDist < 0.048) {
+              float wave = sin((vUV.x - 0.5) * 130.0) * exp(-creaseDist * 52.0);
+              N = normalize(N + vec3(wave * (0.026 + uCreaseStrain * 0.08), 0.0, 0.0));
+            }
+
+            float dX = dFdx(frac.r);
+            float dY = dFdy(frac.r);
+            if (frac.r > 0.04) {
+              N = normalize(N + vec3(dX * 9.5, dY * 9.5, 0.0));
+              roughness = mix(roughness, 0.16, frac.r);
+            }
+          }
+
+          if (uMatType == 2) {
+            vec4 cov = texture(uCoverTex, vUV);
+            albedo = vec3(0.01, 0.011, 0.014);
+            emissive = pow(cov.rgb, vec3(2.2)) * 1.18;
+          }
+
+          if (uMatType == 4) {
+            float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+            albedo = mix(vec3(0.008, 0.010, 0.018), vec3(0.05, 0.16, 0.28), fres);
+          }
+
+          vec3 F0 = mix(vec3(0.04), albedo, metallic);
+          float shadow = computeShadow(vLightSpacePos, N, L);
+
+          float NDF = DistributionGGX(N, H, roughness);
+          float G = GeometrySmith(N, V, L, roughness);
+          vec3 F = FresnelSchlick(max(dot(H, V), 0.0), F0);
+
+          vec3 specular = (NDF * G * F) / (4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.0001);
+          vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+          float NdotL = max(dot(N, L), 0.0);
+
+          vec3 Lo = (kD * albedo / PI + specular) * vec3(2.35, 2.32, 2.26) * NdotL * shadow;
+
+          vec3 R = reflect(-V, N);
+          vec3 envSpec = sampleStudioEnv(R, roughness);
+          vec3 envDiff = sampleStudioEnv(N, 0.92);
+          vec3 F_ibl = FresnelSchlick(max(dot(N, V), 0.0), F0);
+          vec3 kD_ibl = (1.0 - F_ibl) * (1.0 - metallic);
+
+          vec3 ambient = kD_ibl * albedo * envDiff * 0.62 + envSpec * (F_ibl * (1.0 - roughness * 0.42));
+
+          if (clearcoat > 0.01) {
+            float ccFres = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+            vec3 ccEnv = sampleStudioEnv(R, 0.035);
+            float ccGGX = DistributionGGX(N, H, 0.045) * shadow * NdotL;
+            ambient += clearcoat * (ccEnv * ccFres * 0.88 + vec3(ccGGX * 0.20));
+          }
+
+          vec3 color = ambient + Lo + emissive;
+          color = pow(ACESFilm(color), vec3(1.0 / 2.2));
+          fragColor = vec4(color, 1.0);
         }
+      `;
 
-        const nw = 50;
-        const nh = 11;
-        const nx = sx + (sw - nw) * 0.5;
-        roundRectPath(nx, sy - 2, nw, nh + 2, 5.5);
-        ctx.fillStyle = '#090a0d';
-        ctx.fill();
-
-        ctx.fillStyle = '#262930';
-        roundRectPath(nx + 17, sy + 3.5, 14, 2.2, 1);
-        ctx.fill();
-        ctx.fillStyle = '#1e3a5f';
-        ctx.beginPath();
-        ctx.arc(nx + 36, sy + 4.6, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+        }
+        return sh;
       }
 
-      function drawBackPhone(x, y, w, h) {
-        const r = 18;
+      function createProgram(vsSrc, fsSrc) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(p);
+        return p;
+      }
 
-        ctx.fillStyle = state.exploded ? '#27272a' : '#58645d';
-        ctx.fillRect(x - 2, y + 60, 2, 28);
-        ctx.fillRect(x + w, y + 38, 2, 11);
-        ctx.fillRect(x + w, y + 56, 2, 19);
-        ctx.fillRect(x + w, y + 79, 2, 19);
+      const shadowProg = createProgram(SHADOW_VS, SHADOW_FS);
+      const pbrProg = createProgram(PBR_VS, PBR_FS);
 
-        ctx.save();
-        roundRectPath(x, y, w, h, r);
-        const backGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-        if (state.exploded) {
-          backGrad.addColorStop(0, '#2b2d2a');
-          backGrad.addColorStop(0.55, '#191918');
-          backGrad.addColorStop(1, '#262624');
-        } else {
-          backGrad.addColorStop(0, '#536058');
-          backGrad.addColorStop(1, '#3d4741');
-        }
-        ctx.fillStyle = backGrad;
-        ctx.fill();
-        ctx.clip();
+      const shLoc = {
+        uLightVP: gl.getUniformLocation(shadowProg, 'uLightVP'),
+        uModel: gl.getUniformLocation(shadowProg, 'uModel')
+      };
 
-        const hx = x + w * 0.62;
-        const hy = y + h * 0.43;
-        if (!state.exploded && state.temp > 46) {
-          const heat = Math.min(1, (state.temp - 46) / (CRITICAL_TEMP - 46));
-          const rad = 22 + heat * 38;
-          const glow = ctx.createRadialGradient(hx, hy, 2, hx, hy, rad);
-          glow.addColorStop(0, heat > 0.7 ? `rgba(255, 240, 150, ${0.85 * heat})` : `rgba(255, 130, 30, ${0.75 * heat})`);
-          glow.addColorStop(0.45, `rgba(239, 68, 68, ${0.65 * heat})`);
-          glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
-          ctx.fillStyle = glow;
-          ctx.fillRect(x, y, w, h);
-        } else if (state.exploded) {
-          const crater = ctx.createRadialGradient(hx, hy, 3, hx, hy, 44);
-          const pulse = 0.75 + Math.cos(state.time * 8) * 0.25;
-          crater.addColorStop(0, `rgba(255, 170, 50, ${0.9 * pulse})`);
-          crater.addColorStop(0.3, `rgba(185, 28, 28, ${0.75 * pulse})`);
-          crater.addColorStop(0.65, 'rgba(12, 10, 10, 0.92)');
-          crater.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = crater;
-          ctx.fillRect(x, y, w, h);
-        }
+      const pbrLoc = {
+        uVP: gl.getUniformLocation(pbrProg, 'uVP'),
+        uModel: gl.getUniformLocation(pbrProg, 'uModel'),
+        uLightVP: gl.getUniformLocation(pbrProg, 'uLightVP'),
+        uCamPos: gl.getUniformLocation(pbrProg, 'uCamPos'),
+        uLightDir: gl.getUniformLocation(pbrProg, 'uLightDir'),
+        uBaseColor: gl.getUniformLocation(pbrProg, 'uBaseColor'),
+        uMetallic: gl.getUniformLocation(pbrProg, 'uMetallic'),
+        uRoughness: gl.getUniformLocation(pbrProg, 'uRoughness'),
+        uClearcoat: gl.getUniformLocation(pbrProg, 'uClearcoat'),
+        uMatType: gl.getUniformLocation(pbrProg, 'uMatType'),
+        uIsLightTheme: gl.getUniformLocation(pbrProg, 'uIsLightTheme'),
+        uCreaseStrain: gl.getUniformLocation(pbrProg, 'uCreaseStrain'),
+        uTime: gl.getUniformLocation(pbrProg, 'uTime'),
+        uShadowMap: gl.getUniformLocation(pbrProg, 'uShadowMap'),
+        uOledTex: gl.getUniformLocation(pbrProg, 'uOledTex'),
+        uFractureTex: gl.getUniformLocation(pbrProg, 'uFractureTex'),
+        uCoverTex: gl.getUniformLocation(pbrProg, 'uCoverTex'),
+        uBackLogoTex: gl.getUniformLocation(pbrProg, 'uBackLogoTex')
+      };
 
-        ctx.strokeStyle = state.temp > 58 && !state.exploded
-          ? 'rgba(254, 215, 170, 0.65)'
-          : 'rgba(255, 255, 255, 0.16)';
-        ctx.lineWidth = 1;
-        roundRectPath(hx - 14, hy - 14, 28, 28, 4);
-        ctx.stroke();
-        ctx.fillStyle = state.temp > 58 && !state.exploded
-          ? 'rgba(255, 237, 213, 0.85)'
-          : 'rgba(255, 255, 255, 0.35)';
-        ctx.font = 'bold 12px ui-monospace, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('A13', hx, hy + 4);
+      // 7. Shadow Map FBO
+      const SHADOW_RES = 2048;
+      const shadowFBO = gl.createFramebuffer();
+      const shadowDepthTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-        const bx = x + 8;
-        const by = y + 8;
-        const bw = 46;
-        const bh = 48;
-        roundRectPath(bx, by, bw, bh, 11);
-        ctx.fillStyle = state.exploded ? '#232624' : '#49564e';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowDepthTex, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-        const lenses = [
-          { lx: bx + 13.5, ly: by + 13.5 },
-          { lx: bx + 13.5, ly: by + 34.5 },
-          { lx: bx + 32.5, ly: by + 24 }
+      // 8. Mesh Builders
+      function createMesh(positions, normals, uvs, indices, dynamic = false) {
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, positions, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+        const normBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, normals, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+        const uvBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(2);
+        gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+
+        const idxBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+
+        gl.bindVertexArray(null);
+        return { vao, posBuf, normBuf, count: indices.length };
+      }
+
+      function buildWingChassis(x0, x1, y0, y1, z0, z1, rLeft, rRight, bevel, flipBackU = false) {
+        const cornerSegs = 10;
+        const profSegs = 8;
+        const corners = [
+          { cx: x1 - rRight, cy: y1 - rRight, r: rRight, a0: 0,             a1: Math.PI * 0.5 },
+          { cx: x0 + rLeft,  cy: y1 - rLeft,  r: rLeft,  a0: Math.PI * 0.5, a1: Math.PI },
+          { cx: x0 + rLeft,  cy: y0 + rLeft,  r: rLeft,  a0: Math.PI,       a1: Math.PI * 1.5 },
+          { cx: x1 - rRight, cy: y0 + rRight, r: rRight, a0: Math.PI * 1.5, a1: Math.PI * 2.0 }
         ];
 
-        lenses.forEach((l, idx) => {
-          const ox = state.exploded && idx === 2 ? 1.5 : 0;
-          const oy = state.exploded && idx === 2 ? 1.5 : 0;
-
-          ctx.beginPath();
-          ctx.arc(l.lx + ox, l.ly + oy, 7.8, 0, Math.PI * 2);
-          ctx.fillStyle = '#7c8780';
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(l.lx + ox, l.ly + oy, 6.3, 0, Math.PI * 2);
-          ctx.fillStyle = '#0c0f14';
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(l.lx + ox, l.ly + oy, 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = '#17253b';
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(l.lx - 1.4 + ox, l.ly - 1.4 + oy, 1.1, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.7)';
-          ctx.fill();
+        const perim = [];
+        corners.forEach((c) => {
+          for (let i = 0; i <= cornerSegs; i++) {
+            const ang = c.a0 + (c.a1 - c.a0) * (i / cornerSegs);
+            perim.push({ cx: c.cx, cy: c.cy, r: c.r, cos: Math.cos(ang), sin: Math.sin(ang) });
+          }
         });
 
-        ctx.beginPath();
-        ctx.arc(bx + 32.5, by + 11, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = state.exploded ? '#57534e' : '#fef3c7';
-        ctx.fill();
+        const zMid = 0.5 * (z0 + z1);
+        const hz = 0.5 * (z1 - z0);
+        const az = Math.max(0.001, hz - bevel);
 
-        ctx.beginPath();
-        ctx.arc(bx + 32.5, by + 37.5, 1.4, 0, Math.PI * 2);
-        ctx.fillStyle = '#18181b';
-        ctx.fill();
-
-        if (state.exploded) {
-          drawCracks(x, y, state.cracksBack);
+        const gammas = [];
+        for (let j = 0; j <= profSegs; j++) {
+          gammas.push(-Math.PI * 0.5 + Math.PI * (j / profSegs));
         }
 
-        ctx.restore();
+        const pos = [], norm = [], uv = [], idx = [];
+        const P = perim.length;
+        const G = gammas.length;
 
-        roundRectPath(x, y, w, h, r);
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = state.temp > 75 && !state.exploded
-          ? `rgba(255, 105, 35, ${Math.min(0.95, (state.temp - 75) / 30)})`
-          : 'rgba(255,255,255,0.2)';
-        ctx.stroke();
+        for (let j = 0; j < G; j++) {
+          const g = gammas[j];
+          const cg = Math.cos(g), sg = Math.sin(g);
+          const sz = g >= 0 ? 1 : -1;
+          for (let i = 0; i < P; i++) {
+            const p = perim[i];
+            const rad = Math.max(0.001, p.r - bevel) + bevel * cg;
+            const px = p.cx + p.cos * rad;
+            const py = p.cy + p.sin * rad;
+            const pz = zMid + sz * az + bevel * sg;
+            pos.push(px, py, pz);
+            norm.push(cg * p.cos, cg * p.sin, sg);
+            uv.push(i / (P - 1), j / (G - 1));
+          }
+        }
+
+        for (let j = 0; j < G - 1; j++) {
+          for (let i = 0; i < P; i++) {
+            const iNext = (i + 1) % P;
+            const a = j * P + i;
+            const b = j * P + iNext;
+            const c = (j + 1) * P + iNext;
+            const d = (j + 1) * P + i;
+            idx.push(a, b, c, a, c, d);
+          }
+        }
+
+        const cxMid = 0.5 * (x0 + x1), cyMid = 0.5 * (y0 + y1);
+        const fPos = [cxMid, cyMid, z1];
+        const fNorm = [0, 0, 1];
+        const fUv = [0.5, 0.5];
+        const fIdx = [];
+
+        for (let i = 0; i < P; i++) {
+          const p = perim[i];
+          const rad = Math.max(0.001, p.r - bevel * 0.4);
+          fPos.push(p.cx + p.cos * rad, p.cy + p.sin * rad, z1);
+          fNorm.push(0, 0, 1);
+          fUv.push(0.5, 0.5);
+        }
+        for (let i = 0; i < P; i++) {
+          const iNext = (i + 1) % P;
+          fIdx.push(0, 1 + i, 1 + iNext);
+        }
+
+        const frameMesh = createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
+        const bezelMesh = createMesh(new Float32Array(fPos), new Float32Array(fNorm), new Float32Array(fUv), new Uint32Array(fIdx));
+
+        const bPos = [cxMid, cyMid, z0];
+        const bNorm = [0, 0, -1];
+        const bUv = [0.5, 0.5];
+        const bIdx = [];
+
+        for (let i = 0; i < P; i++) {
+          const p = perim[i];
+          const rad = Math.max(0.001, p.r - bevel);
+          const px = p.cx + p.cos * rad;
+          const py = p.cy + p.sin * rad;
+          bPos.push(px, py, z0);
+          bNorm.push(0, 0, -1);
+          let u = (px - x0) / (x1 - x0);
+          if (flipBackU) u = 1.0 - u;
+          const v = 1.0 - (py - y0) / (y1 - y0);
+          bUv.push(u, v);
+        }
+        for (let i = 0; i < P; i++) {
+          const iNext = (i + 1) % P;
+          bIdx.push(0, 1 + iNext, 1 + i);
+        }
+
+        const backMesh = createMesh(new Float32Array(bPos), new Float32Array(bNorm), new Float32Array(bUv), new Uint32Array(bIdx));
+        return { frameMesh, bezelMesh, backMesh };
       }
 
-      function drawParticlesAndDebris() {
-        state.shockwaves.forEach((sw) => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(253, 186, 116, ${Math.max(0, sw.alpha)})`;
-          ctx.lineWidth = 3.5;
-          ctx.stroke();
-          ctx.restore();
+      function buildRoundedPlate(x0, x1, y0, y1, z, r, nz, flipU = false) {
+        const segs = 10;
+        const corners = [
+          { cx: x1 - r, cy: y1 - r, a0: 0,             a1: Math.PI * 0.5 },
+          { cx: x0 + r, cy: y1 - r, a0: Math.PI * 0.5, a1: Math.PI },
+          { cx: x0 + r, cy: y0 + r, a0: Math.PI,       a1: Math.PI * 1.5 },
+          { cx: x1 - r, cy: y0 + r, a0: Math.PI * 1.5, a1: Math.PI * 2.0 }
+        ];
+        const cxMid = 0.5 * (x0 + x1), cyMid = 0.5 * (y0 + y1);
+        const pos = [cxMid, cyMid, z];
+        const norm = [0, 0, nz];
+        const uv = [0.5, 0.5];
+        const ring = [];
+
+        corners.forEach((c) => {
+          for (let i = 0; i <= segs; i++) {
+            const a = c.a0 + (c.a1 - c.a0) * (i / segs);
+            ring.push({ px: c.cx + Math.cos(a) * r, py: c.cy + Math.sin(a) * r });
+          }
         });
 
-        state.particles.forEach((p) => {
-          const t = p.life / p.maxLife;
-          const alpha = Math.max(0, 1 - t);
-          ctx.save();
-          if (p.kind === 'smoke') {
-            ctx.fillStyle = theme.isLight
-              ? `rgba(75, 85, 99, ${alpha * 0.42})`
-              : `rgba(156, 163, 175, ${alpha * 0.34})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.kind === 'fire') {
-            const r = p.size * (1 - t * 0.45);
-            const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r);
-            if (t < 0.35) {
-              g.addColorStop(0, `rgba(255, 250, 200, ${alpha})`);
-              g.addColorStop(0.5, `rgba(251, 146, 60, ${alpha * 0.9})`);
-              g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ring.forEach(({ px, py }) => {
+          pos.push(px, py, z);
+          norm.push(0, 0, nz);
+          let u = (px - x0) / (x1 - x0);
+          if (flipU) u = 1.0 - u;
+          const v = 1.0 - (py - y0) / (y1 - y0);
+          uv.push(u, v);
+        });
+
+        const idx = [];
+        const N = ring.length;
+        for (let i = 0; i < N; i++) {
+          const iNext = (i + 1) % N;
+          if (nz > 0) idx.push(0, 1 + i, 1 + iNext);
+          else idx.push(0, 1 + iNext, 1 + i);
+        }
+
+        return createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
+      }
+
+      function buildCylinderZ(cx, cy, zBack, zFront, rOuter, rInner = 0, segs = 32) {
+        const pos = [], norm = [], uv = [], idx = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const c = Math.cos(a), s = Math.sin(a);
+          pos.push(cx + c * rOuter, cy + s * rOuter, zFront);
+          norm.push(c, s, 0); uv.push(i / segs, 0);
+          pos.push(cx + c * rOuter, cy + s * rOuter, zBack);
+          norm.push(c, s, 0); uv.push(i / segs, 1);
+        }
+        for (let i = 0; i < segs; i++) {
+          const k = i * 2;
+          idx.push(k, k + 1, k + 3, k, k + 3, k + 2);
+        }
+
+        if (rInner > 0.001) {
+          const baseCap = pos.length / 3;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const c = Math.cos(a), s = Math.sin(a);
+            pos.push(cx + c * rOuter, cy + s * rOuter, zBack);
+            norm.push(0, 0, -1); uv.push(0, 0);
+            pos.push(cx + c * rInner, cy + s * rInner, zBack);
+            norm.push(0, 0, -1); uv.push(1, 1);
+          }
+          for (let i = 0; i < segs; i++) {
+            const k = baseCap + i * 2;
+            idx.push(k, k + 2, k + 3, k, k + 3, k + 1);
+          }
+
+          const baseInner = pos.length / 3;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const c = Math.cos(a), s = Math.sin(a);
+            pos.push(cx + c * rInner, cy + s * rInner, zBack);
+            norm.push(-c, -s, 0); uv.push(0, 0);
+            pos.push(cx + c * rInner, cy + s * rInner, zFront);
+            norm.push(-c, -s, 0); uv.push(0, 1);
+          }
+          for (let i = 0; i < segs; i++) {
+            const k = baseInner + i * 2;
+            idx.push(k, k + 2, k + 3, k, k + 3, k + 1);
+          }
+        } else {
+          const centerIdx = pos.length / 3;
+          pos.push(cx, cy, zBack);
+          norm.push(0, 0, -1); uv.push(0.5, 0.5);
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pos.push(cx + Math.cos(a) * rOuter, cy + Math.sin(a) * rOuter, zBack);
+            norm.push(0, 0, -1); uv.push(0.5, 0.5);
+          }
+          for (let i = 0; i < segs; i++) {
+            idx.push(centerIdx, centerIdx + 1 + i + 1, centerIdx + 1 + i);
+          }
+        }
+        return createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
+      }
+
+      function buildFloorDisk(radius = 4.6, y = -0.92, segs = 64) {
+        const pos = [0, y, 0], norm = [0, 1, 0], uv = [0.5, 0.5], idx = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const x = Math.cos(a) * radius;
+          const z = Math.sin(a) * radius;
+          pos.push(x, y, z);
+          norm.push(0, 1, 0);
+          uv.push(0.5 + x / (radius * 2), 0.5 + z / (radius * 2));
+        }
+        for (let i = 0; i < segs; i++) {
+          idx.push(0, 1 + i + 1, 1 + i);
+        }
+        return createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
+      }
+
+      // 9. Passport Hardware Assembly
+      const CREASE_HALF = 0.048;
+      const WING_W = 1.02;
+      const WING_H_HALF = 0.74;
+      const WING_THICK = 0.072;
+
+      const leftWing  = buildWingChassis(-WING_W, 0.0, -WING_H_HALF, WING_H_HALF, -WING_THICK, -0.0028, 0.17, 0.034, 0.022, false);
+      const rightWing = buildWingChassis(0.0, WING_W, -WING_H_HALF, WING_H_HALF, -WING_THICK, -0.0028, 0.034, 0.17, 0.022, true);
+
+      const btnAction = buildWingChassis(WING_W - 0.006, WING_W + 0.011, 0.30, 0.39, -0.048, -0.024, 0.005, 0.005, 0.004);
+      const btnVolUp  = buildWingChassis(WING_W - 0.006, WING_W + 0.011, 0.12, 0.25, -0.048, -0.024, 0.005, 0.005, 0.004);
+      const btnVolDn  = buildWingChassis(WING_W - 0.006, WING_W + 0.011, -0.04, 0.09, -0.048, -0.024, 0.005, 0.005, 0.004);
+      const btnPower  = buildWingChassis(-WING_W - 0.011, -WING_W + 0.006, 0.16, 0.32, -0.048, -0.024, 0.005, 0.005, 0.004);
+
+      const camVisor = buildWingChassis(0.10, 0.92, 0.35, 0.64, -0.096, -0.070, 0.125, 0.125, 0.012);
+      const dualLensCoords = [
+        { x: 0.77, y: 0.495 },
+        { x: 0.53, y: 0.495 }
+      ];
+      const camRings  = dualLensCoords.map((c) => buildCylinderZ(c.x, c.y, -0.114, -0.093, 0.104, 0.086, 36));
+      const camGlass  = dualLensCoords.map((c) => buildCylinderZ(c.x, c.y, -0.110, -0.094, 0.086, 0.0, 32));
+      const camPupils = dualLensCoords.map((c) => buildCylinderZ(c.x, c.y, -0.111, -0.107, 0.036, 0.0, 24));
+      const flashMesh = buildCylinderZ(0.24, 0.535, -0.098, -0.094, 0.028, 0.0, 20);
+      const micMesh   = buildCylinderZ(0.24, 0.445, -0.098, -0.094, 0.013, 0.0, 16);
+
+      const coverScreenMesh = buildRoundedPlate(-0.96, -0.055, -0.68, 0.68, -WING_THICK - 0.0025, 0.135, -1, true);
+      const floorMesh = buildFloorDisk(4.6, -0.92, 64);
+
+      const SCR_COLS = 72;
+      const SCR_ROWS = 26;
+      const SCR_HALF_W = 1.006;
+      const SCR_HALF_H = 0.682;
+      const SCR_CORNER_R = 0.132;
+
+      const scrColS = new Float32Array(SCR_COLS + 1);
+      for (let i = 0; i <= SCR_COLS; i++) {
+        if (i < 22) scrColS[i] = -SCR_HALF_W + (i / 22) * (SCR_HALF_W - CREASE_HALF);
+        else if (i <= 50) scrColS[i] = -CREASE_HALF + ((i - 22) / 28) * (2 * CREASE_HALF);
+        else scrColS[i] = CREASE_HALF + ((i - 50) / 22) * (SCR_HALF_W - CREASE_HALF);
+      }
+
+      const scrVertCount = (SCR_COLS + 1) * (SCR_ROWS + 1);
+      const scrPos = new Float32Array(scrVertCount * 3);
+      const scrNorm = new Float32Array(scrVertCount * 3);
+      const scrUV = new Float32Array(scrVertCount * 2);
+      const scrFlatY = new Float32Array(scrVertCount);
+      const scrFlatS = new Float32Array(scrVertCount);
+
+      for (let r = 0; r <= SCR_ROWS; r++) {
+        const ty = r / SCR_ROWS;
+        const rawY = -SCR_HALF_H + ty * (2 * SCR_HALF_H);
+        for (let c = 0; c <= SCR_COLS; c++) {
+          const idx = r * (SCR_COLS + 1) + c;
+          let s = scrColS[c];
+          let y = rawY;
+          const ax = Math.abs(s) - (SCR_HALF_W - SCR_CORNER_R);
+          const ay = Math.abs(y) - (SCR_HALF_H - SCR_CORNER_R);
+          if (ax > 0 && ay > 0) {
+            const len = Math.hypot(ax, ay);
+            if (len > SCR_CORNER_R) {
+              s = Math.sign(s) * ((SCR_HALF_W - SCR_CORNER_R) + (ax / len) * SCR_CORNER_R);
+              y = Math.sign(y) * ((SCR_HALF_H - SCR_CORNER_R) + (ay / len) * SCR_CORNER_R);
+            }
+          }
+          scrFlatS[idx] = s;
+          scrFlatY[idx] = y;
+          scrUV[idx * 2]     = (s + SCR_HALF_W) / (2 * SCR_HALF_W);
+          scrUV[idx * 2 + 1] = 1.0 - (y + SCR_HALF_H) / (2 * SCR_HALF_H);
+        }
+      }
+
+      const scrIndices = [];
+      for (let r = 0; r < SCR_ROWS; r++) {
+        for (let c = 0; c < SCR_COLS; c++) {
+          const a = r * (SCR_COLS + 1) + c;
+          const b = a + 1, d = a + (SCR_COLS + 1), e = d + 1;
+          scrIndices.push(a, b, e, a, e, d);
+        }
+      }
+      const innerScreenMesh = createMesh(scrPos, scrNorm, scrUV, new Uint32Array(scrIndices), true);
+
+      const SP_COLS = 24, SP_ROWS = 12;
+      const spVertCount = (SP_COLS + 1) * (SP_ROWS + 1);
+      const spPos = new Float32Array(spVertCount * 3);
+      const spNorm = new Float32Array(spVertCount * 3);
+      const spUV = new Float32Array(spVertCount * 2);
+      const spIdx = [];
+
+      for (let r = 0; r <= SP_ROWS; r++) {
+        for (let c = 0; c <= SP_COLS; c++) {
+          const k = r * (SP_COLS + 1) + c;
+          spUV[k * 2] = c / SP_COLS;
+          spUV[k * 2 + 1] = r / SP_ROWS;
+        }
+      }
+      for (let r = 0; r < SP_ROWS; r++) {
+        for (let c = 0; c < SP_COLS; c++) {
+          const a = r * (SP_COLS + 1) + c;
+          const b = a + 1, d = a + (SP_COLS + 1), e = d + 1;
+          spIdx.push(a, e, b, a, d, e);
+        }
+      }
+      const spineMesh = createMesh(spPos, spNorm, spUV, new Uint32Array(spIdx), true);
+
+      const hbVertCount = (SP_COLS + 1) * 2;
+      const hbPos = new Float32Array(hbVertCount * 3);
+      const hbNorm = new Float32Array(hbVertCount * 3);
+      const hbUV = new Float32Array(hbVertCount * 2);
+      const hbIdx = [];
+      for (let c = 0; c < SP_COLS; c++) {
+        const a = c * 2, b = a + 1, d = a + 2, e = a + 3;
+        hbIdx.push(a, d, b, b, d, e);
+      }
+      const hingeBezelMesh = createMesh(hbPos, hbNorm, hbUV, new Uint32Array(hbIdx), true);
+
+      function evalHingePoint(s, Phi) {
+        const c = CREASE_HALF;
+        if (Math.abs(Phi) < 0.0002) return { x: s, z: 0, nx: 0, nz: 1 };
+        const R = (2 * c) / Phi;
+        const halfPhi = 0.5 * Phi;
+        const sinH = Math.sin(halfPhi), cosH = Math.cos(halfPhi);
+        const xc = R * sinH, zc = R * (1 - cosH);
+
+        if (s >= -c && s <= c) {
+          const phi = (s / (2 * c)) * Phi;
+          const sp = Math.sin(phi), cp = Math.cos(phi);
+          return { x: R * sp, z: R * (1 - cp), nx: -sp, nz: cp };
+        } else if (s > c) {
+          const ds = s - c;
+          return { x: xc + ds * cosH, z: zc + ds * sinH, nx: -sinH, nz: cosH };
+        } else {
+          const ds = s + c;
+          return { x: -xc + ds * cosH, z: zc - ds * sinH, nx: sinH, nz: cosH };
+        }
+      }
+
+      function updateDeformableHingeGeometry(Phi) {
+        for (let i = 0; i < scrVertCount; i++) {
+          const pt = evalHingePoint(scrFlatS[i], Phi);
+          scrPos[i * 3]     = pt.x;
+          scrPos[i * 3 + 1] = scrFlatY[i];
+          scrPos[i * 3 + 2] = pt.z;
+          scrNorm[i * 3]     = pt.nx;
+          scrNorm[i * 3 + 1] = 0;
+          scrNorm[i * 3 + 2] = pt.nz;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, innerScreenMesh.posBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, scrPos);
+        gl.bindBuffer(gl.ARRAY_BUFFER, innerScreenMesh.normBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, scrNorm);
+
+        for (let r = 0; r <= SP_ROWS; r++) {
+          const ty = r / SP_ROWS;
+          const y = (-WING_H_HALF + 0.025) + ty * (2 * WING_H_HALF - 0.05);
+          const endDist = Math.min(ty, 1 - ty);
+          const capInset = endDist < 0.06 ? (1 - endDist / 0.06) * 0.008 : 0;
+
+          for (let col = 0; col <= SP_COLS; col++) {
+            const s = -CREASE_HALF + (col / SP_COLS) * (2 * CREASE_HALF);
+            const pt = evalHingePoint(s, Phi);
+            const thick = WING_THICK - capInset;
+            const k = r * (SP_COLS + 1) + col;
+            spPos[k * 3]     = pt.x - pt.nx * thick;
+            spPos[k * 3 + 1] = y;
+            spPos[k * 3 + 2] = pt.z - pt.nz * thick;
+            spNorm[k * 3]     = -pt.nx;
+            spNorm[k * 3 + 1] = (ty < 0.04 ? -0.35 : (ty > 0.96 ? 0.35 : 0));
+            spNorm[k * 3 + 2] = -pt.nz;
+          }
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, spineMesh.posBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spPos);
+        gl.bindBuffer(gl.ARRAY_BUFFER, spineMesh.normBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spNorm);
+
+        for (let col = 0; col <= SP_COLS; col++) {
+          const s = -CREASE_HALF + (col / SP_COLS) * (2 * CREASE_HALF);
+          const pt = evalHingePoint(s, Phi);
+          const bx = pt.x - pt.nx * 0.0025;
+          const bz = pt.z - pt.nz * 0.0025;
+          const k0 = col * 2, k1 = col * 2 + 1;
+          hbPos[k0 * 3] = bx; hbPos[k0 * 3 + 1] = -WING_H_HALF + 0.028; hbPos[k0 * 3 + 2] = bz;
+          hbPos[k1 * 3] = bx; hbPos[k1 * 3 + 1] =  WING_H_HALF - 0.028; hbPos[k1 * 3 + 2] = bz;
+          hbNorm[k0 * 3] = pt.nx; hbNorm[k0 * 3 + 1] = 0; hbNorm[k0 * 3 + 2] = pt.nz;
+          hbNorm[k1 * 3] = pt.nx; hbNorm[k1 * 3 + 1] = 0; hbNorm[k1 * 3 + 2] = pt.nz;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, hingeBezelMesh.posBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, hbPos);
+        gl.bindBuffer(gl.ARRAY_BUFFER, hingeBezelMesh.normBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, hbNorm);
+      }
+
+      // 10. Textures (Desert Dunes + Apple Logo)
+      function initGLTexture() {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      }
+
+      const oledTex = initGLTexture();
+      const fractureTex = initGLTexture();
+      const coverTex = initGLTexture();
+      const backLogoTex = initGLTexture();
+
+      function uploadCanvasTex(tex, cnv) {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cnv);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+
+      const logoCanvas = document.createElement('canvas');
+      logoCanvas.width = 512;
+      logoCanvas.height = 512;
+      const lctx = logoCanvas.getContext('2d');
+
+      function renderBackAppleLogo() {
+        const W = 512, H = 512;
+        lctx.clearRect(0, 0, W, H);
+        const cx = W * 0.50, cy = H * 0.53, s = 44;
+
+        lctx.save();
+        lctx.translate(cx, cy);
+        lctx.fillStyle = currentFinish.logoColor;
+
+        lctx.beginPath();
+        lctx.moveTo(0, -0.62 * s);
+        lctx.bezierCurveTo(0.32 * s, -0.92 * s, 0.95 * s, -0.88 * s, 1.05 * s, -0.28 * s);
+        lctx.bezierCurveTo(1.14 * s, 0.30 * s, 0.72 * s, 1.05 * s, 0.36 * s, 1.05 * s);
+        lctx.bezierCurveTo(0.18 * s, 1.05 * s, 0.10 * s, 0.92 * s, 0, 0.92 * s);
+        lctx.bezierCurveTo(-0.10 * s, 0.92 * s, -0.18 * s, 1.05 * s, -0.36 * s, 1.05 * s);
+        lctx.bezierCurveTo(-0.72 * s, 1.05 * s, -1.14 * s, 0.30 * s, -1.05 * s, -0.28 * s);
+        lctx.bezierCurveTo(-0.95 * s, -0.88 * s, -0.32 * s, -0.92 * s, 0, -0.62 * s);
+        lctx.closePath();
+        lctx.fill();
+
+        lctx.globalCompositeOperation = 'destination-out';
+        lctx.beginPath();
+        lctx.arc(1.10 * s, -0.18 * s, 0.44 * s, 0, Math.PI * 2);
+        lctx.fill();
+
+        lctx.globalCompositeOperation = 'source-over';
+        lctx.beginPath();
+        lctx.moveTo(0.02 * s, -0.74 * s);
+        lctx.bezierCurveTo(0.04 * s, -1.14 * s, 0.36 * s, -1.36 * s, 0.56 * s, -1.36 * s);
+        lctx.bezierCurveTo(0.56 * s, -1.00 * s, 0.26 * s, -0.74 * s, 0.02 * s, -0.74 * s);
+        lctx.closePath();
+        lctx.fill();
+
+        lctx.restore();
+        uploadCanvasTex(backLogoTex, logoCanvas);
+      }
+
+      finishBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          finishBtns.forEach((b) => b.classList.remove('ring-2', 'ring-[var(--primary)]'));
+          btn.classList.add('ring-2', 'ring-[var(--primary)]');
+          currentFinishKey = btn.dataset.finish || 'silver';
+          currentFinish = FINISHES[currentFinishKey] || FINISHES.silver;
+          renderBackAppleLogo();
+          playDetentClick(320, 0.03, 0.08);
+        });
+      });
+
+      const wallpaperCanvas = document.createElement('canvas');
+      wallpaperCanvas.width = 1024;
+      wallpaperCanvas.height = 704;
+
+      function buildDesertWallpaper() {
+        const wctx = wallpaperCanvas.getContext('2d');
+        const W = wallpaperCanvas.width, H = wallpaperCanvas.height;
+
+        const sky = wctx.createLinearGradient(0, 0, 0, H * 0.58);
+        sky.addColorStop(0.0, '#9bc3e6');
+        sky.addColorStop(0.32, '#c5dcf0');
+        sky.addColorStop(0.68, '#e8e4da');
+        sky.addColorStop(1.0, '#f0e2cc');
+        wctx.fillStyle = sky;
+        wctx.fillRect(0, 0, W, H);
+
+        const sunGlow = wctx.createRadialGradient(W * 0.72, H * 0.44, 20, W * 0.72, H * 0.44, W * 0.55);
+        sunGlow.addColorStop(0, 'rgba(255, 243, 218, 0.65)');
+        sunGlow.addColorStop(1, 'rgba(255, 243, 218, 0)');
+        wctx.fillStyle = sunGlow;
+        wctx.fillRect(0, 0, W, H);
+
+        const ridgePts = [
+          [0.02, 0.55], [0.08, 0.51], [0.13, 0.48], [0.18, 0.51], [0.24, 0.46],
+          [0.31, 0.435], [0.37, 0.445], [0.44, 0.43], [0.51, 0.44], [0.58, 0.415],
+          [0.65, 0.41], [0.72, 0.425], [0.79, 0.44], [0.85, 0.465], [0.92, 0.49], [0.99, 0.52]
+        ];
+
+        const mtnGrad = wctx.createLinearGradient(0, H * 0.40, 0, H * 0.60);
+        mtnGrad.addColorStop(0, '#5e5951');
+        mtnGrad.addColorStop(0.55, '#4b4740');
+        mtnGrad.addColorStop(1, '#3b3731');
+        wctx.fillStyle = mtnGrad;
+        wctx.beginPath();
+        wctx.moveTo(0, H * 0.62);
+        ridgePts.forEach(([px, py]) => wctx.lineTo(px * W, py * H));
+        wctx.lineTo(W, H * 0.62);
+        wctx.closePath();
+        wctx.fill();
+
+        const lightFacets = [
+          [[0.24, 0.46], [0.31, 0.435], [0.34, 0.55], [0.26, 0.56]],
+          [[0.51, 0.44], [0.58, 0.415], [0.65, 0.41], [0.61, 0.56], [0.52, 0.56]],
+          [[0.72, 0.425], [0.79, 0.44], [0.83, 0.55], [0.74, 0.56]]
+        ];
+        wctx.fillStyle = 'rgba(154, 142, 124, 0.42)';
+        lightFacets.forEach((poly) => {
+          wctx.beginPath();
+          poly.forEach(([px, py], i) => (i === 0 ? wctx.moveTo(px * W, py * H) : wctx.lineTo(px * W, py * H)));
+          wctx.closePath();
+          wctx.fill();
+        });
+
+        const mist = wctx.createLinearGradient(0, H * 0.46, 0, H * 0.60);
+        mist.addColorStop(0, 'rgba(235, 222, 202, 0)');
+        mist.addColorStop(1, 'rgba(222, 207, 186, 0.48)');
+        wctx.fillStyle = mist;
+        wctx.fillRect(0, H * 0.45, W, H * 0.16);
+
+        const midDune = wctx.createLinearGradient(W * 0.25, H * 0.52, W * 0.85, H * 0.74);
+        midDune.addColorStop(0, '#c8b8a2');
+        midDune.addColorStop(0.5, '#dfd1bc');
+        midDune.addColorStop(1, '#b5a38c');
+        wctx.fillStyle = midDune;
+        wctx.beginPath();
+        wctx.moveTo(0, H * 0.56);
+        wctx.bezierCurveTo(W * 0.28, H * 0.52, W * 0.56, H * 0.59, W, H * 0.50);
+        wctx.lineTo(W, H);
+        wctx.lineTo(0, H);
+        wctx.closePath();
+        wctx.fill();
+
+        const leftShadow = wctx.createLinearGradient(0, H * 0.52, W * 0.58, H * 0.98);
+        leftShadow.addColorStop(0.0, '#786a59');
+        leftShadow.addColorStop(0.45, '#594e41');
+        leftShadow.addColorStop(1.0, '#3e362d');
+        wctx.fillStyle = leftShadow;
+        wctx.beginPath();
+        wctx.moveTo(0, H * 0.51);
+        wctx.bezierCurveTo(W * 0.22, H * 0.58, W * 0.44, H * 0.68, W * 0.68, H * 0.84);
+        wctx.lineTo(W * 0.68, H);
+        wctx.lineTo(0, H);
+        wctx.closePath();
+        wctx.fill();
+
+        const rightSun = wctx.createLinearGradient(W * 0.32, H * 0.62, W * 0.96, H * 0.96);
+        rightSun.addColorStop(0.0, '#d8c8b2');
+        rightSun.addColorStop(0.45, '#ede1ce');
+        rightSun.addColorStop(0.80, '#d2c0a8');
+        rightSun.addColorStop(1.0, '#8a7a67');
+        wctx.fillStyle = rightSun;
+        wctx.beginPath();
+        wctx.moveTo(W * 0.14, H);
+        wctx.bezierCurveTo(W * 0.42, H * 0.84, W * 0.68, H * 0.66, W, H * 0.49);
+        wctx.lineTo(W, H);
+        wctx.closePath();
+        wctx.fill();
+
+        const img = wctx.getImageData(0, 0, W, H);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const y = (i / 4 / W) | 0;
+          if (y > H * 0.48) {
+            const n = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 5 - 2.5;
+            d[i]     = Math.max(0, Math.min(255, d[i] + n));
+            d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+            d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+          }
+        }
+        wctx.putImageData(img, 0, 0);
+      }
+
+      buildDesertWallpaper();
+      renderBackAppleLogo();
+
+      const oledCanvas = document.createElement('canvas');
+      oledCanvas.width = 1024;
+      oledCanvas.height = 704;
+      const octx = oledCanvas.getContext('2d');
+
+      const fracCanvas = document.createElement('canvas');
+      fracCanvas.width = 1024;
+      fracCanvas.height = 704;
+      const fctx = fracCanvas.getContext('2d');
+
+      const coverCanvas = document.createElement('canvas');
+      coverCanvas.width = 512;
+      coverCanvas.height = 704;
+      const cctx = coverCanvas.getContext('2d');
+
+      let oledDirty = true;
+      let texFrameCounter = 0;
+      let lastCoverAngle = -999;
+
+      function renderInnerOLED() {
+        const W = oledCanvas.width, H = oledCanvas.height;
+        const wake = Math.min(1.0, Math.max(0.03, (sim.angle - 5) / 22));
+
+        octx.drawImage(wallpaperCanvas, 0, 0);
+        fctx.fillStyle = '#000000';
+        fctx.fillRect(0, 0, W, H);
+
+        if (sim.hasStripes) {
+          if (sim.glassCracked && sim.severity > 0.42) {
+            const glitchAlpha = (0.12 + 0.10 * Math.sin(sim.time * 40)) * sim.severity;
+            octx.fillStyle = `rgba(0, 255, 110, ${glitchAlpha})`;
+            octx.fillRect(W * 0.49, 0, W * 0.51, H);
+          }
+
+          sim.stripeLines.forEach((ln) => {
+            const flick = 0.72 + 0.28 * Math.sin(sim.time * ln.flickerFreq + ln.flickerPhase);
+            if (flick < 0.15) return;
+
+            octx.save();
+            octx.globalAlpha = Math.min(1, flick);
+            octx.strokeStyle = ln.color;
+            octx.lineWidth = ln.width;
+            octx.shadowColor = ln.color;
+            octx.shadowBlur = 9;
+
+            octx.beginPath();
+            if (ln.vertical) {
+              const x = ln.pos * W;
+              octx.moveTo(x, 4);
+              octx.lineTo(x, H - 4);
             } else {
-              g.addColorStop(0, `rgba(251, 146, 60, ${alpha * 0.9})`);
-              g.addColorStop(0.6, `rgba(220, 38, 38, ${alpha * 0.7})`);
-              g.addColorStop(1, 'rgba(127, 29, 29, 0)');
+              const y = ln.pos * H;
+              octx.moveTo(ln.partial ? W * 0.48 : 4, y);
+              octx.lineTo(W - 4, y);
             }
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.kind === 'spark') {
-            ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025);
-            ctx.stroke();
-          }
-          ctx.restore();
-        });
+            octx.stroke();
+            octx.restore();
 
-        state.debris.forEach((d) => {
-          ctx.save();
-          ctx.translate(d.x, d.y);
-          ctx.rotate(d.rot);
-          if (d.kind === 'ring') {
-            ctx.strokeStyle = '#9ca3af';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-            ctx.stroke();
-          } else if (d.kind === 'glass') {
-            ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
-            ctx.beginPath();
-            ctx.moveTo(-d.size, -d.size * 0.5);
-            ctx.lineTo(d.size, -d.size * 0.2);
-            ctx.lineTo(0, d.size);
-            ctx.closePath();
-            ctx.fill();
-          } else {
-            ctx.fillStyle = '#525e57';
-            ctx.fillRect(-d.size * 0.6, -d.size * 0.4, d.size * 1.2, d.size * 0.8);
-          }
-          ctx.restore();
-        });
-      }
-
-      function drawTelemetryGraph(layout) {
-        const { graphX: gx, graphY: gy, graphW: gw, graphH: gh } = layout;
-        if (gw < 90) return;
-
-        ctx.save();
-        ctx.strokeStyle = theme.border;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(gx - 8, 14);
-        ctx.lineTo(gx - 8, viewH - 14);
-        ctx.stroke();
-
-        ctx.font = '12px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillStyle = theme.error;
-        ctx.fillText('● Nhiệt °C', gx + 4, gy + 4);
-        ctx.fillStyle = theme.primary;
-        ctx.fillText('● FPS', gx + 76, gy + 4);
-
-        const plotY = gy + 16;
-        const plotH = gh - 20;
-        const plotW = gw - 8;
-        const plotX = gx + 4;
-
-        ctx.strokeStyle = theme.border;
-        ctx.strokeRect(plotX, plotY, plotW, plotH);
-
-        const critNorm = (CRITICAL_TEMP - 20) / 100;
-        const critY = plotY + plotH * (1 - critNorm);
-        ctx.save();
-        ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = theme.error;
-        ctx.beginPath();
-        ctx.moveTo(plotX, critY);
-        ctx.lineTo(plotX + plotW, critY);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = theme.muted;
-        ctx.font = '12px ui-monospace, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('105°C', plotX + plotW - 3, critY - 4);
-
-        const n = state.history.length;
-        if (n > 1) {
-          ctx.strokeStyle = theme.primary;
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          state.history.forEach((pt, idx) => {
-            const px = plotX + (idx / (n - 1)) * plotW;
-            const py = plotY + plotH * (1 - Math.min(1, pt.fps / 70));
-            if (idx === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+            fctx.strokeStyle = 'rgb(0, 255, 0)';
+            fctx.lineWidth = ln.width + 1.4;
+            fctx.beginPath();
+            if (ln.vertical) {
+              const x = ln.pos * W;
+              fctx.moveTo(x, 4);
+              fctx.lineTo(x, H - 4);
+            } else {
+              const y = ln.pos * H;
+              fctx.moveTo(ln.partial ? W * 0.48 : 4, y);
+              fctx.lineTo(W - 4, y);
+            }
+            fctx.stroke();
           });
-          ctx.stroke();
 
-          ctx.strokeStyle = theme.error;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          state.history.forEach((pt, idx) => {
-            const px = plotX + (idx / (n - 1)) * plotW;
-            const norm = Math.max(0, Math.min(1, (pt.temp - 20) / 100));
-            const py = plotY + plotH * (1 - norm);
-            if (idx === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          });
-          ctx.stroke();
+          if (sim.glassCracked) {
+            const spreadScale = 0.65 + 0.35 * Math.min(1, sim.inkSpread);
+            sim.inkBlobs.forEach((b) => {
+              const bx = b.x * W, by = b.y * H;
+              const rx = b.rx * W * spreadScale, ry = b.ry * H * spreadScale;
+
+              const halo = octx.createRadialGradient(bx, by, rx * 0.4, bx, by, Math.max(rx, ry) * 1.25);
+              halo.addColorStop(0, '#000000');
+              halo.addColorStop(0.7, '#030008');
+              halo.addColorStop(0.88, 'rgba(88, 28, 135, 0.72)');
+              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              octx.fillStyle = halo;
+              octx.beginPath();
+              octx.ellipse(bx, by, rx * 1.35, ry * 1.2, 0, 0, Math.PI * 2);
+              octx.fill();
+
+              octx.fillStyle = '#000000';
+              octx.beginPath();
+              octx.ellipse(bx, by, rx, ry, Math.sin(b.seed) * 0.2, 0, 0, Math.PI * 2);
+              octx.fill();
+
+              fctx.globalCompositeOperation = 'lighter';
+              fctx.fillStyle = 'rgb(0, 0, 255)';
+              fctx.beginPath();
+              fctx.ellipse(bx, by, rx * 0.95, ry * 0.95, 0, 0, Math.PI * 2);
+              fctx.fill();
+              fctx.globalCompositeOperation = 'source-over';
+            });
+
+            octx.strokeStyle = 'rgba(240, 248, 255, 0.62)';
+            octx.lineWidth = 1.6;
+            fctx.globalCompositeOperation = 'lighter';
+            fctx.strokeStyle = 'rgb(255, 0, 0)';
+            fctx.lineWidth = 3.0;
+
+            octx.beginPath();
+            fctx.beginPath();
+            for (let y = 10; y <= H - 10; y += 16) {
+              const jx = W * 0.5 + Math.sin(y * 0.09) * 3.5 + Math.cos(y * 0.23) * 2.2;
+              if (y === 10) { octx.moveTo(jx, y); fctx.moveTo(jx, y); }
+              else { octx.lineTo(jx, y); fctx.lineTo(jx, y); }
+            }
+            octx.stroke();
+            fctx.stroke();
+
+            fctx.lineWidth = 2.2;
+            octx.lineWidth = 1.25;
+            sim.crackBranches.forEach((pts) => {
+              octx.beginPath();
+              fctx.beginPath();
+              pts.forEach((pt, idx) => {
+                const px = pt.x * W, py = pt.y * H;
+                if (idx === 0) { octx.moveTo(px, py); fctx.moveTo(px, py); }
+                else { octx.lineTo(px, py); fctx.lineTo(px, py); }
+              });
+              octx.stroke();
+              fctx.stroke();
+            });
+            fctx.globalCompositeOperation = 'source-over';
+          }
         }
 
-        ctx.restore();
+        if (wake < 0.99) {
+          octx.fillStyle = `rgba(0, 0, 0, ${1 - wake})`;
+          octx.fillRect(0, 0, W, H);
+        }
+
+        uploadCanvasTex(oledTex, oledCanvas);
+        uploadCanvasTex(fractureTex, fracCanvas);
       }
 
-      function render() {
-        ctx.clearRect(0, 0, viewW, viewH);
-        const layout = getStageLayout();
+      function renderCoverOLED() {
+        const W = coverCanvas.width, H = coverCanvas.height;
+        const coverWake = sim.angle < 55 ? 1.0 : 0.22;
 
-        const centerStageX = (layout.frontX + layout.backX + layout.pw) * 0.5;
-        const centerStageY = layout.phoneY + layout.ph * 0.5;
-        if (state.temp > 52 || state.exploded) {
-          const intensity = state.exploded ? 0.32 : Math.min(0.35, ((state.temp - 52) / 53) * 0.35);
-          const aura = ctx.createRadialGradient(centerStageX, centerStageY, 15, centerStageX, centerStageY, 155);
-          aura.addColorStop(0, `rgba(239, 68, 68, ${intensity})`);
-          aura.addColorStop(1, 'rgba(239, 68, 68, 0)');
-          ctx.fillStyle = aura;
-          ctx.fillRect(0, 0, layout.stageW, viewH);
+        cctx.drawImage(wallpaperCanvas, 256, 0, 512, 704, 0, 0, W, H);
+
+        cctx.fillStyle = '#050507';
+        cctx.beginPath();
+        cctx.moveTo(W * 0.5 - 49, 22);
+        cctx.lineTo(W * 0.5 + 49, 22);
+        cctx.quadraticCurveTo(W * 0.5 + 64, 22, W * 0.5 + 64, 37);
+        cctx.quadraticCurveTo(W * 0.5 + 64, 52, W * 0.5 + 49, 52);
+        cctx.lineTo(W * 0.5 - 49, 52);
+        cctx.quadraticCurveTo(W * 0.5 - 64, 52, W * 0.5 - 64, 37);
+        cctx.quadraticCurveTo(W * 0.5 - 64, 22, W * 0.5 - 49, 22);
+        cctx.closePath();
+        cctx.fill();
+
+        cctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+        cctx.font = '600 22px system-ui, sans-serif';
+        cctx.textAlign = 'center';
+        cctx.fillText('Thứ Hai, 14 Thg 12', W * 0.5, 114);
+
+        cctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        cctx.font = '800 96px system-ui, -apple-system, sans-serif';
+        cctx.fillText('9:41', W * 0.5, 205);
+
+        if (coverWake < 0.99) {
+          cctx.fillStyle = `rgba(0, 0, 0, ${1 - coverWake})`;
+          cctx.fillRect(0, 0, W, H);
         }
 
-        if (state.restoreGlow > 0) {
-          const clean = ctx.createRadialGradient(centerStageX, centerStageY, 10, centerStageX, centerStageY, 155);
-          clean.addColorStop(0, `rgba(34, 197, 94, ${state.restoreGlow * 0.28})`);
-          clean.addColorStop(1, 'rgba(34, 197, 94, 0)');
-          ctx.fillStyle = clean;
-          ctx.fillRect(0, 0, layout.stageW, viewH);
+        uploadCanvasTex(coverTex, coverCanvas);
+      }
+
+      // 11. Physics & RNG Engine
+      function resizeGL() {
+        const rect = viewportBox.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+        canvas.width = Math.round(Math.max(200, rect.width) * dpr);
+        canvas.height = Math.round(Math.max(200, rect.height) * dpr);
+      }
+      new ResizeObserver(resizeGL).observe(viewportBox);
+      resizeGL();
+
+      function updatePhysics(dt) {
+        sim.time += dt;
+        if (sim.shake > 0) sim.shake = Math.max(0, sim.shake - dt * 2.8);
+        if (sim.glassCracked && sim.inkSpread < 1.0) {
+          sim.inkSpread = Math.min(1.0, sim.inkSpread + dt * 0.45);
         }
 
-        const sx = state.shakeMag > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
-        const sy = state.shakeMag > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
+        const stiffness = sim.targetAngle > 180 ? 115 : 150;
+        const damping = 21;
+        const force = (sim.targetAngle - sim.angle) * stiffness - sim.angVel * damping;
+        sim.angVel += force * dt;
+        sim.angle = Math.max(0, Math.min(198, sim.angle + sim.angVel * dt));
 
-        ctx.save();
-        ctx.translate(sx, sy);
-        drawFrontPhone(layout.frontX, layout.phoneY, layout.pw, layout.ph);
-        drawBackPhone(layout.backX, layout.phoneY, layout.pw, layout.ph);
-        ctx.restore();
-
-        ctx.fillStyle = theme.muted;
-        ctx.font = '12px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        const labelY = Math.min(viewH - 8, layout.phoneY + layout.ph + 17);
-        ctx.fillText('Mặt trước', layout.frontX + layout.pw * 0.5, labelY);
-        ctx.fillText('Mặt sau (11 Pro)', layout.backX + layout.pw * 0.5, labelY);
-
-        drawParticlesAndDebris();
-
-        if (layout.showGraph) {
-          drawTelemetryGraph(layout);
+        if (sim.angle < 2.5 && !sim.wasClosedSnap) {
+          sim.wasClosedSnap = true;
+          playDetentClick(175, 0.045, 0.13);
+        } else if (sim.angle > 8) {
+          sim.wasClosedSnap = false;
         }
 
-        if (state.flashAlpha > 0) {
-          ctx.fillStyle = `rgba(255, 237, 213, ${state.flashAlpha * 0.85})`;
-          ctx.fillRect(0, 0, viewW, viewH);
+        if (Math.abs(sim.angle - 180) < 1.5 && !sim.wasFlatSnap && Math.abs(sim.angVel) < 110) {
+          sim.wasFlatSnap = true;
+          playDetentClick(290, 0.035, 0.08);
+        } else if (Math.abs(sim.angle - 180) > 4.5) {
+          sim.wasFlatSnap = false;
+        }
+
+        // Re-arm RNG whenever folded below 158°
+        if (sim.angle < 158 && !sim.rngArmed) {
+          rollNextRngCycle();
+          sim.unfoldCount++;
+        }
+
+        // Trigger RNG stripe inside [170°..180°]
+        if (sim.rngArmed && sim.angle >= sim.rngTriggerAngle && sim.angle <= 183) {
+          sim.rngArmed = false;
+          if (sim.rngChance > 0 && Math.random() < sim.rngChance) {
+            triggerRngStripe();
+          }
+        }
+
+        if (!sim.hasStripes && sim.rngChance > 0 && sim.angle >= 170 && sim.angle <= 181) {
+          sim.idleRngTimer += dt;
+          if (sim.idleRngTimer >= 1.8) {
+            sim.idleRngTimer = 0;
+            if (Math.random() < sim.rngChance * 0.16) {
+              triggerRngStripe();
+            }
+          }
+        }
+
+        if (sim.angle > HYPER_LIMIT_DEG) {
+          const targetSev = Math.min(1.0, 0.35 + ((sim.angle - HYPER_LIMIT_DEG) / 13) * 0.65);
+          if (!sim.glassCracked || targetSev > sim.severity + 0.06) {
+            triggerHyperFracture(targetSev);
+          }
+        }
+
+        if (!cam.dragging) {
+          if (Math.abs(cam.velYaw) > 0.0001 || Math.abs(cam.velPitch) > 0.0001) {
+            cam.targetYaw += cam.velYaw;
+            cam.targetPitch = Math.max(-0.48, Math.min(1.25, cam.targetPitch + cam.velPitch));
+            cam.velYaw *= Math.exp(-dt * 5.2);
+            cam.velPitch *= Math.exp(-dt * 5.2);
+          }
+          cam.yaw += (cam.targetYaw - cam.yaw) * Math.min(1, dt * 9.5);
+          cam.pitch += (cam.targetPitch - cam.pitch) * Math.min(1, dt * 9.5);
+        }
+        cam.dist += (cam.targetDist - cam.dist) * Math.min(1, dt * 10.0);
+
+        const degInt = Math.round(sim.angle);
+        angleBadge.textContent = `${degInt}°`;
+        foldCountBadge.textContent = `Lần mở: ${sim.unfoldCount}`;
+        autoFoldBtn.textContent = sim.targetAngle > 60 ? 'Gập lại' : 'Mở 178°';
+
+        if (sim.glassCracked) {
+          stateDot.style.background = 'var(--error)';
+          stateText.style.color = 'var(--error)';
+          stateText.textContent = `Vỡ UTG & ${sim.stripeLines.length} sọc chảy mực!`;
+          angleBadge.style.color = 'var(--error)';
+        } else if (sim.hasStripes) {
+          stateDot.style.background = 'var(--error)';
+          stateText.style.color = 'var(--error)';
+          stateText.textContent = `Dính RNG: ${sim.stripeLines.length} sọc màn OLED!`;
+          angleBadge.style.color = 'var(--error)';
+        } else if (sim.angle > 180.5) {
+          stateDot.style.background = 'var(--warning)';
+          stateText.style.color = 'var(--warning)';
+          stateText.textContent = 'Cảnh báo: Bẻ quá 180°!';
+          angleBadge.style.color = 'var(--warning)';
+        } else if (sim.angle >= 170) {
+          stateDot.style.background = 'var(--warning)';
+          stateText.style.color = 'var(--warning)';
+          stateText.textContent = 'Vùng 170°–180° (May mắn chưa sọc)';
+          angleBadge.style.color = 'var(--primary)';
+        } else {
+          stateDot.style.background = 'var(--success)';
+          stateText.style.color = 'var(--success)';
+          stateText.textContent = degInt < 12 ? 'Đã gập đôi (Passport)' : 'Màn OLED bình thường';
+          angleBadge.style.color = 'var(--primary)';
+        }
+
+        texFrameCounter++;
+        const stride = sim.hasStripes ? 2 : 6;
+        if (oledDirty || texFrameCounter % stride === 0) {
+          renderInnerOLED();
+          if (oledDirty || Math.abs(sim.angle - lastCoverAngle) > 0.5) {
+            renderCoverOLED();
+            lastCoverAngle = sim.angle;
+          }
+          oledDirty = false;
         }
       }
 
-      let lastTs = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
-        lastTs = now;
-        updateSimulation(dt);
-        render();
-        requestAnimationFrame(loop);
+      // 12. WebGL2 Renderer
+      const LIGHT_DIR = (() => {
+        const lx = 1.55, ly = 3.65, lz = 2.25;
+        const l = Math.hypot(lx, ly, lz);
+        return new Float32Array([lx / l, ly / l, lz / l]);
+      })();
+
+      function renderScene() {
+        const thetaRad = (sim.angle * Math.PI) / 180.0;
+        const Phi = Math.PI - thetaRad;
+        updateDeformableHingeGeometry(Phi);
+
+        const ptR = evalHingePoint(CREASE_HALF, Phi);
+        const centerZOffset = -(ptR.z + 0.48 * Math.sin(Phi * 0.5));
+        const hoverY = 0.02 + Math.sin(sim.time * 1.5) * 0.012;
+        const shakeX = sim.shake > 0 ? (Math.random() - 0.5) * 0.05 * sim.shake : 0;
+        const shakeY = sim.shake > 0 ? (Math.random() - 0.5) * 0.05 * sim.shake : 0;
+
+        let baseModel = mat4Translate(shakeX, hoverY + shakeY, 0);
+        baseModel = mat4Multiply(baseModel, mat4RotateX(-0.08));
+        baseModel = mat4Multiply(baseModel, mat4Translate(0, 0, centerZOffset));
+
+        const modelLeft = mat4Multiply(
+          baseModel,
+          mat4Multiply(mat4Translate(-ptR.x, 0, ptR.z), mat4RotateY(Phi * 0.5))
+        );
+        const modelRight = mat4Multiply(
+          baseModel,
+          mat4Multiply(mat4Translate(ptR.x, 0, ptR.z), mat4RotateY(-Phi * 0.5))
+        );
+        const modelIdentity = mat4Identity();
+
+        const lightEye = [LIGHT_DIR[0] * 5.2, LIGHT_DIR[1] * 5.2, LIGHT_DIR[2] * 5.2];
+        const lightView = mat4LookAt(lightEye, [0, -0.15, 0], [0, 1, 0]);
+        const lightProj = mat4Ortho(-2.3, 2.3, -2.1, 2.1, 1.2, 10.0);
+        const lightVP = mat4Multiply(lightProj, lightView);
+
+        const fCol = currentFinish.frame;
+        const bgCol = currentFinish.backGlass;
+        const visCol = currentFinish.visor;
+        const blackBezel = [0.015, 0.016, 0.02];
+
+        const phoneDrawables = [
+          { mesh: innerScreenMesh, model: baseModel, color: [0.01, 0.01, 0.01], metal: 0.0, rough: 0.05, coat: 1.0, type: 1 },
+          { mesh: hingeBezelMesh,  model: baseModel, color: blackBezel,         metal: 0.05, rough: 0.25, coat: 0.4, type: 0 },
+          { mesh: spineMesh,       model: baseModel, color: fCol,               metal: 0.92, rough: 0.20, coat: 0.0, type: 0 },
+
+          { mesh: leftWing.frameMesh, model: modelLeft, color: fCol,       metal: 0.92, rough: 0.18, coat: 0.0, type: 6 },
+          { mesh: leftWing.bezelMesh, model: modelLeft, color: blackBezel, metal: 0.05, rough: 0.22, coat: 0.5, type: 0 },
+          { mesh: leftWing.backMesh,  model: modelLeft, color: blackBezel, metal: 0.08, rough: 0.12, coat: 0.8, type: 0 },
+          { mesh: btnPower.frameMesh, model: modelLeft, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
+          { mesh: coverScreenMesh,    model: modelLeft, color: [0.02, 0.02, 0.02], metal: 0.0, rough: 0.045, coat: 1.0, type: 2 },
+
+          { mesh: rightWing.frameMesh, model: modelRight, color: fCol,       metal: 0.92, rough: 0.18, coat: 0.0, type: 6 },
+          { mesh: rightWing.bezelMesh, model: modelRight, color: blackBezel, metal: 0.05, rough: 0.22, coat: 0.5, type: 0 },
+          { mesh: rightWing.backMesh,  model: modelRight, color: bgCol,      metal: 0.06, rough: 0.40, coat: 0.12, type: 5 },
+          { mesh: btnAction.frameMesh, model: modelRight, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
+          { mesh: btnVolUp.frameMesh,  model: modelRight, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
+          { mesh: btnVolDn.frameMesh,  model: modelRight, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
+
+          { mesh: camVisor.frameMesh, model: modelRight, color: visCol, metal: 0.12, rough: 0.09, coat: 0.90, type: 0 },
+          { mesh: camVisor.backMesh,  model: modelRight, color: visCol, metal: 0.10, rough: 0.07, coat: 0.95, type: 0 },
+          ...camRings.map((m)  => ({ mesh: m, model: modelRight, color: [0.18, 0.20, 0.24], metal: 0.88, rough: 0.18, coat: 0.3, type: 0 })),
+          ...camGlass.map((m)  => ({ mesh: m, model: modelRight, color: [0.01, 0.01, 0.02], metal: 0.10, rough: 0.04, coat: 1.0, type: 4 })),
+          ...camPupils.map((m) => ({ mesh: m, model: modelRight, color: [0.04, 0.12, 0.24], metal: 0.30, rough: 0.05, coat: 1.0, type: 4 })),
+          { mesh: flashMesh, model: modelRight, color: [0.95, 0.92, 0.84], metal: 0.05, rough: 0.14, coat: 0.8, type: 0 },
+          { mesh: micMesh,   model: modelRight, color: [0.05, 0.05, 0.06], metal: 0.10, rough: 0.40, coat: 0.0, type: 0 }
+        ];
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+        gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+        gl.enable(gl.DEPTH_TEST);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+
+        gl.useProgram(shadowProg);
+        gl.uniformMatrix4fv(shLoc.uLightVP, false, lightVP);
+
+        for (let i = 0; i < phoneDrawables.length; i++) {
+          const d = phoneDrawables[i];
+          gl.uniformMatrix4fv(shLoc.uModel, false, d.model);
+          gl.bindVertexArray(d.mesh.vao);
+          gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
+        }
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+
+        if (isLightTheme) {
+          gl.clearColor(0.95, 0.96, 0.975, 1.0);
+        } else {
+          gl.clearColor(0.045, 0.050, 0.065, 1.0);
+        }
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        const eyeX = Math.cos(cam.pitch) * Math.sin(cam.yaw) * cam.dist;
+        const eyeY = Math.sin(cam.pitch) * cam.dist + 0.02;
+        const eyeZ = Math.cos(cam.pitch) * Math.cos(cam.yaw) * cam.dist;
+        const camEye = [eyeX, eyeY, eyeZ];
+
+        const viewMat = mat4LookAt(camEye, [0, -0.04, 0], [0, 1, 0]);
+        const projMat = mat4Perspective((36 * Math.PI) / 180, canvas.width / canvas.height, 0.15, 24.0);
+        const vpMat = mat4Multiply(projMat, viewMat);
+
+        gl.useProgram(pbrProg);
+        gl.uniformMatrix4fv(pbrLoc.uVP, false, vpMat);
+        gl.uniformMatrix4fv(pbrLoc.uLightVP, false, lightVP);
+        gl.uniform3fv(pbrLoc.uCamPos, camEye);
+        gl.uniform3fv(pbrLoc.uLightDir, LIGHT_DIR);
+        gl.uniform1f(pbrLoc.uIsLightTheme, isLightTheme ? 1.0 : 0.0);
+        const strain = Math.max(0, (sim.angle - 179.0) / 11.0) + (sim.glassCracked ? 0.35 : 0);
+        gl.uniform1f(pbrLoc.uCreaseStrain, Math.min(1.2, strain));
+        gl.uniform1f(pbrLoc.uTime, sim.time);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
+        gl.uniform1i(pbrLoc.uShadowMap, 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, oledTex);
+        gl.uniform1i(pbrLoc.uOledTex, 1);
+
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, fractureTex);
+        gl.uniform1i(pbrLoc.uFractureTex, 2);
+
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, coverTex);
+        gl.uniform1i(pbrLoc.uCoverTex, 3);
+
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, backLogoTex);
+        gl.uniform1i(pbrLoc.uBackLogoTex, 4);
+
+        gl.uniformMatrix4fv(pbrLoc.uModel, false, modelIdentity);
+        gl.uniform3fv(pbrLoc.uBaseColor, [0.5, 0.5, 0.5]);
+        gl.uniform1f(pbrLoc.uMetallic, 0.0);
+        gl.uniform1f(pbrLoc.uRoughness, 0.7);
+        gl.uniform1f(pbrLoc.uClearcoat, 0.0);
+        gl.uniform1i(pbrLoc.uMatType, 3);
+        gl.bindVertexArray(floorMesh.vao);
+        gl.drawElements(gl.TRIANGLES, floorMesh.count, gl.UNSIGNED_INT, 0);
+
+        for (let i = 0; i < phoneDrawables.length; i++) {
+          const d = phoneDrawables[i];
+          gl.uniformMatrix4fv(pbrLoc.uModel, false, d.model);
+          gl.uniform3fv(pbrLoc.uBaseColor, d.color);
+          gl.uniform1f(pbrLoc.uMetallic, d.metal);
+          gl.uniform1f(pbrLoc.uRoughness, d.rough);
+          gl.uniform1f(pbrLoc.uClearcoat, d.coat);
+          gl.uniform1i(pbrLoc.uMatType, d.type);
+          gl.bindVertexArray(d.mesh.vao);
+          gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
+        }
+
+        gl.bindVertexArray(null);
       }
-      requestAnimationFrame(loop);
+
+      renderInnerOLED();
+      renderCoverOLED();
+
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        updatePhysics(dt);
+        renderScene();
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
