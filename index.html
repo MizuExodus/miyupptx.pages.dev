@@ -3,2148 +3,2190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iPhone Duo 3D — Mô phỏng Gập Mở &amp; RNG Sọc Màn OLED</title>
+  <title>Kinh Tế Không Gian 2026–2035 — Trình Chiếu Tương Tác</title>
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (Editorial Serif) & Be Vietnam Pro (Modern Vietnamese Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Font Awesome 6 Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <!-- Tailwind Custom Theme Config (Obsidian Graphite + Silk Cream + Champagne Gold & Orbital Navy) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#111315',
+              900: '#1A1D21',
+              800: '#242930',
+              700: '#323943',
+              200: '#C8D0DC',
+            },
+            silk: {
+              50: '#FAF8F5',
+              100: '#EFECE6',
+              200: '#E2DDD4',
+              300: '#CFC7B9',
+            },
+            champagne: {
+              300: '#F3DFAC',
+              400: '#DEC078',
+              500: '#C9A24D',
+              600: '#A6802E',
+            },
+            navy: {
+              400: '#5887BA',
+              500: '#2E5584',
+              700: '#1E3A5F',
+              900: '#12243B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
+    /* ==========================================================================
+       CORE RESET & VIEWPORT SETUP
+       ========================================================================== */
     :root {
-      --background: #090b10;
-      --foreground: #f3f4f6;
-      --muted-foreground: #9ca3af;
-      --card: #121620;
-      --card-border: rgba(255, 255, 255, 0.11);
-      --border: rgba(255, 255, 255, 0.16);
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-dramatic: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
     }
 
-    html.light {
-      --background: #f3f5f8;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
-      --card: #ffffff;
-      --card-border: rgba(15, 23, 42, 0.09);
-      --border: rgba(15, 23, 42, 0.15);
-      --primary: #2563eb;
-      --primary-foreground: #ffffff;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
-    }
-
+    html,
     body {
-      background-color: var(--background);
-      color: var(--foreground);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #111315;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       PERSISTENT AMBIENT MORPHING ORBS & PARTICLE BACKDROP
+       ========================================================================== */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 1.4s var(--ease-expo),
+        background-color 1.2s ease,
+        opacity 1.2s ease,
+        width 1.4s var(--ease-expo),
+        height 1.4s var(--ease-expo);
+      will-change: transform;
+    }
+
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.58;
+      transition: opacity 0.8s ease;
+    }
+
+    /* ==========================================================================
+       SLIDE STAGE & 3 TRANSITION ENGINES (MORPH / 3D / CURTAIN)
+       ========================================================================== */
+    #deck-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 1600px;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      will-change: transform, opacity, clip-path, filter;
+      scrollbar-width: none;
+    }
+    .slide::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+      z-index: 20;
+    }
+
+    .slide.exiting {
+      visibility: visible;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* --- MODE 1: MORPH (Parallax + Scale + Depth Blur) --- */
+    [data-transition='morph'] .slide {
+      transition: transform 0.95s var(--ease-expo),
+        opacity 0.75s var(--ease-expo),
+        filter 0.85s var(--ease-expo);
+    }
+    [data-transition='morph'] .slide.enter-next {
+      transform: translate3d(7%, 0, 0) scale(1.04);
+      opacity: 0;
+      filter: blur(6px);
+    }
+    [data-transition='morph'] .slide.enter-prev {
+      transform: translate3d(-7%, 0, 0) scale(1.04);
+      opacity: 0;
+      filter: blur(6px);
+    }
+    [data-transition='morph'] .slide.active {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      filter: blur(0px);
+    }
+    [data-transition='morph'] .slide.exit-next {
+      transform: translate3d(-8%, 0, 0) scale(0.93);
+      opacity: 0;
+      filter: blur(8px);
+    }
+    [data-transition='morph'] .slide.exit-prev {
+      transform: translate3d(8%, 0, 0) scale(0.93);
+      opacity: 0;
+      filter: blur(8px);
+    }
+
+    /* --- MODE 2: 3D SPATIAL SWING --- */
+    [data-transition='cube'] .slide {
+      transform-style: preserve-3d;
+      transition: transform 1.05s var(--ease-expo), opacity 0.85s ease;
+    }
+    [data-transition='cube'] .slide.enter-next {
+      transform: translate3d(35%, 0, -280px) rotateY(34deg) scale(0.88);
+      opacity: 0;
+    }
+    [data-transition='cube'] .slide.enter-prev {
+      transform: translate3d(-35%, 0, -280px) rotateY(-34deg) scale(0.88);
+      opacity: 0;
+    }
+    [data-transition='cube'] .slide.active {
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+      opacity: 1;
+    }
+    [data-transition='cube'] .slide.exit-next {
+      transform: translate3d(-35%, 0, -280px) rotateY(-34deg) scale(0.88);
+      opacity: 0;
+    }
+    [data-transition='cube'] .slide.exit-prev {
+      transform: translate3d(35%, 0, -280px) rotateY(34deg) scale(0.88);
+      opacity: 0;
+    }
+
+    /* --- MODE 3: EDITORIAL CURTAIN WIPE --- */
+    [data-transition='curtain'] .slide {
+      transition: clip-path 0.95s var(--ease-dramatic),
+        transform 0.95s var(--ease-dramatic),
+        opacity 0.6s ease;
+    }
+    [data-transition='curtain'] .slide.enter-next {
+      clip-path: inset(0 0 0 100%);
+      transform: scale(1.06);
+      opacity: 1;
+    }
+    [data-transition='curtain'] .slide.enter-prev {
+      clip-path: inset(0 100% 0 0);
+      transform: scale(1.06);
+      opacity: 1;
+    }
+    [data-transition='curtain'] .slide.active {
+      clip-path: inset(0 0 0 0);
+      transform: scale(1);
+      opacity: 1;
+    }
+    [data-transition='curtain'] .slide.exit-next {
+      clip-path: inset(0 100% 0 0);
+      transform: scale(0.96);
+      opacity: 0.4;
+    }
+    [data-transition='curtain'] .slide.exit-prev {
+      clip-path: inset(0 0 0 100%);
+      transform: scale(0.96);
+      opacity: 0.4;
+    }
+
+    /* ==========================================================================
+       KINETIC TYPOGRAPHY & STAGGERED CHOREOGRAPHY
+       ========================================================================== */
+    .reveal-mask {
+      overflow: hidden;
+      display: block;
+    }
+
+    .reveal-line {
+      display: block;
+      transform: translate3d(0, 118%, 0) skewY(3.5deg);
+      opacity: 0;
+      transition: transform 0.95s var(--ease-expo), opacity 0.7s ease;
+      transition-delay: var(--d, 0.1s);
+    }
+    .slide.active .reveal-line {
+      transform: translate3d(0, 0, 0) skewY(0deg);
+      opacity: 1;
+    }
+
+    .kinetic-track {
+      letter-spacing: 0.24em;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: letter-spacing 1.1s var(--ease-expo),
+        opacity 0.8s ease,
+        transform 0.9s var(--ease-expo);
+      transition-delay: var(--d, 0.05s);
+    }
+    .slide.active .kinetic-track {
+      letter-spacing: 0.14em;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .anim-up {
+      opacity: 0;
+      transform: translate3d(0, 42px, 0);
+      transition: transform 0.9s var(--ease-expo), opacity 0.75s ease;
+      transition-delay: var(--d, 0.15s);
+    }
+    .slide.active .anim-up {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .anim-left {
+      opacity: 0;
+      transform: translate3d(-56px, 0, 0);
+      transition: transform 0.95s var(--ease-expo), opacity 0.75s ease;
+      transition-delay: var(--d, 0.15s);
+    }
+    .slide.active .anim-left {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .anim-right {
+      opacity: 0;
+      transform: translate3d(56px, 0, 0);
+      transition: transform 0.95s var(--ease-expo), opacity 0.75s ease;
+      transition-delay: var(--d, 0.15s);
+    }
+    .slide.active .anim-right {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .anim-pop {
+      opacity: 0;
+      transform: scale(0.84) translateY(24px);
+      transition: transform 0.85s var(--ease-spring), opacity 0.65s ease;
+      transition-delay: var(--d, 0.2s);
+    }
+    .slide.active .anim-pop {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .accent-bar {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.9s var(--ease-expo);
+      transition-delay: var(--d, 0.25s);
+    }
+    .slide.active .accent-bar {
+      transform: scaleX(1);
+    }
+
+    /* Metallic Champagne Shimmer Text */
+    .shimmer-text {
+      background: linear-gradient(
+        110deg,
+        #dec078 12%,
+        #fff3d1 46%,
+        #c9a24d 74%,
+        #dec078 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerFlow 5.5s linear infinite;
+    }
+    @keyframes shimmerFlow {
+      to {
+        background-position: 240% center;
+      }
+    }
+
+    /* ==========================================================================
+       IMAGE MOTION: CLIP-PATH REVEAL & CONTINUOUS KEN BURNS DRIFT
+       ========================================================================== */
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      clip-path: inset(0 100% 0 0 round 22px);
+      transform: translate3d(-36px, 0, 0) scale(0.96);
+      opacity: 0.4;
+      transition: clip-path 1.15s var(--ease-expo),
+        transform 1.15s var(--ease-expo),
+        opacity 0.9s ease;
+      transition-delay: var(--d, 0.15s);
+    }
+    .photo-frame.from-right {
+      clip-path: inset(0 0 0 100% round 22px);
+      transform: translate3d(42px, 0, 0) scale(0.96);
+    }
+    .photo-frame.from-bottom {
+      clip-path: inset(100% 0 0 0 round 22px);
+      transform: translate3d(0, 48px, 0) scale(0.96);
+    }
+
+    .slide.active .photo-frame {
+      clip-path: inset(0 0 0 0 round 22px);
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .photo-frame img {
+      transform: scale(1.24) translate3d(-3%, 0, 0);
+      transition: transform 1.6s var(--ease-expo);
+      will-change: transform;
+    }
+    .slide.active .photo-frame img {
+      transform: scale(1.04) translate3d(0, 0, 0);
+      animation: kenBurnsFloat 16s ease-in-out 1.6s infinite alternate;
+    }
+
+    @keyframes kenBurnsFloat {
+      0% {
+        transform: scale(1.04) translate3d(0%, 0%, 0);
+      }
+      50% {
+        transform: scale(1.10) translate3d(-1.8%, -1.2%, 0);
+      }
+      100% {
+        transform: scale(1.06) translate3d(1.5%, 1%, 0);
+      }
+    }
+
+    .cover-bg-img {
+      transform: scale(1.14);
+      transition: transform 2s var(--ease-expo);
+    }
+    .slide.active .cover-bg-img {
+      animation: coverDrift 22s ease-in-out infinite alternate;
+    }
+    @keyframes coverDrift {
+      0% {
+        transform: scale(1.06) translate3d(0, 0, 0);
+      }
+      100% {
+        transform: scale(1.16) translate3d(-2%, -1.5%, 0);
+      }
+    }
+
+    /* ==========================================================================
+       ANIMATED CHARTS, SVG RINGS & ROADMAP TRACK
+       ========================================================================== */
+    .v-bar-fill {
+      height: 0%;
+      transition: height 1.25s var(--ease-expo);
+      transition-delay: var(--d, 0.3s);
+    }
+    .slide.active .v-bar-fill {
+      height: var(--target-h, 50%);
+    }
+
+    .h-bar-fill {
+      width: 0%;
+      transition: width 1.3s var(--ease-expo);
+      transition-delay: var(--d, 0.25s);
+    }
+    .slide.active .h-bar-fill {
+      width: var(--target-w, 50%);
+    }
+
+    .svg-ring-progress {
+      stroke-dasharray: 283;
+      stroke-dashoffset: 283;
+      transition: stroke-dashoffset 1.5s var(--ease-expo);
+      transition-delay: var(--d, 0.35s);
+    }
+    .slide.active .svg-ring-progress {
+      stroke-dashoffset: var(--ring-offset, 60);
+    }
+
+    .roadmap-line-fill {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 1.4s var(--ease-expo);
+      transition-delay: 0.25s;
+    }
+    .slide.active .roadmap-line-fill {
+      transform: scaleX(1);
+    }
+
+    @keyframes floatSlow {
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+    .float-badge {
+      animation: floatSlow 4.8s ease-in-out infinite;
+    }
+
+    .tilt-card {
+      transition: transform 0.35s var(--ease-expo),
+        box-shadow 0.35s var(--ease-expo),
+        border-color 0.35s ease;
+      transform-style: preserve-3d;
+    }
+    .tilt-card:hover {
+      transform: translateY(-8px) scale(1.015);
+      box-shadow: 0 24px 50px -12px rgba(17, 19, 21, 0.22);
+    }
+
+    .watermark-num {
+      transform: translate3d(12%, 0, 0);
+      opacity: 0;
+      transition: transform 1.6s var(--ease-expo), opacity 1.2s ease;
+    }
+    .slide.active .watermark-num {
+      transform: translate3d(0, 0, 0);
+      opacity: 0.07;
+    }
+
+    .autoplay-dot {
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(1.3);
+      }
     }
   </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col justify-center p-3 sm:p-6 select-none transition-colors duration-200">
-  <main class="w-full max-w-4xl mx-auto space-y-3">
-    <!-- Studio Header -->
-    <div class="flex items-center justify-between gap-3">
+
+<body class="bg-obsidian-950 text-silk-50 selection:bg-champagne-500 selection:text-obsidian-950">
+  <!-- ========================================================================
+       PERSISTENT MORPHING AMBIENT LAYER
+       ======================================================================== -->
+  <div id="orb-1" class="ambient-orb w-[500px] h-[500px] bg-navy-700/35 -top-24 -left-24"></div>
+  <div id="orb-2" class="ambient-orb w-[440px] h-[440px] bg-champagne-500/25 -bottom-24 -right-24"></div>
+  <canvas id="ambient-canvas"></canvas>
+
+  <!-- ========================================================================
+       TOP FLOATING HEADER (BRANDING + TRANSITION MODE SWITCHER)
+       ======================================================================== -->
+  <header
+    id="top-hud"
+    class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 flex items-center justify-between pointer-events-none transition-colors duration-500"
+  >
+    <!-- Left Brand Pill -->
+    <div
+      id="brand-pill"
+      class="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-full backdrop-blur-xl border transition-all duration-500"
+    >
+      <span class="w-2.5 h-2.5 rounded-full bg-champagne-500 shadow-[0_0_12px_#C9A24D]"></span>
+      <span class="text-xs sm:text-sm font-semibold tracking-wide">
+        Kinh Tế Không Gian <span class="opacity-60 font-normal hidden sm:inline">2026–2035</span>
+      </span>
+    </div>
+
+    <!-- Right Transition Mode Switcher -->
+    <div
+      id="mode-switcher"
+      class="pointer-events-auto flex items-center gap-1 p-1 rounded-full backdrop-blur-xl border transition-all duration-500"
+      title="Chọn hiệu ứng chuyển cảnh"
+    >
+      <button
+        data-mode="morph"
+        class="mode-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-300"
+      >
+        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Morph
+      </button>
+      <button
+        data-mode="cube"
+        class="mode-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-300"
+      >
+        <i class="fa-solid fa-cube mr-1"></i>3D
+      </button>
+      <button
+        data-mode="curtain"
+        class="mode-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-300"
+      >
+        <i class="fa-solid fa-film mr-1"></i>Curtain
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN PRESENTATION STAGE (12 SLIDES)
+       ======================================================================== -->
+  <main id="deck-stage" data-transition="morph">
+    <!-- ======================================================================
+         SLIDE 1: FULL-BLEED CINEMATIC COVER (DARK OBSIDIAN)
+         ====================================================================== -->
+    <section
+      class="slide active bg-obsidian-950 text-silk-50"
+      data-theme="dark"
+      data-title="Trang Bìa: Kinh Tế Không Gian & Thế Kỷ Quỹ Đạo"
+      data-orb1="translate(5vw, -5vh)|#1E3A5F|0.42"
+      data-orb2="translate(-5vw, 5vh)|#C9A24D|0.26"
+    >
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <img
+          src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=85"
+          alt="Đường chân trời Trái Đất nhìn từ quỹ đạo thấp ban đêm"
+          onerror="this.onerror=null;this.src='https://placehold.co/1600x900/111315/C9A24D?text=Kinh+Te+Khong+Gian+2035';"
+          class="cover-bg-img w-full h-full object-cover opacity-35"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-obsidian-950 via-obsidian-950/90 to-obsidian-950/50"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-obsidian-950/45"></div>
+      </div>
+
+      <div class="relative z-10 min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Left Editorial Headline -->
+          <div class="lg:col-span-8">
+            <p
+              class="kinetic-track text-xs sm:text-sm font-bold uppercase text-champagne-400 mb-5 flex items-center gap-3"
+              style="--d: 0.1s"
+            >
+              <span class="w-8 h-[2px] bg-champagne-500 inline-block"></span>
+              Báo Cáo Tầm Nhìn Đầu Tư 2026–2035
+            </p>
+
+            <h1 class="font-serif text-5xl sm:text-6xl lg:text-8xl font-bold leading-[1.06] tracking-tight">
+              <span class="reveal-mask">
+                <span class="reveal-line" style="--d: 0.18s">Kinh Tế Không Gian</span>
+              </span>
+              <span class="reveal-mask">
+                <span class="reveal-line shimmer-text italic pr-2" style="--d: 0.32s">
+                  Thế Kỷ Quỹ Đạo
+                </span>
+              </span>
+            </h1>
+
+            <p
+              class="anim-up text-base sm:text-xl lg:text-2xl text-obsidian-200/90 font-light mt-7 max-w-2xl leading-relaxed"
+              style="--d: 0.48s"
+            >
+              Từ tên lửa siêu trọng tái sử dụng hoàn toàn đến mạng lưới dữ liệu vệ tinh LEO và công xưởng sản xuất vi trọng lực ngoài Trái Đất.
+            </p>
+
+            <div class="anim-up mt-10 flex flex-wrap items-center gap-4" style="--d: 0.62s">
+              <button
+                onclick="nextSlide()"
+                class="group px-7 py-4 rounded-full bg-champagne-500 hover:bg-champagne-400 text-obsidian-950 font-bold text-sm sm:text-base shadow-[0_12px_35px_-6px_rgba(201,162,77,0.5)] transition-all duration-300 flex items-center gap-3 active:scale-95"
+              >
+                <span>Khởi Hành Lên Quỹ Đạo</span>
+                <i class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1.5"></i>
+              </button>
+
+              <button
+                onclick="toggleOverview(true)"
+                class="px-6 py-4 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-silk-100 font-medium text-sm sm:text-base backdrop-blur-md transition-all duration-300"
+              >
+                <i class="fa-solid fa-grip mr-2 text-champagne-400"></i>12 Slides
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Floating Parallax Glass Card -->
+          <div class="lg:col-span-4 hidden lg:block">
+            <div
+              data-parallax="18"
+              class="anim-pop float-badge p-7 rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-2xl shadow-2xl"
+              style="--d: 0.55s"
+            >
+              <div class="flex items-center justify-between mb-6">
+                <span class="text-xs uppercase tracking-widest text-obsidian-200 font-semibold">
+                  Dự Báo WEF 2035
+                </span>
+                <span class="w-10 h-10 rounded-2xl bg-champagne-500/20 text-champagne-400 flex items-center justify-center">
+                  <i class="fa-solid fa-satellite"></i>
+                </span>
+              </div>
+              <p class="text-4xl font-extrabold text-white tracking-tight">1,8 Nghìn Tỷ</p>
+              <p class="text-sm text-obsidian-200 mt-1">Quy mô nền kinh tế vũ trụ toàn cầu (USD)</p>
+              <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs">
+                <span class="text-champagne-400 font-semibold">+9,2% CAGR / năm</span>
+                <span class="text-white/60">Gấp đôi tốc độ GDP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 2: 3-COLUMN METRICS & SVG PROGRESS RINGS (LIGHT SILK CREAM)
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-50 text-obsidian-950"
+      data-theme="light"
+      data-title="Ba Cú Hích Xoay Chuyển Lịch Sử"
+      data-orb1="translate(55vw, -10vh)|#1E3A5F|0.14"
+      data-orb2="translate(-15vw, 10vh)|#C9A24D|0.16"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="mb-10 sm:mb-14">
+          <p class="kinetic-track text-xs font-bold uppercase text-navy-700 mb-3" style="--d: 0.05s">
+            Điểm Bùng Phát Công Nghệ
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-obsidian-950 leading-tight">
+            <span class="reveal-mask">
+              <span class="reveal-line" style="--d: 0.14s">Ba Cú Hích Xoay Chuyển Lịch Sử</span>
+            </span>
+          </h2>
+          <div class="accent-bar w-20 h-1 bg-champagne-500 rounded-full mt-5" style="--d: 0.3s"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- Stat Card 1 -->
+          <div
+            class="anim-up tilt-card bg-white rounded-3xl p-8 border border-silk-200 shadow-sm flex flex-col justify-between"
+            style="--d: 0.22s"
+          >
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full bg-navy-700/10 text-navy-700 text-xs font-bold">
+                CHI PHÍ PHÓNG
+              </span>
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#E2DDD4" stroke-width="8" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="#1E3A5F"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  class="svg-ring-progress"
+                  style="--ring-offset: 18; --d: 0.35s"
+                />
+              </svg>
+            </div>
+            <div>
+              <p class="text-6xl lg:text-7xl font-extrabold text-navy-700 tracking-tight">
+                <span class="count-up" data-target="95" data-suffix="%">0%</span>
+              </p>
+              <p class="text-lg font-semibold text-obsidian-950 mt-3">
+                Sụt giảm chi phí đưa tải lên quỹ đạo
+              </p>
+              <p class="text-sm text-obsidian-800/65 mt-2 leading-relaxed">
+                Tên lửa tái sử dụng phá vỡ rào cản chi phí tồn tại suốt hơn nửa thế kỷ qua.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stat Card 2 -->
+          <div
+            class="anim-up tilt-card bg-white rounded-3xl p-8 border border-silk-200 shadow-sm flex flex-col justify-between"
+            style="--d: 0.34s"
+          >
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full bg-obsidian-950/10 text-obsidian-950 text-xs font-bold">
+                QUỸ ĐẠO THẤP
+              </span>
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#E2DDD4" stroke-width="8" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="#1A1D21"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  class="svg-ring-progress"
+                  style="--ring-offset: 51; --d: 0.45s"
+                />
+              </svg>
+            </div>
+            <div>
+              <p class="text-6xl lg:text-7xl font-extrabold text-obsidian-950 tracking-tight">
+                <span class="count-up" data-target="82" data-suffix="%">0%</span>
+              </p>
+              <p class="text-lg font-semibold text-obsidian-950 mt-3">
+                Tỷ trọng vệ tinh hoạt động tại LEO
+              </p>
+              <p class="text-sm text-obsidian-800/65 mt-2 leading-relaxed">
+                Chùm vệ tinh tầm thấp dưới 2.000 km phủ sóng băng thông rộng mọi châu lục.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stat Card 3 -->
+          <div
+            class="anim-up tilt-card bg-white rounded-3xl p-8 border border-silk-200 shadow-sm flex flex-col justify-between"
+            style="--d: 0.46s"
+          >
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full bg-champagne-500/20 text-champagne-600 text-xs font-bold">
+                LAN TỎA KINH TẾ
+              </span>
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#E2DDD4" stroke-width="8" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="#C9A24D"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                  class="svg-ring-progress"
+                  style="--ring-offset: 104; --d: 0.55s"
+                />
+              </svg>
+            </div>
+            <div>
+              <p class="text-6xl lg:text-7xl font-extrabold text-champagne-600 tracking-tight">
+                <span class="count-up" data-target="63" data-suffix="%">0%</span>
+              </p>
+              <p class="text-lg font-semibold text-obsidian-950 mt-3">
+                Giá trị tạo ra cho ngành phi vũ trụ
+              </p>
+              <p class="text-sm text-obsidian-800/65 mt-2 leading-relaxed">
+                Nông nghiệp chính xác, hàng hải, tài chính khí hậu và chuỗi cung ứng toàn cầu.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p class="anim-up text-xs sm:text-sm text-obsidian-800/55 mt-8" style="--d: 0.6s">
+          <i class="fa-solid fa-circle-info mr-1.5 text-navy-700"></i>Nguồn: Diễn đàn Kinh tế Thế giới (WEF) &amp; McKinsey Space Report
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 3: SPLIT IMAGE GLIDE LEFT + KINETIC NARRATIVE RIGHT
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-50 text-obsidian-950"
+      data-theme="light"
+      data-title="Cuộc Cách Mạng Tên Lửa Tái Sử Dụng"
+      data-orb1="translate(10vw, 40vh)|#1E3A5F|0.12"
+      data-orb2="translate(20vw, -20vh)|#C9A24D|0.15"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <!-- Gliding Image Frame (Left) -->
+          <div class="lg:col-span-6 relative" data-parallax="14">
+            <div class="photo-frame rounded-3xl shadow-2xl aspect-[4/3] bg-obsidian-900" style="--d: 0.12s">
+              <img
+                src="https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=1200&q=85"
+                alt="Tên lửa đẩy phóng lên bầu trời đêm rực sáng"
+                onerror="this.onerror=null;this.src='https://placehold.co/900x700/1A1D21/FAF8F5?text=Ten+Lua+Tai+Su+Dung';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <!-- Counter-Parallax Floating Badge -->
+            <div
+              data-parallax="-12"
+              class="anim-pop absolute -bottom-5 -right-2 sm:right-6 bg-obsidian-950/95 text-silk-50 backdrop-blur-xl px-5 py-3.5 rounded-2xl border border-white/15 shadow-xl flex items-center gap-3"
+              style="--d: 0.55s"
+            >
+              <span class="w-9 h-9 rounded-xl bg-champagne-500/20 text-champagne-400 flex items-center justify-center">
+                <i class="fa-solid fa-rocket"></i>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-champagne-400 uppercase tracking-wider">Tải Trọng Siêu Cấp</p>
+                <p class="text-xs text-silk-100/80">150 tấn mỗi chuyến bay quỹ đạo</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editorial Points (Right) -->
+          <div class="lg:col-span-6">
+            <p class="kinetic-track text-xs font-bold uppercase text-navy-700 mb-3" style="--d: 0.1s">
+              Đột Phá Vận Tải Quỹ Đạo
+            </p>
+            <h2 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian-950 leading-tight">
+              <span class="reveal-mask">
+                <span class="reveal-line" style="--d: 0.18s">Cuộc Cách Mạng</span>
+              </span>
+              <span class="reveal-mask">
+                <span class="reveal-line text-navy-700 italic" style="--d: 0.3s">Tên Lửa Tái Sử Dụng</span>
+              </span>
+            </h2>
+            <div class="accent-bar w-16 h-1 bg-champagne-500 rounded-full my-6" style="--d: 0.38s"></div>
+
+            <div class="space-y-5 mt-6">
+              <div
+                class="anim-right flex items-start gap-4 p-4 rounded-2xl bg-white/85 border border-silk-200 hover:border-navy-700/40 transition-colors"
+                style="--d: 0.35s"
+              >
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-navy-700/10 text-navy-700 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-arrows-rotate"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-obsidian-950">Hạ cánh chính xác tuyệt đối</h3>
+                  <p class="text-obsidian-800/70 text-sm sm:text-base mt-0.5">
+                    Thu hồi tự động cả tầng đẩy sơ cấp và tàu vũ trụ giúp xoay vòng bay như hàng không thương mại.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="anim-right flex items-start gap-4 p-4 rounded-2xl bg-white/85 border border-silk-200 hover:border-champagne-500/50 transition-colors"
+                style="--d: 0.48s"
+              >
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-champagne-500/15 text-champagne-600 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-obsidian-950">Nhịp độ phóng công nghiệp</h3>
+                  <p class="text-obsidian-800/70 text-sm sm:text-base mt-0.5">
+                    Từ vài chuyến mỗi năm tăng vọt lên hơn 180 vụ phóng quỹ đạo thành công trên toàn cầu mỗi năm.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="anim-right flex items-start gap-4 p-4 rounded-2xl bg-white/85 border border-silk-200 hover:border-navy-700/40 transition-colors"
+                style="--d: 0.61s"
+              >
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-navy-700/10 text-navy-700 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-cubes"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg text-obsidian-950">Mô-đun hóa vệ tinh hàng loạt</h3>
+                  <p class="text-obsidian-800/70 text-sm sm:text-base mt-0.5">
+                    Dây chuyền sản xuất tự động rút ngắn thời gian chế tạo một vệ tinh từ 3 năm xuống dưới 48 giờ.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 4: INTERACTIVE VERTICAL BAR CHART (DARK GRAPHITE)
+         ====================================================================== -->
+    <section
+      class="slide bg-obsidian-900 text-silk-50"
+      data-theme="dark"
+      data-title="Sự Bùng Nổ Quy Mô Kinh Tế Vũ Trụ"
+      data-orb1="translate(30vw, 15vh)|#1E3A5F|0.36"
+      data-orb2="translate(-10vw, -20vh)|#C9A24D|0.26"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <p class="kinetic-track text-xs font-bold uppercase text-champagne-400 mb-3" style="--d: 0.05s">
+              Quỹ Đạo Tăng Trưởng Vốn
+            </p>
+            <h2 class="font-serif text-4xl sm:text-5xl font-bold leading-tight">
+              <span class="reveal-mask">
+                <span class="reveal-line" style="--d: 0.15s">Sự Bùng Nổ Kinh Tế Vũ Trụ</span>
+              </span>
+            </h2>
+          </div>
+
+          <div
+            class="anim-pop inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-champagne-500/15 border border-champagne-400/35 text-champagne-300 text-sm font-bold self-start md:self-auto"
+            style="--d: 0.45s"
+          >
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <span>Tăng trưởng +9,2% / năm</span>
+          </div>
+        </div>
+
+        <!-- Animated Vertical Chart -->
+        <div class="w-full bg-white/[0.04] border border-white/10 rounded-3xl p-6 sm:p-10 backdrop-blur-xl">
+          <div class="grid grid-cols-3 gap-4 sm:gap-10 items-end h-[280px] sm:h-[330px] border-b border-white/15 pb-0 px-2 sm:px-10">
+            <!-- Bar 1 -->
+            <div class="h-full flex flex-col justify-end items-center group cursor-pointer">
+              <p class="anim-up text-base sm:text-2xl font-bold text-obsidian-200 mb-3 transition-transform group-hover:-translate-y-1" style="--d: 0.4s">
+                630B <span class="text-xs font-normal opacity-75">USD</span>
+              </p>
+              <div
+                class="v-bar-fill w-full max-w-[130px] rounded-t-2xl bg-gradient-to-t from-navy-900 to-navy-500 group-hover:brightness-125 transition-all relative overflow-hidden"
+                style="--target-h: 32%; --d: 0.25s"
+              >
+                <div class="absolute inset-x-0 top-0 h-1 bg-white/30"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2 -->
+            <div class="h-full flex flex-col justify-end items-center group cursor-pointer">
+              <p class="anim-up text-base sm:text-2xl font-bold text-white mb-3 transition-transform group-hover:-translate-y-1" style="--d: 0.52s">
+                940B <span class="text-xs font-normal opacity-75">USD</span>
+              </p>
+              <div
+                class="v-bar-fill w-full max-w-[130px] rounded-t-2xl bg-gradient-to-t from-navy-700 to-navy-400 group-hover:brightness-125 transition-all relative overflow-hidden"
+                style="--target-h: 50%; --d: 0.38s"
+              >
+                <div class="absolute inset-x-0 top-0 h-1 bg-white/40"></div>
+              </div>
+            </div>
+
+            <!-- Bar 3 (Hero Peak) -->
+            <div class="h-full flex flex-col justify-end items-center group cursor-pointer">
+              <div class="anim-pop mb-2 px-2.5 py-0.5 rounded-full bg-champagne-500 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-obsidian-950" style="--d: 0.72s">
+                Gấp ~2,9 lần
+              </div>
+              <p class="anim-up text-xl sm:text-4xl font-extrabold shimmer-text mb-3 transition-transform group-hover:-translate-y-1" style="--d: 0.62s">
+                1,8T <span class="text-xs sm:text-base font-semibold text-champagne-400">USD</span>
+              </p>
+              <div
+                class="v-bar-fill w-full max-w-[140px] rounded-t-2xl bg-gradient-to-t from-champagne-600 via-champagne-500 to-champagne-300 shadow-[0_0_45px_rgba(201,162,77,0.42)] group-hover:brightness-110 transition-all relative overflow-hidden"
+                style="--target-h: 84%; --d: 0.5s"
+              >
+                <div class="absolute inset-x-0 top-0 h-1.5 bg-white/65"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- X-Axis Labels -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-10 pt-5 px-2 sm:px-10 text-center">
+            <p class="text-xs sm:text-base font-medium text-obsidian-200/80">Nền tảng 2024</p>
+            <p class="text-xs sm:text-base font-medium text-obsidian-200/90">Tăng tốc 2028</p>
+            <p class="text-xs sm:text-base font-bold text-champagne-400">Đỉnh cao 2035</p>
+          </div>
+        </div>
+
+        <div
+          class="anim-up mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-4 rounded-2xl bg-white/[0.05] border border-white/10"
+          style="--d: 0.7s"
+        >
+          <p class="text-sm sm:text-base font-medium text-silk-100">
+            <i class="fa-solid fa-globe text-champagne-400 mr-2"></i>
+            Hạ tầng kết nối và dữ liệu định vị chiếm hơn <strong class="text-champagne-400">58%</strong> tổng dòng tiền thương mại mới.
+          </p>
+          <p class="text-xs text-obsidian-200/60">Nguồn: McKinsey &amp; World Economic Forum</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 5: SECTION DIVIDER WITH GIANT PARALLAX WATERMARK (SILK 100)
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-100 text-obsidian-950"
+      data-theme="light"
+      data-title="Phần I: Kiến Trúc Hạ Tầng Quỹ Đạo"
+      data-orb1="translate(45vw, 25vh)|#1E3A5F|0.18"
+      data-orb2="translate(10vw, -15vh)|#C9A24D|0.20"
+    >
+      <div
+        data-parallax="-25"
+        class="watermark-num pointer-events-none absolute right-6 sm:right-16 top-1/2 -translate-y-1/2 font-serif font-extrabold text-[18rem] sm:text-[28rem] leading-none text-obsidian-950 select-none"
+      >
+        01
+      </div>
+
+      <div class="relative z-10 min-h-full max-w-6xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <p class="kinetic-track text-xs sm:text-sm font-bold uppercase text-navy-700 mb-5" style="--d: 0.1s">
+          Phần I — Lớp Kinh Tế Phía Trên Bầu Trời
+        </p>
+
+        <h2 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold text-obsidian-950 leading-[1.1] max-w-3xl">
+          <span class="reveal-mask">
+            <span class="reveal-line" style="--d: 0.2s">Kiến Trúc Hạ Tầng</span>
+          </span>
+          <span class="reveal-mask">
+            <span class="reveal-line text-navy-700 italic" style="--d: 0.34s">Quỹ Đạo Mới</span>
+          </span>
+        </h2>
+
+        <div class="accent-bar w-24 h-1.5 bg-champagne-500 rounded-full my-8" style="--d: 0.45s"></div>
+
+        <div class="flex flex-wrap gap-3 mt-2">
+          <span
+            class="anim-up px-5 py-3 rounded-full bg-white border border-silk-300 shadow-sm text-sm sm:text-base font-semibold text-obsidian-950 flex items-center gap-2.5"
+            style="--d: 0.5s"
+          >
+            <i class="fa-solid fa-satellite-dish text-champagne-600"></i>Viễn thông quang học LEO
+          </span>
+          <span
+            class="anim-up px-5 py-3 rounded-full bg-white border border-silk-300 shadow-sm text-sm sm:text-base font-semibold text-obsidian-950 flex items-center gap-2.5"
+            style="--d: 0.6s"
+          >
+            <i class="fa-solid fa-eye text-navy-700"></i>Quan sát Trái Đất bằng AI
+          </span>
+          <span
+            class="anim-up px-5 py-3 rounded-full bg-white border border-silk-300 shadow-sm text-sm sm:text-base font-semibold text-obsidian-950 flex items-center gap-2.5"
+            style="--d: 0.7s"
+          >
+            <i class="fa-solid fa-flask-vial text-champagne-600"></i>Sản xuất vi trọng lực
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 6: 3-PILLAR FLOATING CARDS WITH ICONS (LIGHT SILK)
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-50 text-obsidian-950"
+      data-theme="light"
+      data-title="Ba Trụ Cột Thương Mại Hóa Không Gian"
+      data-orb1="translate(-10vw, 20vh)|#1E3A5F|0.12"
+      data-orb2="translate(50vw, -10vh)|#C9A24D|0.15"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="mb-12">
+          <p class="kinetic-track text-xs font-bold uppercase text-navy-700 mb-3" style="--d: 0.05s">
+            Mô Hình Giá Trị Cốt Lõi
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian-950">
+            <span class="reveal-mask">
+              <span class="reveal-line" style="--d: 0.16s">Ba Trụ Cột Thương Mại Hóa</span>
+            </span>
+          </h2>
+          <div class="accent-bar w-20 h-1 bg-champagne-500 rounded-full mt-5" style="--d: 0.3s"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- Pillar 1 -->
+          <div
+            class="anim-pop tilt-card group relative overflow-hidden bg-white rounded-3xl p-8 border border-silk-200"
+            style="--d: 0.2s"
+          >
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-navy-700 to-navy-400"></div>
+            <div
+              class="w-16 h-16 rounded-2xl bg-navy-700/10 text-navy-700 flex items-center justify-center text-2xl mb-7 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3"
+            >
+              <i class="fa-solid fa-wifi"></i>
+            </div>
+            <p class="text-xs font-bold uppercase tracking-widest text-navy-700/75 mb-2">Trụ Cột 01</p>
+            <h3 class="font-serif text-2xl font-bold text-obsidian-950 mb-3">Kết Nối Laser Quỹ Đạo</h3>
+            <p class="text-obsidian-800/70 leading-relaxed mb-6">
+              Liên kết laser giữa các vệ tinh tạo mạng trục quang học tốc độ ánh sáng, kết nối trực tiếp tới điện thoại di động.
+            </p>
+            <div class="pt-5 border-t border-silk-200 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-navy-700">&lt;25ms</span>
+              <span class="text-xs font-semibold text-obsidian-800/60">độ trễ kết nối xuyên lục địa</span>
+            </div>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div
+            class="anim-pop tilt-card group relative overflow-hidden bg-white rounded-3xl p-8 border border-silk-200"
+            style="--d: 0.34s"
+          >
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-champagne-600 to-champagne-300"></div>
+            <div
+              class="w-16 h-16 rounded-2xl bg-champagne-500/15 text-champagne-600 flex items-center justify-center text-2xl mb-7 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3"
+            >
+              <i class="fa-solid fa-earth-americas"></i>
+            </div>
+            <p class="text-xs font-bold uppercase tracking-widest text-champagne-600/85 mb-2">Trụ Cột 02</p>
+            <h3 class="font-serif text-2xl font-bold text-obsidian-950 mb-3">Bản Sao Số Trái Đất</h3>
+            <p class="text-obsidian-800/70 leading-relaxed mb-6">
+              Radar khẩu độ tổng hợp (SAR) xuyên mây đêm ngày giúp dự báo bão, phát hiện rò rỉ khí metan và giám sát mùa màng.
+            </p>
+            <div class="pt-5 border-t border-silk-200 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-champagne-600">0,3m</span>
+              <span class="text-xs font-semibold text-obsidian-800/60">độ phân giải ảnh siêu phổ</span>
+            </div>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div
+            class="anim-pop tilt-card group relative overflow-hidden bg-white rounded-3xl p-8 border border-silk-200"
+            style="--d: 0.48s"
+          >
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-obsidian-950 to-navy-700"></div>
+            <div
+              class="w-16 h-16 rounded-2xl bg-obsidian-950/10 text-obsidian-950 flex items-center justify-center text-2xl mb-7 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3"
+            >
+              <i class="fa-solid fa-microchip"></i>
+            </div>
+            <p class="text-xs font-bold uppercase tracking-widest text-obsidian-900/65 mb-2">Trụ Cột 03</p>
+            <h3 class="font-serif text-2xl font-bold text-obsidian-950 mb-3">Công Xưởng Không Trọng Lực</h3>
+            <p class="text-obsidian-800/70 leading-relaxed mb-6">
+              Nuôi cấy tinh thể thuốc điều trị ung thư và sợi quang ZBLAN siêu tinh khiết không thể chế tạo dưới lực hút Trái Đất.
+            </p>
+            <div class="pt-5 border-t border-silk-200 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-obsidian-950">10x</span>
+              <span class="text-xs font-semibold text-obsidian-800/60">hiệu suất truyền dẫn quang học</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 7: REVERSE SPLIT — NARRATIVE LEFT + GLIDING PHOTO RIGHT (DARK)
+         ====================================================================== -->
+    <section
+      class="slide bg-obsidian-950 text-silk-50"
+      data-theme="dark"
+      data-title="Trí Tuệ Địa Không Gian Thời Gian Thực"
+      data-orb1="translate(50vw, 10vh)|#C9A24D|0.24"
+      data-orb2="translate(-10vw, -10vh)|#1E3A5F|0.36"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Text & Decimal Counter -->
+          <div class="lg:col-span-5">
+            <p class="kinetic-track text-xs font-bold uppercase text-champagne-400 mb-3" style="--d: 0.08s">
+              Kinh Tế Dữ Liệu Vệ Tinh
+            </p>
+            <h2 class="font-serif text-4xl sm:text-5xl font-bold leading-tight">
+              <span class="reveal-mask">
+                <span class="reveal-line" style="--d: 0.16s">Trí Tuệ Địa Không Gian</span>
+              </span>
+              <span class="reveal-mask">
+                <span class="reveal-line text-obsidian-200 italic" style="--d: 0.28s">Thời Gian Thực</span>
+              </span>
+            </h2>
+
+            <div class="anim-up mt-8 mb-8 p-6 rounded-3xl bg-white/[0.06] border border-white/10 backdrop-blur-lg" style="--d: 0.36s">
+              <p class="text-5xl sm:text-6xl font-extrabold shimmer-text leading-none">
+                <span class="count-up" data-target="320.5" data-decimals="1" data-suffix="">0</span>
+                <span class="text-2xl sm:text-3xl font-bold text-champagne-400 ml-1">tỷ USD</span>
+              </p>
+              <p class="text-sm sm:text-base text-obsidian-200 mt-2">
+                Giá trị thị trường phân tích dữ liệu quan sát Trái Đất &amp; định vị năm 2033
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="anim-left flex items-center gap-3.5" style="--d: 0.48s">
+                <span class="w-8 h-8 rounded-full bg-champagne-500/20 text-champagne-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-bolt text-xs"></i>
+                </span>
+                <p class="text-sm sm:text-base text-silk-100/90">
+                  <strong class="text-white">Quét lại mỗi 15 phút:</strong> Theo dõi từng cảng biển, kho dầu và tuyến hàng hải.
+                </p>
+              </div>
+              <div class="anim-left flex items-center gap-3.5" style="--d: 0.58s">
+                <span class="w-8 h-8 rounded-full bg-navy-500/35 text-navy-400 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-brain text-xs"></i>
+                </span>
+                <p class="text-sm sm:text-base text-silk-100/90">
+                  <strong class="text-white">Edge AI trên quỹ đạo:</strong> Xử lý ảnh trực tiếp trên vệ tinh trước khi truyền xuống trạm thu.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sliding Image Frame + Overlapping Card -->
+          <div class="lg:col-span-7 relative" data-parallax="16">
+            <div class="photo-frame from-right rounded-3xl shadow-2xl aspect-[16/10] bg-obsidian-900 border border-white/10" style="--d: 0.18s">
+              <img
+                src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1300&q=85"
+                alt="Vệ tinh quan sát bề mặt xanh của Trái Đất từ quỹ đạo"
+                onerror="this.onerror=null;this.src='https://placehold.co/1000x625/1E3A5F/FAF8F5?text=Quan+Sat+Trai+Dat+AI';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <div
+              data-parallax="-14"
+              class="anim-pop absolute -bottom-6 left-4 sm:left-8 bg-silk-50 text-obsidian-950 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4"
+              style="--d: 0.62s"
+            >
+              <div class="text-3xl font-extrabold text-navy-700">&gt;11.500</div>
+              <div class="text-xs font-semibold text-obsidian-800/75 leading-snug">
+                Vệ tinh đang vận hành<br />quanh quỹ đạo Trái Đất
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 8: 2-MODEL COMPARISON WITH CENTER "VS" BADGE (LIGHT SILK)
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-50 text-obsidian-950"
+      data-theme="light"
+      data-title="Kỷ Nguyên Vũ Trụ Cũ VS NewSpace 2.0"
+      data-orb1="translate(5vw, 5vh)|#C9A24D|0.14"
+      data-orb2="translate(65vw, 5vh)|#1E3A5F|0.16"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <p class="kinetic-track text-xs font-bold uppercase text-navy-700 mb-3" style="--d: 0.05s">
+            Chuyển Dịch Mô Hình
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian-950">
+            <span class="reveal-mask">
+              <span class="reveal-line" style="--d: 0.15s">Hai Kỷ Nguyên Khai Phá</span>
+            </span>
+          </h2>
+        </div>
+
+        <div class="relative grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 items-stretch">
+          <!-- Center VS Badge -->
+          <div
+            class="anim-pop hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-champagne-500 text-obsidian-950 font-extrabold text-sm items-center justify-center shadow-[0_0_30px_rgba(201,162,77,0.55)] border-4 border-silk-50"
+            style="--d: 0.55s"
+          >
+            VS
+          </div>
+
+          <!-- Left Column: Legacy Space 1.0 -->
+          <div
+            class="anim-left rounded-3xl p-8 sm:p-10 bg-silk-200/75 border border-silk-300 flex flex-col justify-between"
+            style="--d: 0.22s"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-obsidian-950/10 text-obsidian-950/70 text-xs font-bold">
+                  SPACE 1.0 (TRUYỀN THỐNG)
+                </span>
+                <i class="fa-solid fa-landmark text-2xl text-obsidian-800/40"></i>
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-obsidian-950/85 mb-6">
+                Độc Quyền Ngân Sách Quốc Gia
+              </h3>
+
+              <ul class="space-y-5">
+                <li class="flex items-start gap-3.5">
+                  <i class="fa-solid fa-circle-xmark text-champagne-600 mt-1"></i>
+                  <p class="text-sm sm:text-base text-obsidian-950/80">
+                    <strong>Tên lửa dùng một lần:</strong> Vứt bỏ toàn bộ phần cứng hàng trăm triệu USD sau mỗi lần phóng.
+                  </p>
+                </li>
+                <li class="flex items-start gap-3.5">
+                  <i class="fa-solid fa-circle-xmark text-champagne-600 mt-1"></i>
+                  <p class="text-sm sm:text-base text-obsidian-950/80">
+                    <strong>Chu kỳ R&amp;D 8–12 năm:</strong> Thiết kế đơn chiếc thủ công, hợp đồng cộng chi phí (Cost-Plus).
+                  </p>
+                </li>
+                <li class="flex items-start gap-3.5">
+                  <i class="fa-solid fa-circle-xmark text-champagne-600 mt-1"></i>
+                  <p class="text-sm sm:text-base text-obsidian-950/80">
+                    <strong>Rào cản tiếp cận:</strong> Chỉ dành cho siêu cường quân sự và các sứ mệnh thám hiểm biểu tượng.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Right Column: Commercial NewSpace 2.0 -->
+          <div
+            class="anim-right rounded-3xl p-8 sm:p-10 bg-obsidian-900 text-silk-50 border border-obsidian-700 shadow-2xl flex flex-col justify-between relative overflow-hidden"
+            style="--d: 0.32s"
+          >
+            <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-navy-500/25 blur-2xl"></div>
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-champagne-500/20 text-champagne-300 text-xs font-bold">
+                  NEWSPACE 2.0 (THƯƠNG MẠI)
+                </span>
+                <i class="fa-solid fa-shuttle-space text-2xl text-champagne-400"></i>
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-6">
+                Hệ Sinh Thái Quỹ Đạo Mở
+              </h3>
+
+              <ul class="space-y-5">
+                <li class="flex items-start gap-3.5">
+                  <i class="fa-solid fa-circle-check text-champagne-400 mt-1"></i>
+                  <p class="text-sm sm:text-base text-silk-100/90">
+                    <strong class="text-white">Tái sử dụng hoàn toàn:</strong> Chỉ tốn nhiên liệu oxy lỏng – metan cho mỗi chuyến bay kế tiếp.
+                  </p>
+                </li>
+                <li class="flex items-start gap-3.5">
+                  <i class="fa-solid fa-circle-check text-champagne-400 mt-1"></i>
+                  <p class="text-sm sm:text-base text-silk-100/90">
+                    <strong class="text-white">Tốc độ Silicon Valley:</strong> Thử nghiệm lặp nhanh, linh kiện chuẩn hóa và AI tự hành.
+                  </p>
+                </li>
+                <li class="flex items-start gap-3.5">
+                  <i class="fa-solid fa-circle-check text-champagne-400 mt-1"></i>
+                  <p class="text-sm sm:text-base text-silk-100/90">
+                    <strong class="text-white">Space-as-a-Service:</strong> Mọi doanh nghiệp đều có thể thuê băng thông và phòng thí nghiệm quỹ đạo.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <p class="anim-up text-center text-xs sm:text-sm text-obsidian-800/55 mt-8" style="--d: 0.6s">
+          Nguồn: Phân tích Chiến lược Hàng không Vũ trụ Morgan Stanley &amp; BryceTech
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 9: HORIZONTAL PROPORTION COMPARISON BARS (LIGHT SILK)
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-50 text-obsidian-950"
+      data-theme="light"
+      data-title="Chi Phí Đưa 1 Kg Lên Quỹ Đạo Thấp"
+      data-orb1="translate(40vw, 40vh)|#1E3A5F|0.14"
+      data-orb2="translate(-10vw, -10vh)|#C9A24D|0.14"
+    >
+      <div class="min-h-full max-w-6xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="mb-12">
+          <p class="kinetic-track text-xs font-bold uppercase text-navy-700 mb-3" style="--d: 0.05s">
+            Kinh Tế Học Vận Tải Vũ Trụ
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian-950">
+            <span class="reveal-mask">
+              <span class="reveal-line" style="--d: 0.15s">Chi Phí Phóng 1 Kg Lên Quỹ Đạo</span>
+            </span>
+          </h2>
+          <div class="accent-bar w-20 h-1 bg-champagne-500 rounded-full mt-5" style="--d: 0.28s"></div>
+        </div>
+
+        <div class="space-y-9 bg-white p-7 sm:p-10 rounded-3xl border border-silk-200 shadow-sm">
+          <!-- Bar 1: Next-Gen Heavy Reusable -->
+          <div class="anim-up" style="--d: 0.2s">
+            <div class="flex flex-wrap justify-between items-baseline gap-2 mb-3">
+              <span class="text-lg sm:text-xl font-bold text-navy-700 flex items-center gap-2.5">
+                <i class="fa-solid fa-rocket"></i>Siêu tên lửa tái sử dụng thế hệ mới
+              </span>
+              <span class="text-base sm:text-xl font-extrabold text-navy-700">
+                ~150 USD / kg
+                <span class="ml-2 px-2.5 py-0.5 rounded-full bg-navy-700/10 text-xs font-bold">Mục tiêu 2028</span>
+              </span>
+            </div>
+            <div class="w-full h-11 bg-silk-100 rounded-xl overflow-hidden p-1">
+              <div
+                class="h-bar-fill h-full rounded-lg bg-gradient-to-r from-navy-700 to-navy-400 flex items-center justify-end pr-3 text-white text-xs font-bold"
+                style="--target-w: 14%; --d: 0.35s"
+              >
+                1x
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar 2: Partial Reusable Falcon Class -->
+          <div class="anim-up" style="--d: 0.32s">
+            <div class="flex flex-wrap justify-between items-baseline gap-2 mb-3">
+              <span class="text-lg sm:text-xl font-bold text-obsidian-950 flex items-center gap-2.5">
+                <i class="fa-solid fa-shuttle-space text-obsidian-800/60"></i>Tên lửa tái sử dụng tầng một hiện nay
+              </span>
+              <span class="text-base sm:text-xl font-bold text-obsidian-800/80">
+                1.500 USD / kg <span class="text-sm font-medium opacity-70">(Gấp 10 lần)</span>
+              </span>
+            </div>
+            <div class="w-full h-11 bg-silk-100 rounded-xl overflow-hidden p-1">
+              <div
+                class="h-bar-fill h-full rounded-lg bg-gradient-to-r from-obsidian-800 to-obsidian-700 flex items-center justify-end pr-3 text-white text-xs font-bold"
+                style="--target-w: 38%; --d: 0.5s"
+              >
+                10x
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar 3: Legacy Space Shuttle -->
+          <div class="anim-up" style="--d: 0.44s">
+            <div class="flex flex-wrap justify-between items-baseline gap-2 mb-3">
+              <span class="text-lg sm:text-xl font-bold text-obsidian-950 flex items-center gap-2.5">
+                <i class="fa-solid fa-fire-flame-curved text-champagne-600"></i>Tàu con thoi thế hệ cũ (Space Shuttle)
+              </span>
+              <span class="text-base sm:text-xl font-extrabold text-champagne-600">
+                54.500 USD / kg <span class="text-sm font-semibold">(Gấp 363 lần)</span>
+              </span>
+            </div>
+            <div class="w-full h-11 bg-silk-100 rounded-xl overflow-hidden p-1">
+              <div
+                class="h-bar-fill h-full rounded-lg bg-gradient-to-r from-champagne-600 via-champagne-500 to-champagne-300 flex items-center justify-end pr-3 text-obsidian-950 text-xs font-extrabold"
+                style="--target-w: 100%; --d: 0.65s"
+              >
+                363x
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="anim-up text-xs sm:text-sm text-obsidian-800/55 mt-6" style="--d: 0.72s">
+          Nguồn: Trung tâm Nghiên cứu Chiến lược &amp; Quốc tế (CSIS Aerospace Security Project)
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 10: IMAGE-FORWARD 60/40 EDITORIAL SHOWCASE (DARK OBSIDIAN)
+         ====================================================================== -->
+    <section
+      class="slide bg-obsidian-950 text-silk-50"
+      data-theme="dark"
+      data-title="Trạm Không Gian Thương Mại & Trung Tâm Dữ Liệu"
+      data-orb1="translate(-15vw, 30vh)|#1E3A5F|0.34"
+      data-orb2="translate(45vw, -15vh)|#C9A24D|0.24"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Large 60% Showcase Photo -->
+          <div class="lg:col-span-7 relative" data-parallax="15">
+            <div class="photo-frame from-bottom rounded-3xl aspect-[4/3] lg:aspect-[16/11] shadow-2xl border border-white/10" style="--d: 0.14s">
+              <img
+                src="https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=1300&q=85"
+                alt="Phi hành gia và mô-đun trạm không gian trên quỹ đạo Trái Đất"
+                onerror="this.onerror=null;this.src='https://placehold.co/1000x700/111315/C9A24D?text=Tram+Khong+Gian+Thuong+Mai';"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950/65 via-transparent to-transparent"></div>
+            </div>
+          </div>
+
+          <!-- 40% Editorial Sidebar -->
+          <div class="lg:col-span-5">
+            <p class="kinetic-track text-xs font-bold uppercase text-champagne-400 mb-3" style="--d: 0.1s">
+              Hậu ISS — Hậu Cần Ngoài Trái Đất
+            </p>
+            <h2 class="font-serif text-4xl sm:text-5xl font-bold leading-tight">
+              <span class="reveal-mask">
+                <span class="reveal-line" style="--d: 0.18s">Trạm Thương Mại &amp;</span>
+              </span>
+              <span class="reveal-mask">
+                <span class="reveal-line italic text-champagne-300" style="--d: 0.3s">Data Center Quỹ Đạo</span>
+              </span>
+            </h2>
+            <div class="accent-bar w-16 h-1 bg-champagne-500 rounded-full my-7" style="--d: 0.38s"></div>
+
+            <div class="anim-up" style="--d: 0.45s">
+              <p class="text-5xl sm:text-6xl font-extrabold text-champagne-400 leading-none">
+                <span class="count-up" data-target="44" data-suffix="">0</span>
+                <span class="text-2xl sm:text-3xl font-bold text-white ml-1">tỷ USD</span>
+              </p>
+              <p class="text-base sm:text-lg text-obsidian-200/90 mt-4 leading-relaxed">
+                Tiềm năng thị trường sản xuất sinh dược học, đúc hợp kim siêu bền và cụm máy chủ AI làm mát bức xạ chân không sử dụng điện mặt trời liên tục.
+              </p>
+            </div>
+
+            <div class="anim-up mt-7 grid grid-cols-2 gap-3" style="--d: 0.58s">
+              <div class="p-4 rounded-2xl bg-white/[0.05] border border-white/10">
+                <p class="text-xl font-bold text-champagne-400">0G Lab</p>
+                <p class="text-xs text-obsidian-200/80 mt-1">Kết tinh dược phẩm đồng nhất</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.05] border border-white/10">
+                <p class="text-xl font-bold text-navy-400">100% Solar</p>
+                <p class="text-xs text-obsidian-200/80 mt-1">Năng lượng sạch không gián đoạn</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 11: 4-PHASE ROADMAP WITH CONNECTED PROGRESS LINE (LIGHT SILK)
+         ====================================================================== -->
+    <section
+      class="slide bg-silk-50 text-obsidian-950"
+      data-theme="light"
+      data-title="Lộ Trình Chinh Phục Quỹ Đạo 2026–2035"
+      data-orb1="translate(15vw, 35vh)|#1E3A5F|0.14"
+      data-orb2="translate(55vw, -10vh)|#C9A24D|0.16"
+    >
+      <div class="min-h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 py-24 flex flex-col justify-center">
+        <div class="mb-12">
+          <p class="kinetic-track text-xs font-bold uppercase text-navy-700 mb-3" style="--d: 0.05s">
+            Chiến Lược Thập Kỷ
+          </p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian-950">
+            <span class="reveal-mask">
+              <span class="reveal-line" style="--d: 0.16s">Lộ Trình Chinh Phục 2026–2035</span>
+            </span>
+          </h2>
+          <div class="accent-bar w-20 h-1 bg-champagne-500 rounded-full mt-5" style="--d: 0.28s"></div>
+        </div>
+
+        <div class="relative mt-4">
+          <div class="hidden lg:block absolute top-8 left-0 right-0 h-1 bg-silk-200 rounded-full overflow-hidden">
+            <div class="roadmap-line-fill w-full h-full bg-gradient-to-r from-navy-700 via-navy-400 to-champagne-500"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+            <!-- Phase 1 -->
+            <div class="anim-up tilt-card bg-white rounded-3xl p-7 border border-silk-200" style="--d: 0.22s">
+              <div class="w-14 h-14 rounded-2xl bg-navy-700 text-white font-extrabold text-xl flex items-center justify-center shadow-lg mb-6">
+                01
+              </div>
+              <p class="text-xs font-bold text-navy-700 uppercase tracking-wider mb-1">2026 – 2027</p>
+              <h3 class="font-serif text-xl font-bold text-obsidian-950 mb-2">Phủ Sóng Direct-to-Cell</h3>
+              <p class="text-sm text-obsidian-800/70 leading-relaxed">
+                Kết nối vệ tinh băng rộng trực tiếp đến smartphone thương mại, xóa sổ hoàn toàn vùng lõm sóng toàn cầu.
+              </p>
+            </div>
+
+            <!-- Phase 2 -->
+            <div class="anim-up tilt-card bg-white rounded-3xl p-7 border border-silk-200" style="--d: 0.34s">
+              <div class="w-14 h-14 rounded-2xl bg-navy-700 text-white font-extrabold text-xl flex items-center justify-center shadow-lg mb-6">
+                02
+              </div>
+              <p class="text-xs font-bold text-navy-700 uppercase tracking-wider mb-1">2028 – 2029</p>
+              <h3 class="font-serif text-xl font-bold text-obsidian-950 mb-2">Tiếp Nhiên Liệu Quỹ Đạo</h3>
+              <p class="text-sm text-obsidian-800/70 leading-relaxed">
+                Vận hành kho trạm nhiên liệu trên quỹ đạo thấp và tàu kéo bảo trì, dọn rác vũ trụ tự động.
+              </p>
+            </div>
+
+            <!-- Phase 3 -->
+            <div class="anim-up tilt-card bg-white rounded-3xl p-7 border border-silk-200" style="--d: 0.46s">
+              <div class="w-14 h-14 rounded-2xl bg-obsidian-800 text-white font-extrabold text-xl flex items-center justify-center shadow-lg mb-6">
+                03
+              </div>
+              <p class="text-xs font-bold text-navy-700 uppercase tracking-wider mb-1">2030 – 2032</p>
+              <h3 class="font-serif text-xl font-bold text-obsidian-950 mb-2">Trạm Vũ Trụ Tư Nhân</h3>
+              <p class="text-sm text-obsidian-800/70 leading-relaxed">
+                Kế nhiệm trạm ISS bằng các tổ hợp nghiên cứu thương mại, phòng lab bán dẫn và du lịch quỹ đạo.
+              </p>
+            </div>
+
+            <!-- Phase 4 -->
+            <div class="anim-up tilt-card bg-obsidian-950 text-silk-50 rounded-3xl p-7 border border-obsidian-700 shadow-xl" style="--d: 0.58s">
+              <div class="w-14 h-14 rounded-2xl bg-champagne-500 text-obsidian-950 font-extrabold text-xl flex items-center justify-center shadow-[0_0_25px_rgba(201,162,77,0.55)] mb-6">
+                04
+              </div>
+              <p class="text-xs font-bold text-champagne-400 uppercase tracking-wider mb-1">2033 – 2035</p>
+              <h3 class="font-serif text-xl font-bold text-white mb-2">Hành Lang Địa – Nguyệt</h3>
+              <p class="text-sm text-obsidian-200/85 leading-relaxed">
+                Thiết lập tuyến logistics thường trực Trái Đất – Mặt Trăng, khai thác tài nguyên và hạ tầng năng lượng sâu.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 12: GRAND CLOSING / Q&A (DARK OBSIDIAN)
+         ====================================================================== -->
+    <section
+      class="slide bg-obsidian-950 text-silk-50"
+      data-theme="dark"
+      data-title="Kết Thúc & Thảo Luận: Vươn Tới Chân Trời Mới"
+      data-orb1="translate(25vw, 10vh)|#1E3A5F|0.38"
+      data-orb2="translate(-20vw, -10vh)|#C9A24D|0.30"
+    >
+      <div class="min-h-full max-w-5xl mx-auto px-6 sm:px-12 py-24 flex flex-col justify-center items-center text-center">
+        <div class="anim-pop w-16 h-16 rounded-3xl bg-champagne-500/20 border border-champagne-400/40 text-champagne-400 flex items-center justify-center text-2xl mb-8" style="--d: 0.12s">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+
+        <h2 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.12]">
+          <span class="reveal-mask">
+            <span class="reveal-line" style="--d: 0.2s">Vươn Tới</span>
+          </span>
+          <span class="reveal-mask">
+            <span class="reveal-line shimmer-text italic pr-2" style="--d: 0.34s">
+              Chân Trời Mới
+            </span>
+          </span>
+        </h2>
+
+        <p class="anim-up text-lg sm:text-2xl text-obsidian-200/90 font-light mt-7 max-w-2xl leading-relaxed" style="--d: 0.48s">
+          Không gian không còn là đích đến xa xôi — đó là tầng hạ tầng chiến lược tiếp theo của nền kinh tế toàn cầu. Trân trọng cảm ơn và sẵn sàng trao đổi!
+        </p>
+
+        <div class="anim-up mt-11 flex flex-wrap justify-center gap-4" style="--d: 0.6s">
+          <button
+            onclick="goToSlide(0)"
+            class="px-7 py-4 rounded-full bg-champagne-500 text-obsidian-950 hover:bg-champagne-400 font-bold text-sm sm:text-base transition-all duration-300 flex items-center gap-2.5 shadow-xl active:scale-95"
+          >
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Trình Chiếu Lại</span>
+          </button>
+
+          <button
+            onclick="toggleAutoPlay()"
+            class="px-7 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm sm:text-base backdrop-blur-md transition-all duration-300 flex items-center gap-2.5"
+          >
+            <i class="fa-solid fa-play text-champagne-400"></i>
+            <span>Chạy Tự Động</span>
+          </button>
+        </div>
+
+        <p class="kinetic-track text-xs font-bold uppercase text-champagne-400/90 mt-14" style="--d: 0.72s">
+          Executive Keynote Edition • 2026–2035
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       BOTTOM FLOATING GLASSMORPHISM NAVIGATION DOCK
+       ======================================================================== -->
+  <nav
+    id="bottom-dock"
+    class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl px-3 sm:px-5 py-2.5 rounded-full backdrop-blur-2xl border shadow-2xl flex items-center justify-between gap-2 sm:gap-4 transition-all duration-500"
+  >
+    <!-- Prev / Next Buttons -->
+    <div class="flex items-center gap-1.5">
+      <button
+        id="btn-prev"
+        onclick="prevSlide()"
+        aria-label="Slide trước"
+        class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90"
+      >
+        <i class="fa-solid fa-chevron-left text-sm"></i>
+      </button>
+      <button
+        id="btn-next"
+        onclick="nextSlide()"
+        aria-label="Slide tiếp theo"
+        class="w-10 h-10 rounded-full bg-champagne-500 hover:bg-champagne-400 text-obsidian-950 flex items-center justify-center shadow-md transition-all duration-200 active:scale-90"
+      >
+        <i class="fa-solid fa-chevron-right text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Interactive Progress Bar + Slide Counter -->
+    <div class="flex-1 flex items-center gap-3 px-1">
+      <span id="slide-counter" class="text-xs font-bold tabular-nums shrink-0">01 / 12</span>
+      <div
+        id="progress-track"
+        class="flex-1 h-2 rounded-full overflow-hidden cursor-pointer relative"
+        title="Nhấn để nhảy nhanh tới slide bất kỳ"
+      >
+        <div
+          id="progress-fill"
+          class="h-full bg-gradient-to-r from-navy-500 to-champagne-500 rounded-full transition-all duration-500 ease-out"
+          style="width: 8.33%"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Utility Controls: Auto-Play (A), Grid Overview (G), Fullscreen (F) -->
+    <div class="flex items-center gap-1">
+      <button
+        id="btn-autoplay"
+        onclick="toggleAutoPlay()"
+        title="Tự động trình chiếu (Phím A)"
+        class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200"
+      >
+        <i class="fa-solid fa-play text-xs"></i>
+      </button>
+      <button
+        onclick="toggleOverview(true)"
+        title="Lưới tổng quan tất cả slide (Phím G)"
+        class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200"
+      >
+        <i class="fa-solid fa-grip text-sm"></i>
+      </button>
+      <button
+        id="btn-fullscreen"
+        onclick="toggleFullscreen()"
+        title="Toàn màn hình (Phím F)"
+        class="w-10 h-10 rounded-full hidden sm:flex items-center justify-center transition-all duration-200"
+      >
+        <i class="fa-solid fa-expand text-sm"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       SLIDE OVERVIEW MODAL (GRID JUMP)
+       ======================================================================== -->
+  <div
+    id="overview-modal"
+    class="fixed inset-0 z-50 bg-obsidian-950/92 backdrop-blur-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex flex-col p-6 sm:p-10"
+  >
+    <div class="max-w-6xl w-full mx-auto flex items-center justify-between mb-6">
       <div>
-        <h1 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
-          iPhone Duo 3D — Interactive Foldable Studio
-        </h1>
-        <p class="text-xs text-[var(--muted-foreground)]">
-          Kéo trên khung hình để xoay 3D 360° · Mở tới 170°–180° có tỉ lệ RNG tự nhảy sọc OLED · Bẻ quá 185° gây vỡ kính UTG.
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">Tổng Quan Bài Thuyết Trình</h3>
+        <p class="text-xs sm:text-sm text-obsidian-200/75 mt-1">
+          Chọn một slide để di chuyển ngay • Hỗ trợ phím mũi tên, phím số 1–9, cuộn chuột &amp; vuốt cảm ứng
         </p>
       </div>
       <button
-        id="theme-btn"
-        type="button"
-        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition shrink-0 cursor-pointer"
+        onclick="toggleOverview(false)"
+        class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
       >
-        Sáng / Tối
+        <i class="fa-solid fa-xmark text-lg"></i>
       </button>
     </div>
 
-    <!-- 3D WebGL2 Studio Stage -->
     <div
-      id="viewport-box"
-      class="relative w-full overflow-hidden rounded-2xl border border-[var(--card-border)] bg-[var(--card)] shadow-xl"
-      style="height: 480px; touch-action: none;"
-    >
-      <canvas id="gl-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+      id="overview-grid"
+      class="max-w-6xl w-full mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-y-auto pb-8"
+    ></div>
+  </div>
 
-      <!-- Top-Left Status & RNG Telemetry -->
-      <div class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1 max-w-[62%]">
-        <div class="px-3 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs shadow-sm">
-          <div class="flex items-center gap-2">
-            <span class="font-bold tracking-tight">iPhone Duo</span>
-            <span id="angle-badge" class="font-mono font-semibold tabular-nums text-[var(--primary)]">154°</span>
-            <span id="fold-count-badge" class="font-mono tabular-nums text-[var(--muted-foreground)]">Lần mở: 1</span>
-          </div>
-          <div class="flex items-center gap-1.5 mt-1">
-            <span id="state-dot" class="inline-block w-2 h-2 rounded-full shrink-0" style="background: var(--success);"></span>
-            <span id="state-text" class="truncate font-medium" style="color: var(--success);">Màn OLED bình thường</span>
-          </div>
-        </div>
-      </div>
+  <!-- ========================================================================
+       TOAST NOTIFICATION
+       ======================================================================== -->
+  <div
+    id="toast"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-obsidian-950/92 text-silk-50 border border-white/15 backdrop-blur-xl text-xs sm:text-sm font-medium shadow-xl opacity-0 -translate-y-3 pointer-events-none transition-all duration-300"
+  ></div>
 
-      <!-- Top-Right Finishes (Silver White & Midnight Black + Natural) & RNG Rate -->
-      <div class="absolute top-3 right-3 flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs shadow-sm">
-        <button type="button" data-finish="silver" title="Trắng Bạc (Silver White)" class="finish-btn w-4 h-4 rounded-full border border-slate-400/80 ring-2 ring-[var(--primary)] cursor-pointer transition-transform active:scale-90" style="background: linear-gradient(135deg,#f8fafc,#cbd5e1);"></button>
-        <button type="button" data-finish="midnight" title="Đen Midnight (Space Black)" class="finish-btn w-4 h-4 rounded-full border border-white/40 cursor-pointer transition-transform active:scale-90" style="background: linear-gradient(135deg,#333b48,#141820);"></button>
-        <button type="button" data-finish="natural" title="Titan Tự nhiên" class="finish-btn w-4 h-4 rounded-full border border-white/50 cursor-pointer transition-transform active:scale-90" style="background: linear-gradient(135deg,#c2bcb3,#857f76);"></button>
-        <span class="w-px h-3.5 bg-[var(--border)] mx-0.5"></span>
-        <button id="rng-btn" type="button" title="Tỉ lệ ngẫu hứng tự sọc màn khi mở tới 170°–180°" class="px-1 font-mono font-semibold text-[var(--foreground)] cursor-pointer hover:opacity-80">
-          RNG: 40%
-        </button>
-      </div>
-
-      <!-- Bottom-Left Camera Presets -->
-      <div class="absolute bottom-3 left-3 flex items-center gap-1 px-1.5 py-1 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs shadow-sm">
-        <button type="button" data-cam="hero" class="cam-btn px-2.5 py-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition">3D</button>
-        <button type="button" data-cam="front" class="cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">Màn trong</button>
-        <button type="button" data-cam="back" class="cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">Mặt lưng</button>
-        <button type="button" data-cam="closed" class="cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">Gập đôi</button>
-      </div>
-
-      <!-- Bottom-Right Audio & Repair Controls -->
-      <div class="absolute bottom-3 right-3 flex items-center gap-1.5">
-        <button
-          id="audio-btn"
-          type="button"
-          class="px-2.5 py-1 rounded-xl border border-[var(--card-border)] bg-[var(--card)]/85 backdrop-blur-md text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition"
-        >
-          Âm: Bật
-        </button>
-        <button
-          id="repair-btn"
-          type="button"
-          class="hidden px-3 py-1 rounded-xl border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-md cursor-pointer transition active:scale-95"
-        >
-          Fix sọc màn
-        </button>
-      </div>
-    </div>
-
-    <!-- Hinge Control Bar -->
-    <div class="p-3 sm:p-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--card)] shadow-sm flex items-center gap-3 text-xs sm:text-sm">
-      <button
-        id="auto-fold-btn"
-        type="button"
-        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium shrink-0 cursor-pointer transition active:scale-95"
-      >
-        Gập lại
-      </button>
-      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
-        <input
-          id="fold-slider"
-          type="range"
-          min="0"
-          max="198"
-          step="0.5"
-          value="154"
-          class="w-full accent-[var(--primary)] cursor-pointer h-4"
-        />
-        <div class="flex justify-between text-xs text-[var(--muted-foreground)] leading-none">
-          <span>0° Đóng</span>
-          <span>90°</span>
-          <span style="color: var(--warning);">170°–180° (Vùng RNG sọc)</span>
-          <span style="color: var(--error);">198° Bẻ gãy!</span>
-        </div>
-      </div>
-      <button
-        id="reset-all-btn"
-        type="button"
-        class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium shrink-0 cursor-pointer transition active:scale-95"
-      >
-        Khôi phục
-      </button>
-    </div>
-  </main>
-
+  <!-- ========================================================================
+       PRESENTATION ENGINE & INTERACTION SCRIPT
+       ======================================================================== -->
   <script>
-    (() => {
-      // Default to crisp studio light mode matching Apple product photography, toggleable anytime
-      document.documentElement.classList.add('light');
+    const stage = document.getElementById('deck-stage');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const orb1 = document.getElementById('orb-1');
+    const orb2 = document.getElementById('orb-2');
+    const counterEl = document.getElementById('slide-counter');
+    const progressFill = document.getElementById('progress-fill');
+    const progressTrack = document.getElementById('progress-track');
+    const brandPill = document.getElementById('brand-pill');
+    const modeSwitcher = document.getElementById('mode-switcher');
+    const bottomDock = document.getElementById('bottom-dock');
+    const overviewModal = document.getElementById('overview-modal');
+    const overviewGrid = document.getElementById('overview-grid');
+    const toastEl = document.getElementById('toast');
 
-      const viewportBox = document.getElementById('viewport-box');
-      function updateViewportHeight() {
-        const h = Math.max(360, Math.min(680, window.innerHeight - 170));
-        viewportBox.style.height = h + 'px';
+    let currentIndex = 0;
+    let isAnimating = false;
+    let autoPlayTimer = null;
+    let toastTimer = null;
+    let wheelLock = false;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', '-translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', '-translate-y-3');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2100);
+    }
+
+    function updateChromeTheme(theme) {
+      const isDark = theme === 'dark';
+
+      brandPill.className = isDark
+        ? 'pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-full backdrop-blur-xl border bg-white/[0.07] border-white/15 text-silk-50 transition-all duration-500'
+        : 'pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-full backdrop-blur-xl border bg-white/85 border-silk-300 text-obsidian-950 shadow-sm transition-all duration-500';
+
+      modeSwitcher.className = isDark
+        ? 'pointer-events-auto flex items-center gap-1 p-1 rounded-full backdrop-blur-xl border bg-white/[0.07] border-white/15 text-silk-100 transition-all duration-500'
+        : 'pointer-events-auto flex items-center gap-1 p-1 rounded-full backdrop-blur-xl border bg-white/85 border-silk-300 text-obsidian-950 shadow-sm transition-all duration-500';
+
+      bottomDock.className = isDark
+        ? 'fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl px-3 sm:px-5 py-2.5 rounded-full backdrop-blur-2xl border bg-obsidian-950/78 border-white/15 text-silk-100 shadow-2xl flex items-center justify-between gap-2 sm:gap-4 transition-all duration-500'
+        : 'fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl px-3 sm:px-5 py-2.5 rounded-full backdrop-blur-2xl border bg-white/88 border-silk-300 text-obsidian-950 shadow-xl flex items-center justify-between gap-2 sm:gap-4 transition-all duration-500';
+
+      progressTrack.className = isDark
+        ? 'flex-1 h-2 rounded-full overflow-hidden cursor-pointer relative bg-white/15'
+        : 'flex-1 h-2 rounded-full overflow-hidden cursor-pointer relative bg-silk-200';
+
+      updateModeButtons(stage.dataset.transition, isDark);
+    }
+
+    function updateAmbientOrbs(slideEl) {
+      const parseOrb = (attr, el) => {
+        if (!attr) return;
+        const [transform, color, opacity] = attr.split('|');
+        el.style.transform = transform;
+        el.style.backgroundColor = color;
+        el.style.opacity = opacity;
+      };
+      parseOrb(slideEl.dataset.orb1, orb1);
+      parseOrb(slideEl.dataset.orb2, orb2);
+    }
+
+    function animateCounters(slideEl) {
+      const counters = slideEl.querySelectorAll('.count-up');
+      counters.forEach((el) => {
+        const target = parseFloat(el.dataset.target || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 1250;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+          const value = target * eased;
+          const formatted = decimals > 0
+            ? value.toFixed(decimals).replace('.', ',')
+            : Math.round(value).toString();
+          el.textContent = formatted + suffix;
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function goToSlide(targetIndex) {
+      if (isAnimating || targetIndex === currentIndex) return;
+      if (targetIndex < 0 || targetIndex >= slides.length) return;
+
+      isAnimating = true;
+      const direction = targetIndex > currentIndex ? 'next' : 'prev';
+      const outgoing = slides[currentIndex];
+      const incoming = slides[targetIndex];
+
+      incoming.scrollTop = 0;
+
+      incoming.style.transition = 'none';
+      incoming.classList.remove('active', 'exiting', 'enter-next', 'enter-prev', 'exit-next', 'exit-prev');
+      incoming.classList.add(direction === 'next' ? 'enter-next' : 'enter-prev');
+
+      void incoming.offsetWidth;
+
+      incoming.style.transition = '';
+      outgoing.classList.remove('active');
+      outgoing.classList.add('exiting', direction === 'next' ? 'exit-next' : 'exit-prev');
+
+      incoming.classList.remove('enter-next', 'enter-prev');
+      incoming.classList.add('active');
+
+      currentIndex = targetIndex;
+      updateChromeTheme(incoming.dataset.theme);
+      updateAmbientOrbs(incoming);
+      updateProgressUI();
+      animateCounters(incoming);
+      renderOverviewCards();
+
+      setTimeout(() => {
+        outgoing.classList.remove('exiting', 'exit-next', 'exit-prev');
+        isAnimating = false;
+      }, 960);
+    }
+
+    function nextSlide() {
+      if (currentIndex < slides.length - 1) {
+        goToSlide(currentIndex + 1);
+      } else if (autoPlayTimer) {
+        goToSlide(0);
       }
-      updateViewportHeight();
-      window.addEventListener('resize', updateViewportHeight);
+    }
 
-      const canvas = document.getElementById('gl-canvas');
-      const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true });
-      if (!gl) {
-        viewportBox.innerHTML = '<div class="flex items-center justify-center h-full text-xs p-4">Trình duyệt không hỗ trợ WebGL2.</div>';
+    function prevSlide() {
+      if (currentIndex > 0) {
+        goToSlide(currentIndex - 1);
+      }
+    }
+
+    function updateProgressUI() {
+      const num = String(currentIndex + 1).padStart(2, '0');
+      const total = String(slides.length).padStart(2, '0');
+      counterEl.textContent = `${num} / ${total}`;
+      const pct = ((currentIndex + 1) / slides.length) * 100;
+      progressFill.style.width = `${pct}%`;
+
+      const prevBtn = document.getElementById('btn-prev');
+      prevBtn.style.opacity = currentIndex === 0 ? '0.35' : '1';
+    }
+
+    function updateModeButtons(activeMode, isDark) {
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const isActive = btn.dataset.mode === activeMode;
+        if (isActive) {
+          btn.className =
+            'mode-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-champagne-500 text-obsidian-950 shadow-sm transition-all duration-300';
+        } else {
+          btn.className = isDark
+            ? 'mode-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium text-obsidian-200/80 hover:text-white transition-all duration-300'
+            : 'mode-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium text-obsidian-800/70 hover:text-obsidian-950 transition-all duration-300';
+        }
+      });
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        stage.dataset.transition = mode;
+        updateModeButtons(mode, slides[currentIndex].dataset.theme === 'dark');
+        const labels = {
+          morph: 'Chế độ chuyển cảnh: Cinematic Morph',
+          cube: 'Chế độ chuyển cảnh: 3D Spatial Swing',
+          curtain: 'Chế độ chuyển cảnh: Editorial Curtain',
+        };
+        showToast(labels[mode]);
+      });
+    });
+
+    progressTrack.addEventListener('click', (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const target = Math.min(slides.length - 1, Math.floor(ratio * slides.length));
+      goToSlide(target);
+    });
+
+    function toggleAutoPlay() {
+      const btn = document.getElementById('btn-autoplay');
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btn.innerHTML = '<i class="fa-solid fa-play text-xs"></i>';
+        btn.classList.remove('text-champagne-500');
+        showToast('Đã tạm dừng tự động trình chiếu');
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-pause text-xs autoplay-dot"></i>';
+        btn.classList.add('text-champagne-500');
+        showToast('Đang chạy tự động (5,5 giây / slide)');
+        autoPlayTimer = setInterval(() => {
+          nextSlide();
+        }, 5500);
+      }
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (err) {
+        showToast('Trình duyệt hiện không hỗ trợ toàn màn hình trong khung xem trước');
+      }
+    }
+
+    function renderOverviewCards() {
+      overviewGrid.innerHTML = slides
+        .map((s, idx) => {
+          const isCurrent = idx === currentIndex;
+          const isDark = s.dataset.theme === 'dark';
+          const num = String(idx + 1).padStart(2, '0');
+          return `
+            <button
+              onclick="selectFromOverview(${idx})"
+              class="text-left p-5 rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${
+                isCurrent
+                  ? 'border-champagne-500 ring-2 ring-champagne-500/40 bg-obsidian-800 text-white'
+                  : isDark
+                  ? 'border-white/10 bg-white/[0.05] hover:bg-white/10 text-silk-100'
+                  : 'border-white/15 bg-silk-100/95 hover:bg-white text-obsidian-950'
+              }"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${
+                  isCurrent ? 'bg-champagne-500 text-obsidian-950' : 'bg-navy-700/15 text-champagne-600'
+                }">SLIDE ${num}</span>
+                ${isCurrent ? '<span class="text-[11px] font-semibold text-champagne-400">Đang xem</span>' : ''}
+              </div>
+              <p class="font-serif font-bold text-base leading-snug">${s.dataset.title}</p>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleOverview(open) {
+      if (open) {
+        renderOverviewCards();
+        overviewModal.classList.remove('opacity-0', 'pointer-events-none');
+        overviewModal.classList.add('opacity-100', 'pointer-events-auto');
+      } else {
+        overviewModal.classList.add('opacity-0', 'pointer-events-none');
+        overviewModal.classList.remove('opacity-100', 'pointer-events-auto');
+      }
+    }
+
+    function selectFromOverview(idx) {
+      toggleOverview(false);
+      goToSlide(idx);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (overviewModal.classList.contains('opacity-100')) {
+        if (e.key === 'Escape' || e.key.toLowerCase() === 'g') toggleOverview(false);
         return;
       }
 
-      const foldSlider = document.getElementById('fold-slider');
-      const angleBadge = document.getElementById('angle-badge');
-      const foldCountBadge = document.getElementById('fold-count-badge');
-      const stateDot = document.getElementById('state-dot');
-      const stateText = document.getElementById('state-text');
-      const autoFoldBtn = document.getElementById('auto-fold-btn');
-      const repairBtn = document.getElementById('repair-btn');
-      const resetAllBtn = document.getElementById('reset-all-btn');
-      const rngBtn = document.getElementById('rng-btn');
-      const audioBtn = document.getElementById('audio-btn');
-      const themeBtn = document.getElementById('theme-btn');
-      const finishBtns = document.querySelectorAll('.finish-btn');
-      const camBtns = document.querySelectorAll('.cam-btn');
-
-      let isLightTheme = document.documentElement.classList.contains('light');
-      themeBtn.addEventListener('click', () => {
-        document.documentElement.classList.toggle('light');
-        isLightTheme = document.documentElement.classList.contains('light');
-      });
-
-      // 1. Web Audio
-      let audioCtx = null;
-      let soundEnabled = true;
-
-      function ensureAudio() {
-        if (!soundEnabled) return null;
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
-      }
-
-      function playDetentClick(freq = 210, dur = 0.04, vol = 0.11) {
-        const ctxA = ensureAudio();
-        if (!ctxA) return;
-        const osc = ctxA.createOscillator();
-        const gain = ctxA.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, ctxA.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(60, ctxA.currentTime + dur);
-        gain.gain.setValueAtTime(vol, ctxA.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctxA.currentTime + dur);
-        osc.connect(gain).connect(ctxA.destination);
-        osc.start();
-        osc.stop(ctxA.currentTime + dur);
-      }
-
-      function playStripeZapSound() {
-        const ctxA = ensureAudio();
-        if (!ctxA) return;
-        const now = ctxA.currentTime;
-        const osc = ctxA.createOscillator();
-        const gain = ctxA.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(1950, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-        osc.connect(gain).connect(ctxA.destination);
-        osc.start(now);
-        osc.stop(now + 0.10);
-      }
-
-      function playGlassCrackSound(intensity = 1.0) {
-        const ctxA = ensureAudio();
-        if (!ctxA) return;
-        const now = ctxA.currentTime;
-        const len = Math.floor(ctxA.sampleRate * 0.24);
-        const buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          const env = Math.exp(-i / (ctxA.sampleRate * 0.04));
-          const pop = (i % 620 < 22) ? 1.8 : 1.0;
-          data[i] = (Math.random() * 2 - 1) * env * pop;
-        }
-        const noise = ctxA.createBufferSource();
-        noise.buffer = buf;
-
-        const filter = ctxA.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(3300, now);
-        filter.Q.setValueAtTime(1.5, now);
-
-        const gain = ctxA.createGain();
-        gain.gain.setValueAtTime(Math.min(0.42, 0.25 * intensity), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
-
-        noise.connect(filter).connect(gain).connect(ctxA.destination);
-        noise.start(now);
-      }
-
-      audioBtn.addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        audioBtn.textContent = soundEnabled ? 'Âm: Bật' : 'Âm: Tắt';
-      });
-
-      // 2. Finishes
-      const FINISHES = {
-        silver: {
-          frame: [0.85, 0.86, 0.88],
-          backGlass: [0.92, 0.93, 0.94],
-          visor: [0.90, 0.91, 0.93],
-          logoColor: 'rgba(155, 162, 172, 0.95)'
-        },
-        midnight: {
-          frame: [0.20, 0.23, 0.28],
-          backGlass: [0.16, 0.19, 0.24],
-          visor: [0.10, 0.12, 0.16],
-          logoColor: 'rgba(18, 22, 29, 0.95)'
-        },
-        natural: {
-          frame: [0.66, 0.63, 0.59],
-          backGlass: [0.58, 0.55, 0.51],
-          visor: [0.52, 0.49, 0.46],
-          logoColor: 'rgba(72, 68, 63, 0.95)'
-        }
-      };
-
-      let currentFinishKey = 'silver';
-      let currentFinish = FINISHES.silver;
-
-      // 3. Simulation & RNG State
-      const HYPER_LIMIT_DEG = 185.0;
-      const RNG_RATES = [0.40, 0.70, 1.00, 0.20, 0.0];
-      let rngRateIdx = 0;
-
-      const sim = {
-        targetAngle: 154,
-        angle: 16,
-        angVel: 0,
-        rngChance: RNG_RATES[0],
-        rngArmed: true,
-        rngTriggerAngle: 171 + Math.random() * 8.8,
-        idleRngTimer: 0,
-        unfoldCount: 1,
-        hasStripes: false,
-        glassCracked: false,
-        severity: 0,
-        inkSpread: 0,
-        shake: 0,
-        time: 0,
-        wasClosedSnap: false,
-        wasFlatSnap: false,
-        stripeLines: [],
-        crackBranches: [],
-        inkBlobs: []
-      };
-
-      rngBtn.addEventListener('click', () => {
-        rngRateIdx = (rngRateIdx + 1) % RNG_RATES.length;
-        sim.rngChance = RNG_RATES[rngRateIdx];
-        rngBtn.textContent = sim.rngChance === 0 ? 'RNG: Tắt' : `RNG: ${Math.round(sim.rngChance * 100)}%`;
-        sim.rngArmed = true;
-        sim.rngTriggerAngle = 170.2 + Math.random() * 9.5;
-        playDetentClick(340, 0.03, 0.08);
-      });
-
-      function rollNextRngCycle() {
-        sim.rngArmed = true;
-        sim.rngTriggerAngle = 170.0 + Math.random() * 9.8;
-        sim.idleRngTimer = 0;
-      }
-
-      function triggerRngStripe() {
-        sim.hasStripes = true;
-        sim.shake = 0.25;
-        repairBtn.classList.remove('hidden');
-        playStripeZapSound();
-        if (navigator.vibrate) {
-          try { navigator.vibrate([25, 20, 45]); } catch (_) {}
-        }
-
-        const palette = [
-          '#00ff66', '#00ff80', '#22ff55',
-          '#ff18b0', '#ff44cc',
-          '#ffffff'
-        ];
-
-        const addCount = 1 + (Math.random() < 0.45 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);
-        for (let i = 0; i < addCount; i++) {
-          if (sim.stripeLines.length >= 28) break;
-          const nearCrease = Math.random() < 0.68;
-          const pos = nearCrease
-            ? 0.5 + (Math.random() - 0.5) * 0.14
-            : 0.10 + Math.random() * 0.80;
-          sim.stripeLines.push({
-            vertical: true,
-            pos: Math.max(0.05, Math.min(0.95, pos)),
-            width: 1.2 + Math.random() * 2.1,
-            color: palette[Math.floor(Math.random() * palette.length)],
-            flickerFreq: 16 + Math.random() * 40,
-            flickerPhase: Math.random() * Math.PI * 2,
-            partial: false
-          });
-        }
-        oledDirty = true;
-      }
-
-      function triggerHyperFracture(targetSev) {
-        const wasCracked = sim.glassCracked;
-        sim.hasStripes = true;
-        sim.glassCracked = true;
-        sim.severity = Math.min(1.0, Math.max(sim.severity, targetSev));
-        sim.shake = 0.65;
-        repairBtn.classList.remove('hidden');
-
-        if (!wasCracked || targetSev > sim.severity + 0.1) {
-          playGlassCrackSound(0.7 + sim.severity * 0.5);
-          if (navigator.vibrate) {
-            try { navigator.vibrate([50, 25, 120]); } catch (_) {}
-          }
-        }
-
-        const palette = ['#00ff66', '#00ff88', '#ff11aa', '#ffffff', '#00e5ff', '#ff44cc'];
-        const wantStripes = Math.min(26, Math.floor(5 + sim.severity * 20));
-        while (sim.stripeLines.length < wantStripes) {
-          const isVert = Math.random() < 0.82;
-          const pos = isVert
-            ? 0.5 + (Math.random() - 0.5) * 0.24 * (0.5 + sim.severity)
-            : 0.12 + Math.random() * 0.76;
-          sim.stripeLines.push({
-            vertical: isVert,
-            pos: Math.max(0.05, Math.min(0.95, pos)),
-            width: isVert ? (1.2 + Math.random() * 2.5) : (1.0 + Math.random() * 1.6),
-            color: palette[Math.floor(Math.random() * palette.length)],
-            flickerFreq: 18 + Math.random() * 46,
-            flickerPhase: Math.random() * Math.PI * 2,
-            partial: !isVert && Math.random() < 0.55
-          });
-        }
-
-        const wantBlobs = Math.min(14, Math.floor(2 + sim.severity * 12));
-        while (sim.inkBlobs.length < wantBlobs) {
-          sim.inkBlobs.push({
-            x: 0.5 + (Math.random() - 0.5) * 0.04,
-            y: 0.08 + Math.random() * 0.84,
-            rx: 0.012 + Math.random() * 0.028 * (0.6 + sim.severity),
-            ry: 0.030 + Math.random() * 0.080 * (0.6 + sim.severity),
-            seed: Math.random() * 10
-          });
-        }
-
-        const wantCracks = Math.min(28, Math.floor(7 + sim.severity * 21));
-        while (sim.crackBranches.length < wantCracks) {
-          const startY = 0.05 + Math.random() * 0.90;
-          const startX = 0.5 + (Math.random() - 0.5) * 0.02;
-          const dir = Math.random() < 0.5 ? -1 : 1;
-          let cx = startX, cy = startY;
-          let ang = (dir > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.2;
-          const pts = [{ x: cx, y: cy }];
-          const segs = 4 + Math.floor(Math.random() * 5);
-          for (let s = 0; s < segs; s++) {
-            const stepLen = 0.024 + Math.random() * 0.048 * (0.5 + sim.severity);
-            ang += (Math.random() - 0.5) * 0.68;
-            cx = Math.max(0.03, Math.min(0.97, cx + Math.cos(ang) * stepLen));
-            cy = Math.max(0.03, Math.min(0.97, cy + Math.sin(ang) * stepLen));
-            pts.push({ x: cx, y: cy });
-          }
-          sim.crackBranches.push(pts);
-        }
-
-        oledDirty = true;
-      }
-
-      function repairScreen(fullReset = false) {
-        sim.hasStripes = false;
-        sim.glassCracked = false;
-        sim.severity = 0;
-        sim.inkSpread = 0;
-        sim.shake = 0;
-        sim.stripeLines = [];
-        sim.crackBranches = [];
-        sim.inkBlobs = [];
-        rollNextRngCycle();
-        repairBtn.classList.add('hidden');
-
-        if (sim.targetAngle > 180) {
-          sim.targetAngle = 180;
-          foldSlider.value = '180';
-        }
-        if (fullReset) {
-          sim.unfoldCount = 1;
-          sim.targetAngle = 154;
-          foldSlider.value = '154';
-          cam.targetYaw = -0.34;
-          cam.targetPitch = 0.22;
-          cam.targetDist = 3.65;
-          setActiveCamBtn('hero');
-        }
-        playDetentClick(500, 0.06, 0.13);
-        oledDirty = true;
-      }
-
-      repairBtn.addEventListener('click', () => repairScreen(false));
-      resetAllBtn.addEventListener('click', () => repairScreen(true));
-
-      autoFoldBtn.addEventListener('click', () => {
-        ensureAudio();
-        if (sim.targetAngle > 60) {
-          sim.targetAngle = 0;
-          foldSlider.value = '0';
-        } else {
-          sim.targetAngle = 178;
-          foldSlider.value = '178';
-        }
-      });
-
-      foldSlider.addEventListener('input', (e) => {
-        ensureAudio();
-        sim.targetAngle = Number(e.target.value);
-      });
-
-      // 4. Camera Orbit
-      const cam = {
-        yaw: -0.34,
-        pitch: 0.22,
-        dist: 3.65,
-        targetYaw: -0.34,
-        targetPitch: 0.22,
-        targetDist: 3.65,
-        velYaw: 0,
-        velPitch: 0,
-        dragging: false,
-        lastX: 0,
-        lastY: 0,
-        pinchDist: 0
-      };
-
-      const CAM_PRESETS = {
-        hero:   { yaw: -0.34, pitch: 0.22, dist: 3.65 },
-        front:  { yaw: 0.0,   pitch: 0.04, dist: 3.35 },
-        back:   { yaw: Math.PI - 0.28, pitch: 0.16, dist: 3.50 },
-        closed: { yaw: 1.28,  pitch: 0.14, dist: 3.25, foldTo: 0 }
-      };
-
-      function setActiveCamBtn(id) {
-        camBtns.forEach((b) => {
-          if (b.dataset.cam === id) {
-            b.className = 'cam-btn px-2.5 py-1 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition';
-          } else {
-            b.className = 'cam-btn px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition';
-          }
-        });
-      }
-
-      camBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          ensureAudio();
-          const p = CAM_PRESETS[btn.dataset.cam];
-          if (!p) return;
-          cam.targetYaw = p.yaw;
-          cam.targetPitch = p.pitch;
-          cam.targetDist = p.dist;
-          cam.velYaw = 0;
-          cam.velPitch = 0;
-          if (typeof p.foldTo === 'number') {
-            sim.targetAngle = p.foldTo;
-            foldSlider.value = String(p.foldTo);
-          } else if (btn.dataset.cam === 'front' && sim.targetAngle < 120) {
-            sim.targetAngle = 158;
-            foldSlider.value = '158';
-          }
-          setActiveCamBtn(btn.dataset.cam);
-          playDetentClick(280, 0.03, 0.07);
-        });
-      });
-
-      const pointers = new Map();
-      canvas.addEventListener('pointerdown', (e) => {
-        ensureAudio();
-        canvas.setPointerCapture(e.pointerId);
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.size === 1) {
-          cam.dragging = true;
-          cam.lastX = e.clientX;
-          cam.lastY = e.clientY;
-          cam.velYaw = 0;
-          cam.velPitch = 0;
-        } else if (pointers.size === 2) {
-          const pts = Array.from(pointers.values());
-          cam.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        }
-      });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!pointers.has(e.pointerId)) return;
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-        if (pointers.size === 1 && cam.dragging) {
-          const dx = e.clientX - cam.lastX;
-          const dy = e.clientY - cam.lastY;
-          cam.lastX = e.clientX;
-          cam.lastY = e.clientY;
-          cam.velYaw = dx * 0.0085;
-          cam.velPitch = dy * 0.0075;
-          cam.targetYaw += cam.velYaw;
-          cam.targetPitch = Math.max(-0.48, Math.min(1.25, cam.targetPitch + cam.velPitch));
-          cam.yaw = cam.targetYaw;
-          cam.pitch = cam.targetPitch;
-        } else if (pointers.size === 2) {
-          const pts = Array.from(pointers.values());
-          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          if (cam.pinchDist > 10) {
-            const scale = cam.pinchDist / Math.max(10, d);
-            cam.targetDist = Math.max(2.1, Math.min(5.8, cam.targetDist * scale));
-            cam.dist = cam.targetDist;
-          }
-          cam.pinchDist = d;
-        }
-      });
-
-      function endPointer(e) {
-        pointers.delete(e.pointerId);
-        if (pointers.size === 0) cam.dragging = false;
-      }
-      canvas.addEventListener('pointerup', endPointer);
-      canvas.addEventListener('pointercancel', endPointer);
-
-      canvas.addEventListener('wheel', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
         e.preventDefault();
-        cam.targetDist = Math.max(2.1, Math.min(5.8, cam.targetDist + e.deltaY * 0.003));
-      }, { passive: false });
-
-      // 5. Matrix Utilities
-      function mat4Identity() {
-        const m = new Float32Array(16);
-        m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
-        return m;
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'g') {
+        toggleOverview(true);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.key.toLowerCase() === 'a') {
+        toggleAutoPlay();
+      } else if (e.key >= '1' && e.key <= '9') {
+        goToSlide(parseInt(e.key, 10) - 1);
       }
+    });
 
-      function mat4Multiply(a, b) {
-        const out = new Float32Array(16);
-        for (let col = 0; col < 4; col++) {
-          const b0 = b[col * 4], b1 = b[col * 4 + 1], b2 = b[col * 4 + 2], b3 = b[col * 4 + 3];
-          out[col * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
-          out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
-          out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
-          out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
-        }
-        return out;
-      }
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (wheelLock || overviewModal.classList.contains('opacity-100')) return;
+        const activeSlide = slides[currentIndex];
+        const canScrollVertically = activeSlide.scrollHeight > activeSlide.clientHeight + 10;
 
-      function mat4Translate(x, y, z) {
-        const m = mat4Identity();
-        m[12] = x; m[13] = y; m[14] = z;
-        return m;
-      }
-
-      function mat4RotateY(rad) {
-        const m = mat4Identity();
-        const c = Math.cos(rad), s = Math.sin(rad);
-        m[0] = c;  m[8] = s;
-        m[2] = -s; m[10] = c;
-        return m;
-      }
-
-      function mat4RotateX(rad) {
-        const m = mat4Identity();
-        const c = Math.cos(rad), s = Math.sin(rad);
-        m[5] = c; m[9] = -s;
-        m[6] = s; m[10] = c;
-        return m;
-      }
-
-      function mat4Perspective(fovy, aspect, near, far) {
-        const f = 1.0 / Math.tan(fovy * 0.5);
-        const nf = 1.0 / (near - far);
-        const m = new Float32Array(16);
-        m[0] = f / aspect;
-        m[5] = f;
-        m[10] = (far + near) * nf;
-        m[11] = -1;
-        m[14] = (2 * far * near) * nf;
-        return m;
-      }
-
-      function mat4Ortho(l, r, b, t, n, f) {
-        const m = new Float32Array(16);
-        m[0] = 2 / (r - l);
-        m[5] = 2 / (t - b);
-        m[10] = -2 / (f - n);
-        m[12] = -(r + l) / (r - l);
-        m[13] = -(t + b) / (t - b);
-        m[14] = -(f + n) / (f - n);
-        m[15] = 1;
-        return m;
-      }
-
-      function mat4LookAt(eye, target, up) {
-        let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
-        let zlen = Math.hypot(zx, zy, zz) || 1;
-        zx /= zlen; zy /= zlen; zz /= zlen;
-
-        let xx = up[1] * zz - up[2] * zy;
-        let xy = up[2] * zx - up[0] * zz;
-        let xz = up[0] * zy - up[1] * zx;
-        let xlen = Math.hypot(xx, xy, xz) || 1;
-        xx /= xlen; xy /= xlen; xz /= xlen;
-
-        const yx = zy * xz - zz * xy;
-        const yy = zz * xx - zx * xz;
-        const yz = zx * xy - zy * xx;
-
-        const m = new Float32Array(16);
-        m[0] = xx; m[4] = xy; m[8]  = xz; m[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
-        m[1] = yx; m[5] = yy; m[9]  = yz; m[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
-        m[2] = zx; m[6] = zy; m[10] = zz; m[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
-        m[15] = 1;
-        return m;
-      }
-
-      // 6. Shaders
-      const SHADOW_VS = `#version 300 es
-        layout(location = 0) in vec3 aPos;
-        uniform mat4 uLightVP;
-        uniform mat4 uModel;
-        void main() {
-          gl_Position = uLightVP * uModel * vec4(aPos, 1.0);
-        }
-      `;
-
-      const SHADOW_FS = `#version 300 es
-        precision highp float;
-        void main() {}
-      `;
-
-      const PBR_VS = `#version 300 es
-        layout(location = 0) in vec3 aPos;
-        layout(location = 1) in vec3 aNormal;
-        layout(location = 2) in vec2 aUV;
-
-        uniform mat4 uVP;
-        uniform mat4 uModel;
-        uniform mat4 uLightVP;
-
-        out vec3 vWorldPos;
-        out vec3 vLocalPos;
-        out vec3 vNormal;
-        out vec2 vUV;
-        out vec4 vLightSpacePos;
-
-        void main() {
-          vec4 wp = uModel * vec4(aPos, 1.0);
-          vWorldPos = wp.xyz;
-          vLocalPos = aPos;
-          vNormal = normalize((uModel * vec4(aNormal, 0.0)).xyz);
-          vUV = aUV;
-          vLightSpacePos = uLightVP * wp;
-          gl_Position = uVP * wp;
-        }
-      `;
-
-      const PBR_FS = `#version 300 es
-        precision highp float;
-
-        in vec3 vWorldPos;
-        in vec3 vLocalPos;
-        in vec3 vNormal;
-        in vec2 vUV;
-        in vec4 vLightSpacePos;
-
-        uniform vec3 uCamPos;
-        uniform vec3 uLightDir;
-        uniform vec3 uBaseColor;
-        uniform float uMetallic;
-        uniform float uRoughness;
-        uniform float uClearcoat;
-        uniform int uMatType;
-        uniform float uIsLightTheme;
-        uniform float uCreaseStrain;
-        uniform float uTime;
-
-        uniform sampler2D uShadowMap;
-        uniform sampler2D uOledTex;
-        uniform sampler2D uFractureTex;
-        uniform sampler2D uCoverTex;
-        uniform sampler2D uBackLogoTex;
-
-        out vec4 fragColor;
-
-        const float PI = 3.14159265359;
-
-        float computeShadow(vec4 lightSpacePos, vec3 N, vec3 L) {
-          vec3 proj = lightSpacePos.xyz / lightSpacePos.w;
-          proj = proj * 0.5 + 0.5;
-          if (proj.z > 0.998 || proj.x < 0.002 || proj.x > 0.998 || proj.y < 0.002 || proj.y > 0.998) {
-            return 1.0;
-          }
-          float ndotl = max(dot(N, L), 0.0);
-          float bias = max(0.0026 * (1.0 - ndotl), 0.0008);
-          float texel = 1.0 / 2048.0;
-          float shadow = 0.0;
-          float golden = 2.39996323;
-          float hash = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-          float rot = hash * 6.2831853;
-
-          for (int i = 0; i < 16; i++) {
-            float r = sqrt((float(i) + 0.5) / 16.0) * 3.0;
-            float theta = float(i) * golden + rot;
-            vec2 offset = vec2(cos(theta), sin(theta)) * r * texel;
-            float closest = texture(uShadowMap, proj.xy + offset).r;
-            shadow += (proj.z - bias > closest) ? 0.0 : 1.0;
-          }
-          return shadow / 16.0;
+        if (canScrollVertically) {
+          const atTop = activeSlide.scrollTop <= 2;
+          const atBottom = activeSlide.scrollTop + activeSlide.clientHeight >= activeSlide.scrollHeight - 2;
+          if (e.deltaY > 0 && !atBottom) return;
+          if (e.deltaY < 0 && !atTop) return;
         }
 
-        vec3 sampleStudioEnv(vec3 dir, float rough) {
-          vec3 d = normalize(dir);
-          float blur = rough * rough;
-
-          vec3 zenith = mix(vec3(0.12, 0.14, 0.19), vec3(0.94, 0.95, 0.97), uIsLightTheme);
-          vec3 horizon = mix(vec3(0.05, 0.06, 0.08), vec3(0.82, 0.84, 0.88), uIsLightTheme);
-          vec3 nadir = mix(vec3(0.018, 0.02, 0.028), vec3(0.55, 0.57, 0.62), uIsLightTheme);
-
-          vec3 col = d.y >= 0.0
-            ? mix(horizon, zenith, pow(d.y, 0.65))
-            : mix(horizon, nadir, pow(-d.y, 0.7));
-
-          vec3 sb1Dir = normalize(vec3(0.32, 0.84, 0.44));
-          float sb1 = max(dot(d, sb1Dir), 0.0);
-          col += vec3(1.0, 0.99, 0.97) * pow(sb1, mix(68.0, 4.5, blur)) * mix(2.75, 0.92, blur);
-
-          vec3 sb2Dir = normalize(vec3(-0.82, 0.28, 0.48));
-          float sb2 = max(dot(d, sb2Dir), 0.0);
-          col += vec3(0.78, 0.89, 1.0) * pow(sb2, mix(48.0, 4.0, blur)) * mix(1.65, 0.58, blur);
-
-          vec3 sb3Dir = normalize(vec3(0.84, 0.20, -0.34));
-          float sb3 = max(dot(d, sb3Dir), 0.0);
-          col += vec3(1.0, 0.92, 0.82) * pow(sb3, mix(30.0, 3.5, blur)) * mix(1.2, 0.5, blur);
-
-          return col;
+        if (Math.abs(e.deltaY) > 35) {
+          wheelLock = true;
+          if (e.deltaY > 0) nextSlide();
+          else prevSlide();
+          setTimeout(() => (wheelLock = false), 850);
         }
+      },
+      { passive: true }
+    );
 
-        float DistributionGGX(vec3 N, vec3 H, float roughness) {
-          float a = roughness * roughness;
-          float a2 = a * a;
-          float NdotH = max(dot(N, H), 0.0);
-          float NdotH2 = NdotH * NdotH;
-          float denom = (NdotH2 * (a2 - 1.0) + 1.0);
-          return a2 / max(PI * denom * denom, 0.00001);
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    stage.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    stage.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) nextSlide();
+          else prevSlide();
         }
+      },
+      { passive: true }
+    );
 
-        float GeometrySchlickGGX(float NdotV, float roughness) {
-          float r = roughness + 1.0;
-          float k = (r * r) / 8.0;
-          return NdotV / (NdotV * (1.0 - k) + k);
-        }
+    let mouseTargetX = 0;
+    let mouseTargetY = 0;
+    let mouseCurrentX = 0;
+    let mouseCurrentY = 0;
 
-        float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
-          return GeometrySchlickGGX(max(dot(N, V), 0.0), roughness) *
-                 GeometrySchlickGGX(max(dot(N, L), 0.0), roughness);
-        }
+    window.addEventListener('mousemove', (e) => {
+      mouseTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
 
-        vec3 FresnelSchlick(float cosTheta, vec3 F0) {
-          return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
-        }
+    function parallaxLoop() {
+      mouseCurrentX += (mouseTargetX - mouseCurrentX) * 0.08;
+      mouseCurrentY += (mouseTargetY - mouseCurrentY) * 0.08;
 
-        vec3 ACESFilm(vec3 x) {
-          float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
-          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
-        }
-
-        void main() {
-          vec3 N = normalize(vNormal);
-          vec3 V = normalize(uCamPos - vWorldPos);
-          if (dot(N, V) < 0.0 && uMatType != 3) {
-            N = -N;
-          }
-          vec3 L = normalize(uLightDir);
-          vec3 H = normalize(V + L);
-
-          if (uMatType == 3) {
-            float dist = length(vWorldPos.xz);
-            float radialFade = 1.0 - smoothstep(1.5, 4.3, dist);
-            vec3 floorBase = mix(vec3(0.068, 0.075, 0.095), vec3(0.92, 0.93, 0.95), uIsLightTheme);
-
-            float sh = computeShadow(vLightSpacePos, vec3(0.0, 1.0, 0.0), L);
-            float ao = smoothstep(0.0, 1.25, length(vWorldPos.xz * vec2(0.75, 1.15)));
-            float contact = mix(0.40, 1.0, ao);
-
-            vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
-            vec3 specFloor = sampleStudioEnv(R, 0.44) * 0.11;
-
-            float shadowStrength = mix(0.68, 0.34, uIsLightTheme);
-            float lightFactor = mix(1.0 - shadowStrength, 1.0, sh) * contact;
-
-            vec3 col = floorBase * lightFactor + specFloor * sh;
-            vec3 bgCol = mix(vec3(0.045, 0.050, 0.065), vec3(0.95, 0.96, 0.975), uIsLightTheme);
-            col = mix(bgCol, col, radialFade);
-            col = pow(ACESFilm(col), vec3(1.0 / 2.2));
-            fragColor = vec4(col, 1.0);
-            return;
-          }
-
-          vec3 albedo = uBaseColor;
-          float metallic = uMetallic;
-          float roughness = max(0.035, uRoughness);
-          float clearcoat = uClearcoat;
-          vec3 emissive = vec3(0.0);
-
-          if (uMatType == 6) {
-            float band = smoothstep(0.011, 0.004, abs(abs(vLocalPos.y) - 0.50));
-            if (band > 0.01 && abs(vLocalPos.x) > 0.15) {
-              metallic = mix(metallic, 0.05, band);
-              roughness = mix(roughness, 0.45, band);
-              albedo = mix(albedo, albedo * 0.78 + vec3(0.12), band * 0.65);
-            }
-          }
-
-          if (metallic > 0.75) {
-            float grain = sin(vWorldPos.y * 280.0 + vWorldPos.x * 95.0) * 0.012;
-            roughness = clamp(roughness + grain, 0.05, 0.55);
-          }
-
-          if (uMatType == 5) {
-            vec4 logoSample = texture(uBackLogoTex, vUV);
-            float logoMask = logoSample.a;
-            albedo = mix(uBaseColor, logoSample.rgb, logoMask * 0.85);
-            metallic = mix(0.06, 0.82, logoMask);
-            roughness = mix(0.40, 0.05, logoMask);
-            clearcoat = mix(0.12, 1.0, logoMask);
-          }
-
-          if (uMatType == 1) {
-            vec4 scr = texture(uOledTex, vUV);
-            vec4 frac = texture(uFractureTex, vUV);
-
-            albedo = vec3(0.01, 0.011, 0.014);
-            vec3 oledLin = pow(scr.rgb, vec3(2.2));
-            float stripeBoost = 1.0 + frac.g * 2.8;
-            emissive = oledLin * 1.26 * stripeBoost * (1.0 - frac.b * 0.98);
-
-            float creaseDist = abs(vUV.x - 0.5);
-            if (creaseDist < 0.048) {
-              float wave = sin((vUV.x - 0.5) * 130.0) * exp(-creaseDist * 52.0);
-              N = normalize(N + vec3(wave * (0.026 + uCreaseStrain * 0.08), 0.0, 0.0));
-            }
-
-            float dX = dFdx(frac.r);
-            float dY = dFdy(frac.r);
-            if (frac.r > 0.04) {
-              N = normalize(N + vec3(dX * 9.5, dY * 9.5, 0.0));
-              roughness = mix(roughness, 0.16, frac.r);
-            }
-          }
-
-          if (uMatType == 2) {
-            vec4 cov = texture(uCoverTex, vUV);
-            albedo = vec3(0.01, 0.011, 0.014);
-            emissive = pow(cov.rgb, vec3(2.2)) * 1.18;
-          }
-
-          if (uMatType == 4) {
-            float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-            albedo = mix(vec3(0.008, 0.010, 0.018), vec3(0.05, 0.16, 0.28), fres);
-          }
-
-          vec3 F0 = mix(vec3(0.04), albedo, metallic);
-          float shadow = computeShadow(vLightSpacePos, N, L);
-
-          float NDF = DistributionGGX(N, H, roughness);
-          float G = GeometrySmith(N, V, L, roughness);
-          vec3 F = FresnelSchlick(max(dot(H, V), 0.0), F0);
-
-          vec3 specular = (NDF * G * F) / (4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.0001);
-          vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
-          float NdotL = max(dot(N, L), 0.0);
-
-          vec3 Lo = (kD * albedo / PI + specular) * vec3(2.35, 2.32, 2.26) * NdotL * shadow;
-
-          vec3 R = reflect(-V, N);
-          vec3 envSpec = sampleStudioEnv(R, roughness);
-          vec3 envDiff = sampleStudioEnv(N, 0.92);
-          vec3 F_ibl = FresnelSchlick(max(dot(N, V), 0.0), F0);
-          vec3 kD_ibl = (1.0 - F_ibl) * (1.0 - metallic);
-
-          vec3 ambient = kD_ibl * albedo * envDiff * 0.62 + envSpec * (F_ibl * (1.0 - roughness * 0.42));
-
-          if (clearcoat > 0.01) {
-            float ccFres = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-            vec3 ccEnv = sampleStudioEnv(R, 0.035);
-            float ccGGX = DistributionGGX(N, H, 0.045) * shadow * NdotL;
-            ambient += clearcoat * (ccEnv * ccFres * 0.88 + vec3(ccGGX * 0.20));
-          }
-
-          vec3 color = ambient + Lo + emissive;
-          color = pow(ACESFilm(color), vec3(1.0 / 2.2));
-          fragColor = vec4(color, 1.0);
-        }
-      `;
-
-      function compileShader(type, src) {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          console.error('Shader compile error:', gl.getShaderInfoLog(sh));
-        }
-        return sh;
-      }
-
-      function createProgram(vsSrc, fsSrc) {
-        const p = gl.createProgram();
-        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
-        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
-        gl.linkProgram(p);
-        return p;
-      }
-
-      const shadowProg = createProgram(SHADOW_VS, SHADOW_FS);
-      const pbrProg = createProgram(PBR_VS, PBR_FS);
-
-      const shLoc = {
-        uLightVP: gl.getUniformLocation(shadowProg, 'uLightVP'),
-        uModel: gl.getUniformLocation(shadowProg, 'uModel')
-      };
-
-      const pbrLoc = {
-        uVP: gl.getUniformLocation(pbrProg, 'uVP'),
-        uModel: gl.getUniformLocation(pbrProg, 'uModel'),
-        uLightVP: gl.getUniformLocation(pbrProg, 'uLightVP'),
-        uCamPos: gl.getUniformLocation(pbrProg, 'uCamPos'),
-        uLightDir: gl.getUniformLocation(pbrProg, 'uLightDir'),
-        uBaseColor: gl.getUniformLocation(pbrProg, 'uBaseColor'),
-        uMetallic: gl.getUniformLocation(pbrProg, 'uMetallic'),
-        uRoughness: gl.getUniformLocation(pbrProg, 'uRoughness'),
-        uClearcoat: gl.getUniformLocation(pbrProg, 'uClearcoat'),
-        uMatType: gl.getUniformLocation(pbrProg, 'uMatType'),
-        uIsLightTheme: gl.getUniformLocation(pbrProg, 'uIsLightTheme'),
-        uCreaseStrain: gl.getUniformLocation(pbrProg, 'uCreaseStrain'),
-        uTime: gl.getUniformLocation(pbrProg, 'uTime'),
-        uShadowMap: gl.getUniformLocation(pbrProg, 'uShadowMap'),
-        uOledTex: gl.getUniformLocation(pbrProg, 'uOledTex'),
-        uFractureTex: gl.getUniformLocation(pbrProg, 'uFractureTex'),
-        uCoverTex: gl.getUniformLocation(pbrProg, 'uCoverTex'),
-        uBackLogoTex: gl.getUniformLocation(pbrProg, 'uBackLogoTex')
-      };
-
-      // 7. Shadow Map FBO
-      const SHADOW_RES = 2048;
-      const shadowFBO = gl.createFramebuffer();
-      const shadowDepthTex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowDepthTex, 0);
-      gl.drawBuffers([gl.NONE]);
-      gl.readBuffer(gl.NONE);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-
-      // 8. Mesh Builders
-      function createMesh(positions, normals, uvs, indices, dynamic = false) {
-        const vao = gl.createVertexArray();
-        gl.bindVertexArray(vao);
-
-        const posBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, positions, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-
-        const normBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, normals, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-
-        const uvBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(2);
-        gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
-
-        const idxBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-
-        gl.bindVertexArray(null);
-        return { vao, posBuf, normBuf, count: indices.length };
-      }
-
-      function buildWingChassis(x0, x1, y0, y1, z0, z1, rLeft, rRight, bevel, flipBackU = false) {
-        const cornerSegs = 10;
-        const profSegs = 8;
-        const corners = [
-          { cx: x1 - rRight, cy: y1 - rRight, r: rRight, a0: 0,             a1: Math.PI * 0.5 },
-          { cx: x0 + rLeft,  cy: y1 - rLeft,  r: rLeft,  a0: Math.PI * 0.5, a1: Math.PI },
-          { cx: x0 + rLeft,  cy: y0 + rLeft,  r: rLeft,  a0: Math.PI,       a1: Math.PI * 1.5 },
-          { cx: x1 - rRight, cy: y0 + rRight, r: rRight, a0: Math.PI * 1.5, a1: Math.PI * 2.0 }
-        ];
-
-        const perim = [];
-        corners.forEach((c) => {
-          for (let i = 0; i <= cornerSegs; i++) {
-            const ang = c.a0 + (c.a1 - c.a0) * (i / cornerSegs);
-            perim.push({ cx: c.cx, cy: c.cy, r: c.r, cos: Math.cos(ang), sin: Math.sin(ang) });
-          }
+      const activeSlide = slides[currentIndex];
+      if (activeSlide) {
+        const layers = activeSlide.querySelectorAll('[data-parallax]');
+        layers.forEach((layer) => {
+          const depth = parseFloat(layer.dataset.parallax || '12');
+          const tx = mouseCurrentX * depth;
+          const ty = mouseCurrentY * depth;
+          layer.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
         });
-
-        const zMid = 0.5 * (z0 + z1);
-        const hz = 0.5 * (z1 - z0);
-        const az = Math.max(0.001, hz - bevel);
-
-        const gammas = [];
-        for (let j = 0; j <= profSegs; j++) {
-          gammas.push(-Math.PI * 0.5 + Math.PI * (j / profSegs));
-        }
-
-        const pos = [], norm = [], uv = [], idx = [];
-        const P = perim.length;
-        const G = gammas.length;
-
-        for (let j = 0; j < G; j++) {
-          const g = gammas[j];
-          const cg = Math.cos(g), sg = Math.sin(g);
-          const sz = g >= 0 ? 1 : -1;
-          for (let i = 0; i < P; i++) {
-            const p = perim[i];
-            const rad = Math.max(0.001, p.r - bevel) + bevel * cg;
-            const px = p.cx + p.cos * rad;
-            const py = p.cy + p.sin * rad;
-            const pz = zMid + sz * az + bevel * sg;
-            pos.push(px, py, pz);
-            norm.push(cg * p.cos, cg * p.sin, sg);
-            uv.push(i / (P - 1), j / (G - 1));
-          }
-        }
-
-        for (let j = 0; j < G - 1; j++) {
-          for (let i = 0; i < P; i++) {
-            const iNext = (i + 1) % P;
-            const a = j * P + i;
-            const b = j * P + iNext;
-            const c = (j + 1) * P + iNext;
-            const d = (j + 1) * P + i;
-            idx.push(a, b, c, a, c, d);
-          }
-        }
-
-        const cxMid = 0.5 * (x0 + x1), cyMid = 0.5 * (y0 + y1);
-        const fPos = [cxMid, cyMid, z1];
-        const fNorm = [0, 0, 1];
-        const fUv = [0.5, 0.5];
-        const fIdx = [];
-
-        for (let i = 0; i < P; i++) {
-          const p = perim[i];
-          const rad = Math.max(0.001, p.r - bevel * 0.4);
-          fPos.push(p.cx + p.cos * rad, p.cy + p.sin * rad, z1);
-          fNorm.push(0, 0, 1);
-          fUv.push(0.5, 0.5);
-        }
-        for (let i = 0; i < P; i++) {
-          const iNext = (i + 1) % P;
-          fIdx.push(0, 1 + i, 1 + iNext);
-        }
-
-        const frameMesh = createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
-        const bezelMesh = createMesh(new Float32Array(fPos), new Float32Array(fNorm), new Float32Array(fUv), new Uint32Array(fIdx));
-
-        const bPos = [cxMid, cyMid, z0];
-        const bNorm = [0, 0, -1];
-        const bUv = [0.5, 0.5];
-        const bIdx = [];
-
-        for (let i = 0; i < P; i++) {
-          const p = perim[i];
-          const rad = Math.max(0.001, p.r - bevel);
-          const px = p.cx + p.cos * rad;
-          const py = p.cy + p.sin * rad;
-          bPos.push(px, py, z0);
-          bNorm.push(0, 0, -1);
-          let u = (px - x0) / (x1 - x0);
-          if (flipBackU) u = 1.0 - u;
-          const v = 1.0 - (py - y0) / (y1 - y0);
-          bUv.push(u, v);
-        }
-        for (let i = 0; i < P; i++) {
-          const iNext = (i + 1) % P;
-          bIdx.push(0, 1 + iNext, 1 + i);
-        }
-
-        const backMesh = createMesh(new Float32Array(bPos), new Float32Array(bNorm), new Float32Array(bUv), new Uint32Array(bIdx));
-        return { frameMesh, bezelMesh, backMesh };
       }
+      requestAnimationFrame(parallaxLoop);
+    }
 
-      function buildRoundedPlate(x0, x1, y0, y1, z, r, nz, flipU = false) {
-        const segs = 10;
-        const corners = [
-          { cx: x1 - r, cy: y1 - r, a0: 0,             a1: Math.PI * 0.5 },
-          { cx: x0 + r, cy: y1 - r, a0: Math.PI * 0.5, a1: Math.PI },
-          { cx: x0 + r, cy: y0 + r, a0: Math.PI,       a1: Math.PI * 1.5 },
-          { cx: x1 - r, cy: y0 + r, a0: Math.PI * 1.5, a1: Math.PI * 2.0 }
-        ];
-        const cxMid = 0.5 * (x0 + x1), cyMid = 0.5 * (y0 + y1);
-        const pos = [cxMid, cyMid, z];
-        const norm = [0, 0, nz];
-        const uv = [0.5, 0.5];
-        const ring = [];
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
 
-        corners.forEach((c) => {
-          for (let i = 0; i <= segs; i++) {
-            const a = c.a0 + (c.a1 - c.a0) * (i / segs);
-            ring.push({ px: c.cx + Math.cos(a) * r, py: c.cy + Math.sin(a) * r });
-          }
-        });
+    function resizeCanvas() {
+      try {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initParticles();
+      } catch (err) {}
+    }
 
-        ring.forEach(({ px, py }) => {
-          pos.push(px, py, z);
-          norm.push(0, 0, nz);
-          let u = (px - x0) / (x1 - x0);
-          if (flipU) u = 1.0 - u;
-          const v = 1.0 - (py - y0) / (y1 - y0);
-          uv.push(u, v);
-        });
+    function initParticles() {
+      const count = Math.min(40, Math.floor(window.innerWidth / 40));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: (Math.random() - 0.5) * 0.28,
+        alpha: Math.random() * 0.36 + 0.1,
+      }));
+    }
 
-        const idx = [];
-        const N = ring.length;
-        for (let i = 0; i < N; i++) {
-          const iNext = (i + 1) % N;
-          if (nz > 0) idx.push(0, 1 + i, 1 + iNext);
-          else idx.push(0, 1 + iNext, 1 + i);
-        }
+    function drawParticles() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isDark = slides[currentIndex]?.dataset.theme === 'dark';
+      const dotColor = isDark ? '222, 192, 120' : '30, 58, 95';
 
-        return createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
-      }
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
 
-      function buildCylinderZ(cx, cy, zBack, zFront, rOuter, rInner = 0, segs = 32) {
-        const pos = [], norm = [], uv = [], idx = [];
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          const c = Math.cos(a), s = Math.sin(a);
-          pos.push(cx + c * rOuter, cy + s * rOuter, zFront);
-          norm.push(c, s, 0); uv.push(i / segs, 0);
-          pos.push(cx + c * rOuter, cy + s * rOuter, zBack);
-          norm.push(c, s, 0); uv.push(i / segs, 1);
-        }
-        for (let i = 0; i < segs; i++) {
-          const k = i * 2;
-          idx.push(k, k + 1, k + 3, k, k + 3, k + 2);
-        }
-
-        if (rInner > 0.001) {
-          const baseCap = pos.length / 3;
-          for (let i = 0; i <= segs; i++) {
-            const a = (i / segs) * Math.PI * 2;
-            const c = Math.cos(a), s = Math.sin(a);
-            pos.push(cx + c * rOuter, cy + s * rOuter, zBack);
-            norm.push(0, 0, -1); uv.push(0, 0);
-            pos.push(cx + c * rInner, cy + s * rInner, zBack);
-            norm.push(0, 0, -1); uv.push(1, 1);
-          }
-          for (let i = 0; i < segs; i++) {
-            const k = baseCap + i * 2;
-            idx.push(k, k + 2, k + 3, k, k + 3, k + 1);
-          }
-
-          const baseInner = pos.length / 3;
-          for (let i = 0; i <= segs; i++) {
-            const a = (i / segs) * Math.PI * 2;
-            const c = Math.cos(a), s = Math.sin(a);
-            pos.push(cx + c * rInner, cy + s * rInner, zBack);
-            norm.push(-c, -s, 0); uv.push(0, 0);
-            pos.push(cx + c * rInner, cy + s * rInner, zFront);
-            norm.push(-c, -s, 0); uv.push(0, 1);
-          }
-          for (let i = 0; i < segs; i++) {
-            const k = baseInner + i * 2;
-            idx.push(k, k + 2, k + 3, k, k + 3, k + 1);
-          }
-        } else {
-          const centerIdx = pos.length / 3;
-          pos.push(cx, cy, zBack);
-          norm.push(0, 0, -1); uv.push(0.5, 0.5);
-          for (let i = 0; i <= segs; i++) {
-            const a = (i / segs) * Math.PI * 2;
-            pos.push(cx + Math.cos(a) * rOuter, cy + Math.sin(a) * rOuter, zBack);
-            norm.push(0, 0, -1); uv.push(0.5, 0.5);
-          }
-          for (let i = 0; i < segs; i++) {
-            idx.push(centerIdx, centerIdx + 1 + i + 1, centerIdx + 1 + i);
-          }
-        }
-        return createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
-      }
-
-      function buildFloorDisk(radius = 4.6, y = -0.92, segs = 64) {
-        const pos = [0, y, 0], norm = [0, 1, 0], uv = [0.5, 0.5], idx = [];
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          const x = Math.cos(a) * radius;
-          const z = Math.sin(a) * radius;
-          pos.push(x, y, z);
-          norm.push(0, 1, 0);
-          uv.push(0.5 + x / (radius * 2), 0.5 + z / (radius * 2));
-        }
-        for (let i = 0; i < segs; i++) {
-          idx.push(0, 1 + i + 1, 1 + i);
-        }
-        return createMesh(new Float32Array(pos), new Float32Array(norm), new Float32Array(uv), new Uint32Array(idx));
-      }
-
-      // 9. Passport Hardware Assembly
-      const CREASE_HALF = 0.048;
-      const WING_W = 1.02;
-      const WING_H_HALF = 0.74;
-      const WING_THICK = 0.072;
-
-      const leftWing  = buildWingChassis(-WING_W, 0.0, -WING_H_HALF, WING_H_HALF, -WING_THICK, -0.0028, 0.17, 0.034, 0.022, false);
-      const rightWing = buildWingChassis(0.0, WING_W, -WING_H_HALF, WING_H_HALF, -WING_THICK, -0.0028, 0.034, 0.17, 0.022, true);
-
-      const btnAction = buildWingChassis(WING_W - 0.006, WING_W + 0.011, 0.30, 0.39, -0.048, -0.024, 0.005, 0.005, 0.004);
-      const btnVolUp  = buildWingChassis(WING_W - 0.006, WING_W + 0.011, 0.12, 0.25, -0.048, -0.024, 0.005, 0.005, 0.004);
-      const btnVolDn  = buildWingChassis(WING_W - 0.006, WING_W + 0.011, -0.04, 0.09, -0.048, -0.024, 0.005, 0.005, 0.004);
-      const btnPower  = buildWingChassis(-WING_W - 0.011, -WING_W + 0.006, 0.16, 0.32, -0.048, -0.024, 0.005, 0.005, 0.004);
-
-      const camVisor = buildWingChassis(0.10, 0.92, 0.35, 0.64, -0.096, -0.070, 0.125, 0.125, 0.012);
-      const dualLensCoords = [
-        { x: 0.77, y: 0.495 },
-        { x: 0.53, y: 0.495 }
-      ];
-      const camRings  = dualLensCoords.map((c) => buildCylinderZ(c.x, c.y, -0.114, -0.093, 0.104, 0.086, 36));
-      const camGlass  = dualLensCoords.map((c) => buildCylinderZ(c.x, c.y, -0.110, -0.094, 0.086, 0.0, 32));
-      const camPupils = dualLensCoords.map((c) => buildCylinderZ(c.x, c.y, -0.111, -0.107, 0.036, 0.0, 24));
-      const flashMesh = buildCylinderZ(0.24, 0.535, -0.098, -0.094, 0.028, 0.0, 20);
-      const micMesh   = buildCylinderZ(0.24, 0.445, -0.098, -0.094, 0.013, 0.0, 16);
-
-      const coverScreenMesh = buildRoundedPlate(-0.96, -0.055, -0.68, 0.68, -WING_THICK - 0.0025, 0.135, -1, true);
-      const floorMesh = buildFloorDisk(4.6, -0.92, 64);
-
-      const SCR_COLS = 72;
-      const SCR_ROWS = 26;
-      const SCR_HALF_W = 1.006;
-      const SCR_HALF_H = 0.682;
-      const SCR_CORNER_R = 0.132;
-
-      const scrColS = new Float32Array(SCR_COLS + 1);
-      for (let i = 0; i <= SCR_COLS; i++) {
-        if (i < 22) scrColS[i] = -SCR_HALF_W + (i / 22) * (SCR_HALF_W - CREASE_HALF);
-        else if (i <= 50) scrColS[i] = -CREASE_HALF + ((i - 22) / 28) * (2 * CREASE_HALF);
-        else scrColS[i] = CREASE_HALF + ((i - 50) / 22) * (SCR_HALF_W - CREASE_HALF);
-      }
-
-      const scrVertCount = (SCR_COLS + 1) * (SCR_ROWS + 1);
-      const scrPos = new Float32Array(scrVertCount * 3);
-      const scrNorm = new Float32Array(scrVertCount * 3);
-      const scrUV = new Float32Array(scrVertCount * 2);
-      const scrFlatY = new Float32Array(scrVertCount);
-      const scrFlatS = new Float32Array(scrVertCount);
-
-      for (let r = 0; r <= SCR_ROWS; r++) {
-        const ty = r / SCR_ROWS;
-        const rawY = -SCR_HALF_H + ty * (2 * SCR_HALF_H);
-        for (let c = 0; c <= SCR_COLS; c++) {
-          const idx = r * (SCR_COLS + 1) + c;
-          let s = scrColS[c];
-          let y = rawY;
-          const ax = Math.abs(s) - (SCR_HALF_W - SCR_CORNER_R);
-          const ay = Math.abs(y) - (SCR_HALF_H - SCR_CORNER_R);
-          if (ax > 0 && ay > 0) {
-            const len = Math.hypot(ax, ay);
-            if (len > SCR_CORNER_R) {
-              s = Math.sign(s) * ((SCR_HALF_W - SCR_CORNER_R) + (ax / len) * SCR_CORNER_R);
-              y = Math.sign(y) * ((SCR_HALF_H - SCR_CORNER_R) + (ay / len) * SCR_CORNER_R);
-            }
-          }
-          scrFlatS[idx] = s;
-          scrFlatY[idx] = y;
-          scrUV[idx * 2]     = (s + SCR_HALF_W) / (2 * SCR_HALF_W);
-          scrUV[idx * 2 + 1] = 1.0 - (y + SCR_HALF_H) / (2 * SCR_HALF_H);
-        }
-      }
-
-      const scrIndices = [];
-      for (let r = 0; r < SCR_ROWS; r++) {
-        for (let c = 0; c < SCR_COLS; c++) {
-          const a = r * (SCR_COLS + 1) + c;
-          const b = a + 1, d = a + (SCR_COLS + 1), e = d + 1;
-          scrIndices.push(a, b, e, a, e, d);
-        }
-      }
-      const innerScreenMesh = createMesh(scrPos, scrNorm, scrUV, new Uint32Array(scrIndices), true);
-
-      const SP_COLS = 24, SP_ROWS = 12;
-      const spVertCount = (SP_COLS + 1) * (SP_ROWS + 1);
-      const spPos = new Float32Array(spVertCount * 3);
-      const spNorm = new Float32Array(spVertCount * 3);
-      const spUV = new Float32Array(spVertCount * 2);
-      const spIdx = [];
-
-      for (let r = 0; r <= SP_ROWS; r++) {
-        for (let c = 0; c <= SP_COLS; c++) {
-          const k = r * (SP_COLS + 1) + c;
-          spUV[k * 2] = c / SP_COLS;
-          spUV[k * 2 + 1] = r / SP_ROWS;
-        }
-      }
-      for (let r = 0; r < SP_ROWS; r++) {
-        for (let c = 0; c < SP_COLS; c++) {
-          const a = r * (SP_COLS + 1) + c;
-          const b = a + 1, d = a + (SP_COLS + 1), e = d + 1;
-          spIdx.push(a, e, b, a, d, e);
-        }
-      }
-      const spineMesh = createMesh(spPos, spNorm, spUV, new Uint32Array(spIdx), true);
-
-      const hbVertCount = (SP_COLS + 1) * 2;
-      const hbPos = new Float32Array(hbVertCount * 3);
-      const hbNorm = new Float32Array(hbVertCount * 3);
-      const hbUV = new Float32Array(hbVertCount * 2);
-      const hbIdx = [];
-      for (let c = 0; c < SP_COLS; c++) {
-        const a = c * 2, b = a + 1, d = a + 2, e = a + 3;
-        hbIdx.push(a, d, b, b, d, e);
-      }
-      const hingeBezelMesh = createMesh(hbPos, hbNorm, hbUV, new Uint32Array(hbIdx), true);
-
-      function evalHingePoint(s, Phi) {
-        const c = CREASE_HALF;
-        if (Math.abs(Phi) < 0.0002) return { x: s, z: 0, nx: 0, nz: 1 };
-        const R = (2 * c) / Phi;
-        const halfPhi = 0.5 * Phi;
-        const sinH = Math.sin(halfPhi), cosH = Math.cos(halfPhi);
-        const xc = R * sinH, zc = R * (1 - cosH);
-
-        if (s >= -c && s <= c) {
-          const phi = (s / (2 * c)) * Phi;
-          const sp = Math.sin(phi), cp = Math.cos(phi);
-          return { x: R * sp, z: R * (1 - cp), nx: -sp, nz: cp };
-        } else if (s > c) {
-          const ds = s - c;
-          return { x: xc + ds * cosH, z: zc + ds * sinH, nx: -sinH, nz: cosH };
-        } else {
-          const ds = s + c;
-          return { x: -xc + ds * cosH, z: zc - ds * sinH, nx: sinH, nz: cosH };
-        }
-      }
-
-      function updateDeformableHingeGeometry(Phi) {
-        for (let i = 0; i < scrVertCount; i++) {
-          const pt = evalHingePoint(scrFlatS[i], Phi);
-          scrPos[i * 3]     = pt.x;
-          scrPos[i * 3 + 1] = scrFlatY[i];
-          scrPos[i * 3 + 2] = pt.z;
-          scrNorm[i * 3]     = pt.nx;
-          scrNorm[i * 3 + 1] = 0;
-          scrNorm[i * 3 + 2] = pt.nz;
-        }
-        gl.bindBuffer(gl.ARRAY_BUFFER, innerScreenMesh.posBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, scrPos);
-        gl.bindBuffer(gl.ARRAY_BUFFER, innerScreenMesh.normBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, scrNorm);
-
-        for (let r = 0; r <= SP_ROWS; r++) {
-          const ty = r / SP_ROWS;
-          const y = (-WING_H_HALF + 0.025) + ty * (2 * WING_H_HALF - 0.05);
-          const endDist = Math.min(ty, 1 - ty);
-          const capInset = endDist < 0.06 ? (1 - endDist / 0.06) * 0.008 : 0;
-
-          for (let col = 0; col <= SP_COLS; col++) {
-            const s = -CREASE_HALF + (col / SP_COLS) * (2 * CREASE_HALF);
-            const pt = evalHingePoint(s, Phi);
-            const thick = WING_THICK - capInset;
-            const k = r * (SP_COLS + 1) + col;
-            spPos[k * 3]     = pt.x - pt.nx * thick;
-            spPos[k * 3 + 1] = y;
-            spPos[k * 3 + 2] = pt.z - pt.nz * thick;
-            spNorm[k * 3]     = -pt.nx;
-            spNorm[k * 3 + 1] = (ty < 0.04 ? -0.35 : (ty > 0.96 ? 0.35 : 0));
-            spNorm[k * 3 + 2] = -pt.nz;
-          }
-        }
-        gl.bindBuffer(gl.ARRAY_BUFFER, spineMesh.posBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spPos);
-        gl.bindBuffer(gl.ARRAY_BUFFER, spineMesh.normBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spNorm);
-
-        for (let col = 0; col <= SP_COLS; col++) {
-          const s = -CREASE_HALF + (col / SP_COLS) * (2 * CREASE_HALF);
-          const pt = evalHingePoint(s, Phi);
-          const bx = pt.x - pt.nx * 0.0025;
-          const bz = pt.z - pt.nz * 0.0025;
-          const k0 = col * 2, k1 = col * 2 + 1;
-          hbPos[k0 * 3] = bx; hbPos[k0 * 3 + 1] = -WING_H_HALF + 0.028; hbPos[k0 * 3 + 2] = bz;
-          hbPos[k1 * 3] = bx; hbPos[k1 * 3 + 1] =  WING_H_HALF - 0.028; hbPos[k1 * 3 + 2] = bz;
-          hbNorm[k0 * 3] = pt.nx; hbNorm[k0 * 3 + 1] = 0; hbNorm[k0 * 3 + 2] = pt.nz;
-          hbNorm[k1 * 3] = pt.nx; hbNorm[k1 * 3 + 1] = 0; hbNorm[k1 * 3 + 2] = pt.nz;
-        }
-        gl.bindBuffer(gl.ARRAY_BUFFER, hingeBezelMesh.posBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, hbPos);
-        gl.bindBuffer(gl.ARRAY_BUFFER, hingeBezelMesh.normBuf);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, hbNorm);
-      }
-
-      // 10. Textures (Desert Dunes + Apple Logo)
-      function initGLTexture() {
-        const t = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, t);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        return t;
-      }
-
-      const oledTex = initGLTexture();
-      const fractureTex = initGLTexture();
-      const coverTex = initGLTexture();
-      const backLogoTex = initGLTexture();
-
-      function uploadCanvasTex(tex, cnv) {
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cnv);
-        gl.generateMipmap(gl.TEXTURE_2D);
-      }
-
-      const logoCanvas = document.createElement('canvas');
-      logoCanvas.width = 512;
-      logoCanvas.height = 512;
-      const lctx = logoCanvas.getContext('2d');
-
-      function renderBackAppleLogo() {
-        const W = 512, H = 512;
-        lctx.clearRect(0, 0, W, H);
-        const cx = W * 0.50, cy = H * 0.53, s = 44;
-
-        lctx.save();
-        lctx.translate(cx, cy);
-        lctx.fillStyle = currentFinish.logoColor;
-
-        lctx.beginPath();
-        lctx.moveTo(0, -0.62 * s);
-        lctx.bezierCurveTo(0.32 * s, -0.92 * s, 0.95 * s, -0.88 * s, 1.05 * s, -0.28 * s);
-        lctx.bezierCurveTo(1.14 * s, 0.30 * s, 0.72 * s, 1.05 * s, 0.36 * s, 1.05 * s);
-        lctx.bezierCurveTo(0.18 * s, 1.05 * s, 0.10 * s, 0.92 * s, 0, 0.92 * s);
-        lctx.bezierCurveTo(-0.10 * s, 0.92 * s, -0.18 * s, 1.05 * s, -0.36 * s, 1.05 * s);
-        lctx.bezierCurveTo(-0.72 * s, 1.05 * s, -1.14 * s, 0.30 * s, -1.05 * s, -0.28 * s);
-        lctx.bezierCurveTo(-0.95 * s, -0.88 * s, -0.32 * s, -0.92 * s, 0, -0.62 * s);
-        lctx.closePath();
-        lctx.fill();
-
-        lctx.globalCompositeOperation = 'destination-out';
-        lctx.beginPath();
-        lctx.arc(1.10 * s, -0.18 * s, 0.44 * s, 0, Math.PI * 2);
-        lctx.fill();
-
-        lctx.globalCompositeOperation = 'source-over';
-        lctx.beginPath();
-        lctx.moveTo(0.02 * s, -0.74 * s);
-        lctx.bezierCurveTo(0.04 * s, -1.14 * s, 0.36 * s, -1.36 * s, 0.56 * s, -1.36 * s);
-        lctx.bezierCurveTo(0.56 * s, -1.00 * s, 0.26 * s, -0.74 * s, 0.02 * s, -0.74 * s);
-        lctx.closePath();
-        lctx.fill();
-
-        lctx.restore();
-        uploadCanvasTex(backLogoTex, logoCanvas);
-      }
-
-      finishBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          finishBtns.forEach((b) => b.classList.remove('ring-2', 'ring-[var(--primary)]'));
-          btn.classList.add('ring-2', 'ring-[var(--primary)]');
-          currentFinishKey = btn.dataset.finish || 'silver';
-          currentFinish = FINISHES[currentFinishKey] || FINISHES.silver;
-          renderBackAppleLogo();
-          playDetentClick(320, 0.03, 0.08);
-        });
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${dotColor}, ${p.alpha})`;
+        ctx.fill();
       });
 
-      const wallpaperCanvas = document.createElement('canvas');
-      wallpaperCanvas.width = 1024;
-      wallpaperCanvas.height = 704;
-
-      function buildDesertWallpaper() {
-        const wctx = wallpaperCanvas.getContext('2d');
-        const W = wallpaperCanvas.width, H = wallpaperCanvas.height;
-
-        const sky = wctx.createLinearGradient(0, 0, 0, H * 0.58);
-        sky.addColorStop(0.0, '#9bc3e6');
-        sky.addColorStop(0.32, '#c5dcf0');
-        sky.addColorStop(0.68, '#e8e4da');
-        sky.addColorStop(1.0, '#f0e2cc');
-        wctx.fillStyle = sky;
-        wctx.fillRect(0, 0, W, H);
-
-        const sunGlow = wctx.createRadialGradient(W * 0.72, H * 0.44, 20, W * 0.72, H * 0.44, W * 0.55);
-        sunGlow.addColorStop(0, 'rgba(255, 243, 218, 0.65)');
-        sunGlow.addColorStop(1, 'rgba(255, 243, 218, 0)');
-        wctx.fillStyle = sunGlow;
-        wctx.fillRect(0, 0, W, H);
-
-        const ridgePts = [
-          [0.02, 0.55], [0.08, 0.51], [0.13, 0.48], [0.18, 0.51], [0.24, 0.46],
-          [0.31, 0.435], [0.37, 0.445], [0.44, 0.43], [0.51, 0.44], [0.58, 0.415],
-          [0.65, 0.41], [0.72, 0.425], [0.79, 0.44], [0.85, 0.465], [0.92, 0.49], [0.99, 0.52]
-        ];
-
-        const mtnGrad = wctx.createLinearGradient(0, H * 0.40, 0, H * 0.60);
-        mtnGrad.addColorStop(0, '#5e5951');
-        mtnGrad.addColorStop(0.55, '#4b4740');
-        mtnGrad.addColorStop(1, '#3b3731');
-        wctx.fillStyle = mtnGrad;
-        wctx.beginPath();
-        wctx.moveTo(0, H * 0.62);
-        ridgePts.forEach(([px, py]) => wctx.lineTo(px * W, py * H));
-        wctx.lineTo(W, H * 0.62);
-        wctx.closePath();
-        wctx.fill();
-
-        const lightFacets = [
-          [[0.24, 0.46], [0.31, 0.435], [0.34, 0.55], [0.26, 0.56]],
-          [[0.51, 0.44], [0.58, 0.415], [0.65, 0.41], [0.61, 0.56], [0.52, 0.56]],
-          [[0.72, 0.425], [0.79, 0.44], [0.83, 0.55], [0.74, 0.56]]
-        ];
-        wctx.fillStyle = 'rgba(154, 142, 124, 0.42)';
-        lightFacets.forEach((poly) => {
-          wctx.beginPath();
-          poly.forEach(([px, py], i) => (i === 0 ? wctx.moveTo(px * W, py * H) : wctx.lineTo(px * W, py * H)));
-          wctx.closePath();
-          wctx.fill();
-        });
-
-        const mist = wctx.createLinearGradient(0, H * 0.46, 0, H * 0.60);
-        mist.addColorStop(0, 'rgba(235, 222, 202, 0)');
-        mist.addColorStop(1, 'rgba(222, 207, 186, 0.48)');
-        wctx.fillStyle = mist;
-        wctx.fillRect(0, H * 0.45, W, H * 0.16);
-
-        const midDune = wctx.createLinearGradient(W * 0.25, H * 0.52, W * 0.85, H * 0.74);
-        midDune.addColorStop(0, '#c8b8a2');
-        midDune.addColorStop(0.5, '#dfd1bc');
-        midDune.addColorStop(1, '#b5a38c');
-        wctx.fillStyle = midDune;
-        wctx.beginPath();
-        wctx.moveTo(0, H * 0.56);
-        wctx.bezierCurveTo(W * 0.28, H * 0.52, W * 0.56, H * 0.59, W, H * 0.50);
-        wctx.lineTo(W, H);
-        wctx.lineTo(0, H);
-        wctx.closePath();
-        wctx.fill();
-
-        const leftShadow = wctx.createLinearGradient(0, H * 0.52, W * 0.58, H * 0.98);
-        leftShadow.addColorStop(0.0, '#786a59');
-        leftShadow.addColorStop(0.45, '#594e41');
-        leftShadow.addColorStop(1.0, '#3e362d');
-        wctx.fillStyle = leftShadow;
-        wctx.beginPath();
-        wctx.moveTo(0, H * 0.51);
-        wctx.bezierCurveTo(W * 0.22, H * 0.58, W * 0.44, H * 0.68, W * 0.68, H * 0.84);
-        wctx.lineTo(W * 0.68, H);
-        wctx.lineTo(0, H);
-        wctx.closePath();
-        wctx.fill();
-
-        const rightSun = wctx.createLinearGradient(W * 0.32, H * 0.62, W * 0.96, H * 0.96);
-        rightSun.addColorStop(0.0, '#d8c8b2');
-        rightSun.addColorStop(0.45, '#ede1ce');
-        rightSun.addColorStop(0.80, '#d2c0a8');
-        rightSun.addColorStop(1.0, '#8a7a67');
-        wctx.fillStyle = rightSun;
-        wctx.beginPath();
-        wctx.moveTo(W * 0.14, H);
-        wctx.bezierCurveTo(W * 0.42, H * 0.84, W * 0.68, H * 0.66, W, H * 0.49);
-        wctx.lineTo(W, H);
-        wctx.closePath();
-        wctx.fill();
-
-        const img = wctx.getImageData(0, 0, W, H);
-        const d = img.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const y = (i / 4 / W) | 0;
-          if (y > H * 0.48) {
-            const n = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 5 - 2.5;
-            d[i]     = Math.max(0, Math.min(255, d[i] + n));
-            d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
-            d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
-          }
-        }
-        wctx.putImageData(img, 0, 0);
-      }
-
-      buildDesertWallpaper();
-      renderBackAppleLogo();
-
-      const oledCanvas = document.createElement('canvas');
-      oledCanvas.width = 1024;
-      oledCanvas.height = 704;
-      const octx = oledCanvas.getContext('2d');
-
-      const fracCanvas = document.createElement('canvas');
-      fracCanvas.width = 1024;
-      fracCanvas.height = 704;
-      const fctx = fracCanvas.getContext('2d');
-
-      const coverCanvas = document.createElement('canvas');
-      coverCanvas.width = 512;
-      coverCanvas.height = 704;
-      const cctx = coverCanvas.getContext('2d');
-
-      let oledDirty = true;
-      let texFrameCounter = 0;
-      let lastCoverAngle = -999;
-
-      function renderInnerOLED() {
-        const W = oledCanvas.width, H = oledCanvas.height;
-        const wake = Math.min(1.0, Math.max(0.03, (sim.angle - 5) / 22));
-
-        octx.drawImage(wallpaperCanvas, 0, 0);
-        fctx.fillStyle = '#000000';
-        fctx.fillRect(0, 0, W, H);
-
-        if (sim.hasStripes) {
-          if (sim.glassCracked && sim.severity > 0.42) {
-            const glitchAlpha = (0.12 + 0.10 * Math.sin(sim.time * 40)) * sim.severity;
-            octx.fillStyle = `rgba(0, 255, 110, ${glitchAlpha})`;
-            octx.fillRect(W * 0.49, 0, W * 0.51, H);
-          }
-
-          sim.stripeLines.forEach((ln) => {
-            const flick = 0.72 + 0.28 * Math.sin(sim.time * ln.flickerFreq + ln.flickerPhase);
-            if (flick < 0.15) return;
-
-            octx.save();
-            octx.globalAlpha = Math.min(1, flick);
-            octx.strokeStyle = ln.color;
-            octx.lineWidth = ln.width;
-            octx.shadowColor = ln.color;
-            octx.shadowBlur = 9;
-
-            octx.beginPath();
-            if (ln.vertical) {
-              const x = ln.pos * W;
-              octx.moveTo(x, 4);
-              octx.lineTo(x, H - 4);
-            } else {
-              const y = ln.pos * H;
-              octx.moveTo(ln.partial ? W * 0.48 : 4, y);
-              octx.lineTo(W - 4, y);
-            }
-            octx.stroke();
-            octx.restore();
-
-            fctx.strokeStyle = 'rgb(0, 255, 0)';
-            fctx.lineWidth = ln.width + 1.4;
-            fctx.beginPath();
-            if (ln.vertical) {
-              const x = ln.pos * W;
-              fctx.moveTo(x, 4);
-              fctx.lineTo(x, H - 4);
-            } else {
-              const y = ln.pos * H;
-              fctx.moveTo(ln.partial ? W * 0.48 : 4, y);
-              fctx.lineTo(W - 4, y);
-            }
-            fctx.stroke();
-          });
-
-          if (sim.glassCracked) {
-            const spreadScale = 0.65 + 0.35 * Math.min(1, sim.inkSpread);
-            sim.inkBlobs.forEach((b) => {
-              const bx = b.x * W, by = b.y * H;
-              const rx = b.rx * W * spreadScale, ry = b.ry * H * spreadScale;
-
-              const halo = octx.createRadialGradient(bx, by, rx * 0.4, bx, by, Math.max(rx, ry) * 1.25);
-              halo.addColorStop(0, '#000000');
-              halo.addColorStop(0.7, '#030008');
-              halo.addColorStop(0.88, 'rgba(88, 28, 135, 0.72)');
-              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-              octx.fillStyle = halo;
-              octx.beginPath();
-              octx.ellipse(bx, by, rx * 1.35, ry * 1.2, 0, 0, Math.PI * 2);
-              octx.fill();
-
-              octx.fillStyle = '#000000';
-              octx.beginPath();
-              octx.ellipse(bx, by, rx, ry, Math.sin(b.seed) * 0.2, 0, 0, Math.PI * 2);
-              octx.fill();
-
-              fctx.globalCompositeOperation = 'lighter';
-              fctx.fillStyle = 'rgb(0, 0, 255)';
-              fctx.beginPath();
-              fctx.ellipse(bx, by, rx * 0.95, ry * 0.95, 0, 0, Math.PI * 2);
-              fctx.fill();
-              fctx.globalCompositeOperation = 'source-over';
-            });
-
-            octx.strokeStyle = 'rgba(240, 248, 255, 0.62)';
-            octx.lineWidth = 1.6;
-            fctx.globalCompositeOperation = 'lighter';
-            fctx.strokeStyle = 'rgb(255, 0, 0)';
-            fctx.lineWidth = 3.0;
-
-            octx.beginPath();
-            fctx.beginPath();
-            for (let y = 10; y <= H - 10; y += 16) {
-              const jx = W * 0.5 + Math.sin(y * 0.09) * 3.5 + Math.cos(y * 0.23) * 2.2;
-              if (y === 10) { octx.moveTo(jx, y); fctx.moveTo(jx, y); }
-              else { octx.lineTo(jx, y); fctx.lineTo(jx, y); }
-            }
-            octx.stroke();
-            fctx.stroke();
-
-            fctx.lineWidth = 2.2;
-            octx.lineWidth = 1.25;
-            sim.crackBranches.forEach((pts) => {
-              octx.beginPath();
-              fctx.beginPath();
-              pts.forEach((pt, idx) => {
-                const px = pt.x * W, py = pt.y * H;
-                if (idx === 0) { octx.moveTo(px, py); fctx.moveTo(px, py); }
-                else { octx.lineTo(px, py); fctx.lineTo(px, py); }
-              });
-              octx.stroke();
-              fctx.stroke();
-            });
-            fctx.globalCompositeOperation = 'source-over';
-          }
-        }
-
-        if (wake < 0.99) {
-          octx.fillStyle = `rgba(0, 0, 0, ${1 - wake})`;
-          octx.fillRect(0, 0, W, H);
-        }
-
-        uploadCanvasTex(oledTex, oledCanvas);
-        uploadCanvasTex(fractureTex, fracCanvas);
-      }
-
-      function renderCoverOLED() {
-        const W = coverCanvas.width, H = coverCanvas.height;
-        const coverWake = sim.angle < 55 ? 1.0 : 0.22;
-
-        cctx.drawImage(wallpaperCanvas, 256, 0, 512, 704, 0, 0, W, H);
-
-        cctx.fillStyle = '#050507';
-        cctx.beginPath();
-        cctx.moveTo(W * 0.5 - 49, 22);
-        cctx.lineTo(W * 0.5 + 49, 22);
-        cctx.quadraticCurveTo(W * 0.5 + 64, 22, W * 0.5 + 64, 37);
-        cctx.quadraticCurveTo(W * 0.5 + 64, 52, W * 0.5 + 49, 52);
-        cctx.lineTo(W * 0.5 - 49, 52);
-        cctx.quadraticCurveTo(W * 0.5 - 64, 52, W * 0.5 - 64, 37);
-        cctx.quadraticCurveTo(W * 0.5 - 64, 22, W * 0.5 - 49, 22);
-        cctx.closePath();
-        cctx.fill();
-
-        cctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
-        cctx.font = '600 22px system-ui, sans-serif';
-        cctx.textAlign = 'center';
-        cctx.fillText('Thứ Hai, 14 Thg 12', W * 0.5, 114);
-
-        cctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-        cctx.font = '800 96px system-ui, -apple-system, sans-serif';
-        cctx.fillText('9:41', W * 0.5, 205);
-
-        if (coverWake < 0.99) {
-          cctx.fillStyle = `rgba(0, 0, 0, ${1 - coverWake})`;
-          cctx.fillRect(0, 0, W, H);
-        }
-
-        uploadCanvasTex(coverTex, coverCanvas);
-      }
-
-      // 11. Physics & RNG Engine
-      function resizeGL() {
-        const rect = viewportBox.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
-        canvas.width = Math.round(Math.max(200, rect.width) * dpr);
-        canvas.height = Math.round(Math.max(200, rect.height) * dpr);
-      }
-      new ResizeObserver(resizeGL).observe(viewportBox);
-      resizeGL();
-
-      function updatePhysics(dt) {
-        sim.time += dt;
-        if (sim.shake > 0) sim.shake = Math.max(0, sim.shake - dt * 2.8);
-        if (sim.glassCracked && sim.inkSpread < 1.0) {
-          sim.inkSpread = Math.min(1.0, sim.inkSpread + dt * 0.45);
-        }
-
-        const stiffness = sim.targetAngle > 180 ? 115 : 150;
-        const damping = 21;
-        const force = (sim.targetAngle - sim.angle) * stiffness - sim.angVel * damping;
-        sim.angVel += force * dt;
-        sim.angle = Math.max(0, Math.min(198, sim.angle + sim.angVel * dt));
-
-        if (sim.angle < 2.5 && !sim.wasClosedSnap) {
-          sim.wasClosedSnap = true;
-          playDetentClick(175, 0.045, 0.13);
-        } else if (sim.angle > 8) {
-          sim.wasClosedSnap = false;
-        }
-
-        if (Math.abs(sim.angle - 180) < 1.5 && !sim.wasFlatSnap && Math.abs(sim.angVel) < 110) {
-          sim.wasFlatSnap = true;
-          playDetentClick(290, 0.035, 0.08);
-        } else if (Math.abs(sim.angle - 180) > 4.5) {
-          sim.wasFlatSnap = false;
-        }
-
-        // Re-arm RNG whenever folded below 158°
-        if (sim.angle < 158 && !sim.rngArmed) {
-          rollNextRngCycle();
-          sim.unfoldCount++;
-        }
-
-        // Trigger RNG stripe inside [170°..180°]
-        if (sim.rngArmed && sim.angle >= sim.rngTriggerAngle && sim.angle <= 183) {
-          sim.rngArmed = false;
-          if (sim.rngChance > 0 && Math.random() < sim.rngChance) {
-            triggerRngStripe();
-          }
-        }
-
-        if (!sim.hasStripes && sim.rngChance > 0 && sim.angle >= 170 && sim.angle <= 181) {
-          sim.idleRngTimer += dt;
-          if (sim.idleRngTimer >= 1.8) {
-            sim.idleRngTimer = 0;
-            if (Math.random() < sim.rngChance * 0.16) {
-              triggerRngStripe();
-            }
-          }
-        }
-
-        if (sim.angle > HYPER_LIMIT_DEG) {
-          const targetSev = Math.min(1.0, 0.35 + ((sim.angle - HYPER_LIMIT_DEG) / 13) * 0.65);
-          if (!sim.glassCracked || targetSev > sim.severity + 0.06) {
-            triggerHyperFracture(targetSev);
-          }
-        }
-
-        if (!cam.dragging) {
-          if (Math.abs(cam.velYaw) > 0.0001 || Math.abs(cam.velPitch) > 0.0001) {
-            cam.targetYaw += cam.velYaw;
-            cam.targetPitch = Math.max(-0.48, Math.min(1.25, cam.targetPitch + cam.velPitch));
-            cam.velYaw *= Math.exp(-dt * 5.2);
-            cam.velPitch *= Math.exp(-dt * 5.2);
-          }
-          cam.yaw += (cam.targetYaw - cam.yaw) * Math.min(1, dt * 9.5);
-          cam.pitch += (cam.targetPitch - cam.pitch) * Math.min(1, dt * 9.5);
-        }
-        cam.dist += (cam.targetDist - cam.dist) * Math.min(1, dt * 10.0);
-
-        const degInt = Math.round(sim.angle);
-        angleBadge.textContent = `${degInt}°`;
-        foldCountBadge.textContent = `Lần mở: ${sim.unfoldCount}`;
-        autoFoldBtn.textContent = sim.targetAngle > 60 ? 'Gập lại' : 'Mở 178°';
-
-        if (sim.glassCracked) {
-          stateDot.style.background = 'var(--error)';
-          stateText.style.color = 'var(--error)';
-          stateText.textContent = `Vỡ UTG & ${sim.stripeLines.length} sọc chảy mực!`;
-          angleBadge.style.color = 'var(--error)';
-        } else if (sim.hasStripes) {
-          stateDot.style.background = 'var(--error)';
-          stateText.style.color = 'var(--error)';
-          stateText.textContent = `Dính RNG: ${sim.stripeLines.length} sọc màn OLED!`;
-          angleBadge.style.color = 'var(--error)';
-        } else if (sim.angle > 180.5) {
-          stateDot.style.background = 'var(--warning)';
-          stateText.style.color = 'var(--warning)';
-          stateText.textContent = 'Cảnh báo: Bẻ quá 180°!';
-          angleBadge.style.color = 'var(--warning)';
-        } else if (sim.angle >= 170) {
-          stateDot.style.background = 'var(--warning)';
-          stateText.style.color = 'var(--warning)';
-          stateText.textContent = 'Vùng 170°–180° (May mắn chưa sọc)';
-          angleBadge.style.color = 'var(--primary)';
-        } else {
-          stateDot.style.background = 'var(--success)';
-          stateText.style.color = 'var(--success)';
-          stateText.textContent = degInt < 12 ? 'Đã gập đôi (Passport)' : 'Màn OLED bình thường';
-          angleBadge.style.color = 'var(--primary)';
-        }
-
-        texFrameCounter++;
-        const stride = sim.hasStripes ? 2 : 6;
-        if (oledDirty || texFrameCounter % stride === 0) {
-          renderInnerOLED();
-          if (oledDirty || Math.abs(sim.angle - lastCoverAngle) > 0.5) {
-            renderCoverOLED();
-            lastCoverAngle = sim.angle;
-          }
-          oledDirty = false;
-        }
-      }
-
-      // 12. WebGL2 Renderer
-      const LIGHT_DIR = (() => {
-        const lx = 1.55, ly = 3.65, lz = 2.25;
-        const l = Math.hypot(lx, ly, lz);
-        return new Float32Array([lx / l, ly / l, lz / l]);
-      })();
-
-      function renderScene() {
-        const thetaRad = (sim.angle * Math.PI) / 180.0;
-        const Phi = Math.PI - thetaRad;
-        updateDeformableHingeGeometry(Phi);
-
-        const ptR = evalHingePoint(CREASE_HALF, Phi);
-        const centerZOffset = -(ptR.z + 0.48 * Math.sin(Phi * 0.5));
-        const hoverY = 0.02 + Math.sin(sim.time * 1.5) * 0.012;
-        const shakeX = sim.shake > 0 ? (Math.random() - 0.5) * 0.05 * sim.shake : 0;
-        const shakeY = sim.shake > 0 ? (Math.random() - 0.5) * 0.05 * sim.shake : 0;
-
-        let baseModel = mat4Translate(shakeX, hoverY + shakeY, 0);
-        baseModel = mat4Multiply(baseModel, mat4RotateX(-0.08));
-        baseModel = mat4Multiply(baseModel, mat4Translate(0, 0, centerZOffset));
-
-        const modelLeft = mat4Multiply(
-          baseModel,
-          mat4Multiply(mat4Translate(-ptR.x, 0, ptR.z), mat4RotateY(Phi * 0.5))
-        );
-        const modelRight = mat4Multiply(
-          baseModel,
-          mat4Multiply(mat4Translate(ptR.x, 0, ptR.z), mat4RotateY(-Phi * 0.5))
-        );
-        const modelIdentity = mat4Identity();
-
-        const lightEye = [LIGHT_DIR[0] * 5.2, LIGHT_DIR[1] * 5.2, LIGHT_DIR[2] * 5.2];
-        const lightView = mat4LookAt(lightEye, [0, -0.15, 0], [0, 1, 0]);
-        const lightProj = mat4Ortho(-2.3, 2.3, -2.1, 2.1, 1.2, 10.0);
-        const lightVP = mat4Multiply(lightProj, lightView);
-
-        const fCol = currentFinish.frame;
-        const bgCol = currentFinish.backGlass;
-        const visCol = currentFinish.visor;
-        const blackBezel = [0.015, 0.016, 0.02];
-
-        const phoneDrawables = [
-          { mesh: innerScreenMesh, model: baseModel, color: [0.01, 0.01, 0.01], metal: 0.0, rough: 0.05, coat: 1.0, type: 1 },
-          { mesh: hingeBezelMesh,  model: baseModel, color: blackBezel,         metal: 0.05, rough: 0.25, coat: 0.4, type: 0 },
-          { mesh: spineMesh,       model: baseModel, color: fCol,               metal: 0.92, rough: 0.20, coat: 0.0, type: 0 },
-
-          { mesh: leftWing.frameMesh, model: modelLeft, color: fCol,       metal: 0.92, rough: 0.18, coat: 0.0, type: 6 },
-          { mesh: leftWing.bezelMesh, model: modelLeft, color: blackBezel, metal: 0.05, rough: 0.22, coat: 0.5, type: 0 },
-          { mesh: leftWing.backMesh,  model: modelLeft, color: blackBezel, metal: 0.08, rough: 0.12, coat: 0.8, type: 0 },
-          { mesh: btnPower.frameMesh, model: modelLeft, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
-          { mesh: coverScreenMesh,    model: modelLeft, color: [0.02, 0.02, 0.02], metal: 0.0, rough: 0.045, coat: 1.0, type: 2 },
-
-          { mesh: rightWing.frameMesh, model: modelRight, color: fCol,       metal: 0.92, rough: 0.18, coat: 0.0, type: 6 },
-          { mesh: rightWing.bezelMesh, model: modelRight, color: blackBezel, metal: 0.05, rough: 0.22, coat: 0.5, type: 0 },
-          { mesh: rightWing.backMesh,  model: modelRight, color: bgCol,      metal: 0.06, rough: 0.40, coat: 0.12, type: 5 },
-          { mesh: btnAction.frameMesh, model: modelRight, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
-          { mesh: btnVolUp.frameMesh,  model: modelRight, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
-          { mesh: btnVolDn.frameMesh,  model: modelRight, color: fCol,       metal: 0.94, rough: 0.16, coat: 0.0, type: 0 },
-
-          { mesh: camVisor.frameMesh, model: modelRight, color: visCol, metal: 0.12, rough: 0.09, coat: 0.90, type: 0 },
-          { mesh: camVisor.backMesh,  model: modelRight, color: visCol, metal: 0.10, rough: 0.07, coat: 0.95, type: 0 },
-          ...camRings.map((m)  => ({ mesh: m, model: modelRight, color: [0.18, 0.20, 0.24], metal: 0.88, rough: 0.18, coat: 0.3, type: 0 })),
-          ...camGlass.map((m)  => ({ mesh: m, model: modelRight, color: [0.01, 0.01, 0.02], metal: 0.10, rough: 0.04, coat: 1.0, type: 4 })),
-          ...camPupils.map((m) => ({ mesh: m, model: modelRight, color: [0.04, 0.12, 0.24], metal: 0.30, rough: 0.05, coat: 1.0, type: 4 })),
-          { mesh: flashMesh, model: modelRight, color: [0.95, 0.92, 0.84], metal: 0.05, rough: 0.14, coat: 0.8, type: 0 },
-          { mesh: micMesh,   model: modelRight, color: [0.05, 0.05, 0.06], metal: 0.10, rough: 0.40, coat: 0.0, type: 0 }
-        ];
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
-        gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
-        gl.enable(gl.DEPTH_TEST);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-
-        gl.useProgram(shadowProg);
-        gl.uniformMatrix4fv(shLoc.uLightVP, false, lightVP);
-
-        for (let i = 0; i < phoneDrawables.length; i++) {
-          const d = phoneDrawables[i];
-          gl.uniformMatrix4fv(shLoc.uModel, false, d.model);
-          gl.bindVertexArray(d.mesh.vao);
-          gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
-        }
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, canvas.width, canvas.height);
-
-        if (isLightTheme) {
-          gl.clearColor(0.95, 0.96, 0.975, 1.0);
-        } else {
-          gl.clearColor(0.045, 0.050, 0.065, 1.0);
-        }
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-        const eyeX = Math.cos(cam.pitch) * Math.sin(cam.yaw) * cam.dist;
-        const eyeY = Math.sin(cam.pitch) * cam.dist + 0.02;
-        const eyeZ = Math.cos(cam.pitch) * Math.cos(cam.yaw) * cam.dist;
-        const camEye = [eyeX, eyeY, eyeZ];
-
-        const viewMat = mat4LookAt(camEye, [0, -0.04, 0], [0, 1, 0]);
-        const projMat = mat4Perspective((36 * Math.PI) / 180, canvas.width / canvas.height, 0.15, 24.0);
-        const vpMat = mat4Multiply(projMat, viewMat);
-
-        gl.useProgram(pbrProg);
-        gl.uniformMatrix4fv(pbrLoc.uVP, false, vpMat);
-        gl.uniformMatrix4fv(pbrLoc.uLightVP, false, lightVP);
-        gl.uniform3fv(pbrLoc.uCamPos, camEye);
-        gl.uniform3fv(pbrLoc.uLightDir, LIGHT_DIR);
-        gl.uniform1f(pbrLoc.uIsLightTheme, isLightTheme ? 1.0 : 0.0);
-        const strain = Math.max(0, (sim.angle - 179.0) / 11.0) + (sim.glassCracked ? 0.35 : 0);
-        gl.uniform1f(pbrLoc.uCreaseStrain, Math.min(1.2, strain));
-        gl.uniform1f(pbrLoc.uTime, sim.time);
-
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
-        gl.uniform1i(pbrLoc.uShadowMap, 0);
-
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, oledTex);
-        gl.uniform1i(pbrLoc.uOledTex, 1);
-
-        gl.activeTexture(gl.TEXTURE2);
-        gl.bindTexture(gl.TEXTURE_2D, fractureTex);
-        gl.uniform1i(pbrLoc.uFractureTex, 2);
-
-        gl.activeTexture(gl.TEXTURE3);
-        gl.bindTexture(gl.TEXTURE_2D, coverTex);
-        gl.uniform1i(pbrLoc.uCoverTex, 3);
-
-        gl.activeTexture(gl.TEXTURE4);
-        gl.bindTexture(gl.TEXTURE_2D, backLogoTex);
-        gl.uniform1i(pbrLoc.uBackLogoTex, 4);
-
-        gl.uniformMatrix4fv(pbrLoc.uModel, false, modelIdentity);
-        gl.uniform3fv(pbrLoc.uBaseColor, [0.5, 0.5, 0.5]);
-        gl.uniform1f(pbrLoc.uMetallic, 0.0);
-        gl.uniform1f(pbrLoc.uRoughness, 0.7);
-        gl.uniform1f(pbrLoc.uClearcoat, 0.0);
-        gl.uniform1i(pbrLoc.uMatType, 3);
-        gl.bindVertexArray(floorMesh.vao);
-        gl.drawElements(gl.TRIANGLES, floorMesh.count, gl.UNSIGNED_INT, 0);
-
-        for (let i = 0; i < phoneDrawables.length; i++) {
-          const d = phoneDrawables[i];
-          gl.uniformMatrix4fv(pbrLoc.uModel, false, d.model);
-          gl.uniform3fv(pbrLoc.uBaseColor, d.color);
-          gl.uniform1f(pbrLoc.uMetallic, d.metal);
-          gl.uniform1f(pbrLoc.uRoughness, d.rough);
-          gl.uniform1f(pbrLoc.uClearcoat, d.coat);
-          gl.uniform1i(pbrLoc.uMatType, d.type);
-          gl.bindVertexArray(d.mesh.vao);
-          gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
-        }
-
-        gl.bindVertexArray(null);
-      }
-
-      renderInnerOLED();
-      renderCoverOLED();
-
-      let lastTime = performance.now();
-      function animate(now) {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-        updatePhysics(dt);
-        renderScene();
-        requestAnimationFrame(animate);
-      }
-      requestAnimationFrame(animate);
-    })();
+      requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      updateChromeTheme(slides[0].dataset.theme);
+      updateAmbientOrbs(slides[0]);
+      updateProgressUI();
+      animateCounters(slides[0]);
+      renderOverviewCards();
+      parallaxLoop();
+      drawParticles();
+    };
   </script>
 </body>
 </html>
