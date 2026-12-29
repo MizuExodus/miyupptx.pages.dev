@@ -35,11 +35,12 @@
 
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
+      margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
       overflow: hidden;
       font-family: 'Be Vietnam Pro', sans-serif;
       -webkit-font-smoothing: antialiased;
-      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
   }
 
@@ -59,7 +60,7 @@
 
     /* Deck & Slides */
     #deck {
-      position: relative; width: 100vw; height: 100vh; z-index: 2;
+      position: relative; width: 100vw; height: 100vh; height: 100dvh; z-index: 2;
       perspective: 1600px; transform-style: preserve-3d;
     }
 
@@ -280,7 +281,7 @@
   <canvas id="particles-canvas"></canvas>
 
   <!-- Top-Right Transition Mode Switcher -->
-  <header class="fixed top-4 right-4 md:top-6 md:right-8 z-40 flex items-center gap-2">
+  <header class="fixed top-4 right-4 md:top-6 md:right-8 z-[60] flex items-center gap-2 pointer-events-auto">
     <div class="hud-glass rounded-full p-1 flex items-center gap-1 shadow-lg text-xs font-medium">
       <span class="hidden sm:inline-block px-2.5 opacity-60 tracking-wider uppercase text-[10px]">Chuyển cảnh</span>
       <button data-mode="morph" class="mode-btn px-3 py-1.5 rounded-full transition-all bg-copper-500 text-white">Morph</button>
@@ -799,32 +800,32 @@
   </main>
 
   <!-- Bottom Glassmorphism HUD Dock -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-2xl">
-    <div class="hud-glass rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
-      <div class="flex items-center gap-1.5">
-        <button id="btn-prev" onclick="prevSlide()" title="Slide trước (←)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+  <nav class="fixed left-1/2 -translate-x-1/2 z-[60] w-[94vw] max-w-2xl pointer-events-auto" style="bottom: max(1rem, env(safe-area-inset-bottom));">
+    <div class="hud-glass rounded-2xl px-3 sm:px-4 py-2 shadow-2xl flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-1">
+        <button type="button" id="btn-prev" onclick="prevSlide()" title="Slide trước (←)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-copper-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
-        <span id="slide-counter" class="text-xs font-mono font-semibold px-1.5 min-w-[54px] text-center">01 / 12</span>
-        <button id="btn-next" onclick="nextSlide()" title="Slide tiếp (→)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+        <span id="slide-counter" class="text-xs font-mono font-semibold px-1.5 min-w-[52px] text-center">01 / 12</span>
+        <button type="button" id="btn-next" onclick="nextSlide()" title="Slide tiếp (→)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-copper-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
       </div>
 
       <!-- Interactive Progress Bar -->
-      <div id="progress-track" class="flex-1 h-2 bg-current/15 rounded-full overflow-hidden cursor-pointer relative" title="Nhấn để nhảy tới slide">
+      <div id="progress-track" class="flex-1 h-2.5 bg-current/15 rounded-full overflow-hidden cursor-pointer relative" title="Nhấn để nhảy tới slide">
         <div id="progress-fill" class="h-full bg-copper-500 rounded-full transition-all duration-500" style="width: 8.33%;"></div>
       </div>
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-1">
-        <button id="btn-auto" onclick="toggleAutoplay()" title="Tự động chạy (A)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+        <button type="button" id="btn-auto" onclick="toggleAutoplay()" title="Tự động chạy (A)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-copper-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-play text-xs"></i>
         </button>
-        <button onclick="toggleOverview()" title="Lưới tổng quan (G)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+        <button type="button" onclick="toggleOverview()" title="Lưới tổng quan (G)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-copper-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-grip text-xs"></i>
         </button>
-        <button onclick="toggleFullscreen()" title="Toàn màn hình (F)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+        <button type="button" onclick="toggleFullscreen()" title="Toàn màn hình (F)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-copper-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-expand text-xs"></i>
         </button>
       </div>
@@ -991,10 +992,20 @@
     }
 
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+      const el = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el)).catch(() => {
+            showToast('Trình duyệt không hỗ trợ toàn màn hình');
+          });
+        } else {
+          showToast('Trình duyệt không hỗ trợ toàn màn hình');
+        }
       } else {
-        document.exitFullscreen();
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
       }
     }
 
