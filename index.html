@@ -1,1086 +1,1019 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Đề cương ôn tập tương tác – Tin học 10 (Bài 8 – Bài 17)</title>
-<style>
-  :root {
-    --primary: #1d4ed8;
-    --primary-dark: #1e3a8a;
-    --primary-light: #eff6ff;
-    --accent: #0f766e;
-    --accent-light: #f0fdfa;
-    --warn-bg: #fffbeb;
-    --warn-border: #f59e0b;
-    --warn-text: #92400e;
-    --ok-bg: #ecfdf5;
-    --ok-border: #10b981;
-    --ok-text: #065f46;
-    --err-bg: #fef2f2;
-    --err-border: #ef4444;
-    --err-text: #991b1b;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #475569;
-    --border: #cbd5e1;
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    --radius: 12px;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    padding-bottom: 96px;
-  }
-
-  /* Header */
-  .hero {
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
-    color: #fff;
-    padding: 28px 20px 24px;
-    box-shadow: 0 4px 20px rgba(30, 58, 138, 0.25);
-  }
-  .hero-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-  }
-  .hero-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    margin-bottom: 10px;
-  }
-  .hero h1 {
-    font-size: 1.7rem;
-    font-weight: 800;
-    line-height: 1.3;
-    margin-bottom: 6px;
-  }
-  .hero p {
-    font-size: 0.96rem;
-    opacity: 0.92;
-  }
-  .stats-strip {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-top: 18px;
-  }
-  .stat-pill {
-    background: rgba(255, 255, 255, 0.13);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 10px;
-    padding: 10px 14px;
-  }
-  .stat-pill .num {
-    font-size: 1.25rem;
-    font-weight: 800;
-    display: block;
-  }
-  .stat-pill .lbl {
-    font-size: 0.8rem;
-    opacity: 0.9;
-  }
-
-  /* Container & Navigation Tabs */
-  .container {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 20px 16px;
-  }
-
-  .tabs-nav {
-    display: flex;
-    gap: 8px;
-    background: var(--card);
-    padding: 8px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    border: 1px solid #e2e8f0;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
-  .tab-btn {
-    flex: 1;
-    min-width: 210px;
-    border: none;
-    background: transparent;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  .tab-btn:hover {
-    background: #f1f5f9;
-    color: var(--primary);
-  }
-  .tab-btn.active {
-    background: var(--primary);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.3);
-  }
-  .tab-badge {
-    font-size: 0.78rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.08);
-  }
-  .tab-btn.active .tab-badge {
-    background: rgba(255, 255, 255, 0.22);
-    color: #fff;
-  }
-
-  .tab-panel {
-    display: none;
-  }
-  .tab-panel.active {
-    display: block;
-  }
-
-  /* Cards & Overview Table */
-  .card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: var(--shadow);
-    border: 1px solid #e2e8f0;
-    margin-bottom: 20px;
-  }
-  .section-title {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--primary-dark);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-  }
-  table.overview-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.92rem;
-  }
-  table.overview-table th,
-  table.overview-table td {
-    border: 1px solid #cbd5e1;
-    padding: 10px 12px;
-    text-align: left;
-  }
-  table.overview-table th {
-    background: #eff6ff;
-    color: #1e3a8a;
-    font-weight: 700;
-  }
-  table.overview-table td.center,
-  table.overview-table th.center {
-    text-align: center;
-  }
-  table.overview-table tr:nth-child(even) td {
-    background: #f8fafc;
-  }
-  table.overview-table tr.total-row td {
-    background: #e0e7ff;
-    font-weight: 800;
-    color: #1e3a8a;
-  }
-
-  /* Filter Toolbar */
-  .toolbar {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    box-shadow: var(--shadow);
-    border: 1px solid #e2e8f0;
-    margin-bottom: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .filter-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-  .filter-label {
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--muted);
-    margin-right: 4px;
-  }
-  .chip {
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    color: var(--text);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .chip:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-  .chip.active {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #fff;
-  }
-
-  .toggle-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text);
-    cursor: pointer;
-    user-select: none;
-  }
-  .toggle-label input {
-    width: 17px;
-    height: 17px;
-    accent-color: var(--primary);
-    cursor: pointer;
-  }
-
-  /* Theory Cards */
-  .lesson-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    border: 1px solid #e2e8f0;
-    box-shadow: var(--shadow);
-    margin-bottom: 18px;
-    overflow: hidden;
-  }
-  .lesson-header {
-    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
-    padding: 15px 20px;
-    border-bottom: 1px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
-    gap: 12px;
-  }
-  .lesson-header:hover {
-    background: #e0f2fe;
-  }
-  .lesson-tag {
-    display: inline-block;
-    background: var(--primary);
-    color: #fff;
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 6px;
-    margin-right: 8px;
-  }
-  .lesson-title {
-    font-size: 1.08rem;
-    font-weight: 800;
-    color: #0f172a;
-  }
-  .lesson-body {
-    padding: 18px 20px;
-  }
-  .lesson-body.collapsed {
-    display: none;
-  }
-  .theory-block {
-    margin-bottom: 16px;
-  }
-  .theory-block h4 {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--primary-dark);
-    margin-bottom: 8px;
-    padding-left: 10px;
-    border-left: 4px solid var(--primary);
-  }
-  .theory-block ul {
-    padding-left: 20px;
-  }
-  .theory-block li {
-    margin-bottom: 6px;
-    font-size: 0.94rem;
-  }
-  .theory-block code {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: "Consolas", "Courier New", monospace;
-    font-size: 0.88rem;
-    color: #be123c;
-  }
-
-  .tips-box {
-    background: var(--warn-bg);
-    border: 1px solid #fcd34d;
-    border-left: 5px solid var(--warn-border);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-top: 12px;
-  }
-  .tips-title {
-    font-weight: 800;
-    color: var(--warn-text);
-    font-size: 0.94rem;
-    margin-bottom: 6px;
-  }
-  .tips-box ul {
-    padding-left: 20px;
-  }
-  .tips-box li {
-    font-size: 0.91rem;
-    color: #78350f;
-    margin-bottom: 5px;
-  }
-
-  /* Question Cards (MCQ & TF) */
-  .q-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    border: 1px solid #e2e8f0;
-    box-shadow: var(--shadow);
-    padding: 18px 20px;
-    margin-bottom: 16px;
-    transition: border-color 0.2s;
-  }
-  .q-card.correct-card {
-    border-left: 5px solid var(--ok-border);
-  }
-  .q-card.wrong-card {
-    border-left: 5px solid var(--err-border);
-  }
-  .q-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .q-num {
-    font-weight: 800;
-    color: var(--primary-dark);
-    font-size: 0.96rem;
-  }
-  .q-lesson-pill {
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
-    padding: 2px 10px;
-    border-radius: 999px;
-  }
-  .q-score-pill {
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #f1f5f9;
-    color: var(--muted);
-  }
-  .q-score-pill.has-score {
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #6ee7b7;
-  }
-
-  .q-text {
-    font-size: 0.98rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-    color: #0f172a;
-  }
-  pre.code-block {
-    background: #0f172a;
-    color: #f8fafc;
-    padding: 12px 14px;
-    border-radius: 8px;
-    font-family: "Consolas", "Monaco", "Courier New", monospace;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    overflow-x: auto;
-    margin: 8px 0 12px;
-    border: 1px solid #334155;
-  }
-
-  .options-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .opt-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 14px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 9px;
-    background: #fff;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    font-size: 0.94rem;
-  }
-  .opt-item:hover {
-    border-color: var(--primary);
-    background: #f8fafc;
-  }
-  .opt-item.selected {
-    border-color: var(--primary);
-    background: var(--primary-light);
-    font-weight: 600;
-  }
-  .opt-item.opt-correct {
-    border-color: var(--ok-border) !important;
-    background: var(--ok-bg) !important;
-    color: var(--ok-text);
-    font-weight: 700;
-  }
-  .opt-item.opt-wrong {
-    border-color: var(--err-border) !important;
-    background: var(--err-bg) !important;
-    color: var(--err-text);
-  }
-  .opt-letter {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #e2e8f0;
-    color: #1e293b;
-    font-weight: 800;
-    font-size: 0.84rem;
-    flex-shrink: 0;
-  }
-  .opt-item.selected .opt-letter {
-    background: var(--primary);
-    color: #fff;
-  }
-  .opt-item.opt-correct .opt-letter {
-    background: var(--ok-border);
-    color: #fff;
-  }
-  .opt-item.opt-wrong .opt-letter {
-    background: var(--err-border);
-    color: #fff;
-  }
-
-  /* True/False Statements */
-  .tf-context {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-left: 4px solid #0284c7;
-    padding: 12px 15px;
-    border-radius: 8px;
-    margin-bottom: 14px;
-    font-size: 0.95rem;
-  }
-  .tf-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.93rem;
-  }
-  .tf-table th, .tf-table td {
-    border: 1px solid #cbd5e1;
-    padding: 10px 12px;
-  }
-  .tf-table th {
-    background: #f1f5f9;
-    font-weight: 700;
-    color: #1e293b;
-  }
-  .tf-table th.choice-col, .tf-table td.choice-col {
-    width: 82px;
-    text-align: center;
-  }
-  .tf-choice-btn {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1.5px solid #cbd5e1;
-    background: #fff;
-    font-weight: 700;
-    font-size: 0.84rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .tf-choice-btn:hover {
-    border-color: var(--primary);
-  }
-  .tf-choice-btn.selected {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #fff;
-  }
-  .tf-choice-btn.tf-correct {
-    background: var(--ok-border) !important;
-    border-color: var(--ok-border) !important;
-    color: #fff !important;
-  }
-  .tf-choice-btn.tf-wrong {
-    background: var(--err-border) !important;
-    border-color: var(--err-border) !important;
-    color: #fff !important;
-  }
-  tr.tf-row-ok td {
-    background: #f0fdf4;
-  }
-  tr.tf-row-err td {
-    background: #fef2f2;
-  }
-
-  /* Explanation Box */
-  .exp-box {
-    margin-top: 12px;
-    padding: 12px 15px;
-    border-radius: 8px;
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    color: #0c4a6e;
-    font-size: 0.91rem;
-    display: none;
-  }
-  .exp-box.visible {
-    display: block;
-  }
-  .exp-box ul {
-    padding-left: 18px;
-    margin-top: 4px;
-  }
-  .exp-box li {
-    margin-bottom: 4px;
-  }
-
-  .scoring-note {
-    background: #f0fdfa;
-    border: 1px solid #99f6e4;
-    color: #115e59;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    margin-bottom: 16px;
-  }
-
-  /* Sticky Bottom Status Bar */
-  .bottom-bar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(15, 23, 42, 0.96);
-    backdrop-filter: blur(8px);
-    color: #fff;
-    padding: 10px 16px;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
-    z-index: 1000;
-  }
-  .bottom-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .status-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-    font-size: 0.88rem;
-  }
-  .metric-item strong {
-    color: #38bdf8;
-    font-size: 0.98rem;
-  }
-  .progress-track {
-    width: 110px;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    overflow: hidden;
-    display: inline-block;
-    vertical-align: middle;
-    margin-left: 6px;
-  }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #34d399);
-    transition: width 0.25s ease;
-  }
-  .action-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .btn-act {
-    border: none;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.1s, opacity 0.15s;
-  }
-  .btn-act:hover {
-    opacity: 0.92;
-  }
-  .btn-act:active {
-    transform: scale(0.98);
-  }
-  .btn-grade {
-    background: #10b981;
-    color: #fff;
-  }
-  .btn-exp {
-    background: #3b82f6;
-    color: #fff;
-  }
-  .btn-reset {
-    background: #f59e0b;
-    color: #0f172a;
-  }
-  .btn-print {
-    background: #e2e8f0;
-    color: #0f172a;
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 36px 20px;
-    background: var(--card);
-    border-radius: var(--radius);
-    color: var(--muted);
-    border: 1px dashed #cbd5e1;
-  }
-
-  @media (max-width: 768px) {
-    .stats-strip {
-      grid-template-columns: repeat(2, 1fr);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thành Phố Rừng 2030 — Kiến Trúc Sinh Thái & Đô Thị Bền Vững</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            forest: { 950: '#091511', 900: '#10241D', 800: '#173329' },
+            ivory: { 50: '#FAF9F6', 100: '#F4F1EA', 200: '#E8E2D5' },
+            copper: { 400: '#EC8B52', 500: '#E07230', 600: '#C45B1E' },
+            jade: { 500: '#1F5E4B', 600: '#164638' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-curtain: cubic-bezier(0.77, 0, 0.175, 1);
     }
-    .hero h1 {
-      font-size: 1.35rem;
-    }
-    .bottom-bar {
-      padding: 8px 12px;
-    }
-    body {
-      padding-bottom: 135px;
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
     }
   }
 
-  /* Print Optimization */
-  @media print {
-    body {
-      background: #fff;
-      padding-bottom: 0;
-      font-size: 11pt;
+    /* Persistent Ambient Backdrop */
+    #ambient-backdrop {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      transition: background-color 0.9s var(--ease-out-expo);
     }
-    .hero {
-      background: #fff !important;
-      color: #000 !important;
-      border-bottom: 2px solid #000;
-      padding: 10px 0;
-      box-shadow: none;
+    .ambient-orb {
+      position: absolute; border-radius: 9999px; filter: blur(95px);
+      transition: transform 1.4s var(--ease-out-expo), background 1.2s ease, opacity 1.2s ease, width 1.2s ease, height 1.2s ease;
+      will-change: transform, opacity;
     }
-    .hero-badge, .stats-strip, .tabs-nav, .toolbar, .bottom-bar, .scoring-note {
-      display: none !important;
+    #particles-canvas {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
     }
-    .tab-panel {
-      display: block !important;
-      margin-bottom: 24px;
+
+    /* Deck & Slides */
+    #deck {
+      position: relative; width: 100vw; height: 100vh; z-index: 2;
+      perspective: 1600px; transform-style: preserve-3d;
     }
-    .lesson-body.collapsed {
-      display: block !important;
+
+    .slide {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 4.5rem 2rem 6.5rem;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      overflow-y: auto; overflow-x: hidden;
+      scrollbar-width: none;
+      will-change: transform, opacity, filter, clip-path;
     }
-    .q-card, .lesson-card, .card {
-      box-shadow: none;
-      border: 1px solid #94a3b8;
-      break-inside: avoid;
-      page-break-inside: avoid;
+    .slide::-webkit-scrollbar { display: none; }
+    .slide.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 3; }
+    .slide.leaving { visibility: visible; z-index: 2; }
+
+    /* Transition Mode: MORPH */
+    body[data-transition="morph"] .slide {
+      transition: transform 0.95s var(--ease-out-expo), opacity 0.85s ease, filter 0.85s ease;
+      transform: translate3d(0, 40px, 0) scale(0.96);
+      filter: blur(10px);
     }
-    pre.code-block {
-      background: #f8fafc !important;
-      color: #000 !important;
-      border: 1px solid #94a3b8;
+    body[data-transition="morph"] .slide.active {
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0px);
     }
-  }
-</style>
+    body[data-transition="morph"] .slide.leaving-next {
+      transform: translate3d(-7%, 0, 0) scale(0.94);
+      opacity: 0; filter: blur(12px);
+    }
+    body[data-transition="morph"] .slide.leaving-prev {
+      transform: translate3d(7%, 0, 0) scale(0.94);
+      opacity: 0; filter: blur(12px);
+    }
+
+    /* Transition Mode: 3D */
+    body[data-transition="3d"] .slide {
+      transition: transform 1s var(--ease-out-expo), opacity 0.75s ease;
+      transform-origin: center center -320px;
+      transform: rotateY(45deg) translateZ(-260px) scale(0.9);
+      opacity: 0;
+    }
+    body[data-transition="3d"] .slide.active {
+      transform: rotateY(0deg) translateZ(0) scale(1);
+      opacity: 1;
+    }
+    body[data-transition="3d"] .slide.leaving-next {
+      transform: rotateY(-45deg) translateZ(-260px) scale(0.9);
+      opacity: 0;
+    }
+    body[data-transition="3d"] .slide.leaving-prev {
+      transform: rotateY(45deg) translateZ(-260px) scale(0.9);
+      opacity: 0;
+    }
+
+    /* Transition Mode: CURTAIN */
+    body[data-transition="curtain"] .slide {
+      transition: clip-path 1s var(--ease-curtain), transform 1s var(--ease-curtain), opacity 0.4s ease;
+      clip-path: inset(0 0 0 100%);
+      transform: scale(1.04);
+      opacity: 1;
+    }
+    body[data-transition="curtain"] .slide.active {
+      clip-path: inset(0 0 0 0);
+      transform: scale(1);
+      opacity: 1;
+    }
+    body[data-transition="curtain"] .slide.leaving-next {
+      clip-path: inset(0 100% 0 0);
+      transform: scale(0.97);
+      opacity: 0.7;
+    }
+    body[data-transition="curtain"] .slide.leaving-prev {
+      clip-path: inset(0 0 0 100%);
+      transform: scale(0.97);
+      opacity: 0.7;
+    }
+
+    /* Kinetic Typography */
+    .reveal-mask { overflow: hidden; display: block; }
+    .reveal-line {
+      display: inline-block;
+      transform: translateY(115%) skewY(3deg);
+      opacity: 0;
+      transition: transform 0.9s var(--ease-out-expo), opacity 0.7s ease;
+      transition-delay: calc(var(--d, 0) * 90ms);
+    }
+    .slide.active .reveal-line {
+      transform: translateY(0) skewY(0deg);
+      opacity: 1;
+    }
+
+    .eyebrow {
+      letter-spacing: 0.38em; opacity: 0; transform: translateY(10px);
+      transition: letter-spacing 1s var(--ease-out-expo), opacity 0.8s ease, transform 0.8s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 0) * 90ms);
+    }
+    .slide.active .eyebrow {
+      letter-spacing: 0.22em; opacity: 1; transform: translateY(0);
+    }
+
+    .fade-up {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.85s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 0) * 90ms);
+    }
+    .slide.active .fade-up {
+      opacity: 1; transform: translateY(0);
+    }
+
+    .accent-rule {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform 0.9s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 1) * 90ms);
+    }
+    .slide.active .accent-rule { transform: scaleX(1); }
+
+    .shimmer-text {
+      background: linear-gradient(110deg, #E07230 0%, #F7B267 35%, #FFF2DF 50%, #E07230 65%, #1F5E4B 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerMove 5.5s linear infinite;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% center; }
+      100% { background-position: -20% center; }
+    }
+
+    /* Image Motion & Ken Burns */
+    .img-reveal {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 1.1s var(--ease-curtain);
+      transition-delay: calc(var(--d, 1) * 90ms);
+    }
+    .img-reveal.from-right { clip-path: inset(0 0 0 100%); }
+    .img-reveal.from-bottom { clip-path: inset(100% 0 0 0); }
+    .slide.active .img-reveal { clip-path: inset(0 0 0 0); }
+
+    .ken-burns {
+      animation: kenBurns 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.1) translate3d(-1.5%, -1.5%, 0); }
+    }
+
+    /* 3D Hover Cards */
+    .card-3d {
+      transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s ease, border-color 0.35s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-8px) scale(1.015);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Charts & Progress */
+    .bar-v {
+      height: 0%;
+      transition: height 1.1s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 2) * 100ms);
+    }
+    .slide.active .bar-v { height: var(--h, 70%); }
+
+    .bar-h {
+      width: 0%;
+      transition: width 1.1s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 2) * 100ms);
+    }
+    .slide.active .bar-h { width: var(--w, 70%); }
+
+    .roadmap-line {
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform 1.3s var(--ease-out-expo) 0.25s;
+    }
+    .slide.active .roadmap-line { transform: scaleX(1); }
+
+    .svg-ring-circle {
+      transition: stroke-dashoffset 1.4s var(--ease-out-expo) 0.3s;
+    }
+
+    /* HUD & Theme Adaptation */
+    .hud-glass {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
+    }
+    body.theme-dark .hud-glass {
+      background: rgba(16, 36, 29, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #FAF9F6;
+    }
+    body.theme-light .hud-glass {
+      background: rgba(250, 249, 246, 0.82);
+      border: 1px solid rgba(9, 21, 17, 0.12);
+      color: #091511;
+    }
+
+    /* Overview Grid Modal */
+    #overview-modal {
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #overview-modal.open {
+      opacity: 1; visibility: visible; pointer-events: auto;
+    }
+  </style>
 </head>
-<body>
+<body data-transition="morph" class="theme-dark bg-forest-950 text-ivory-50">
 
-<header class="hero">
-  <div class="hero-inner">
-    <span class="hero-badge">TIN HỌC 10 • KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</span>
-    <h1>ĐỀ CƯƠNG ÔN TẬP TƯƠNG TÁC (BÀI 8 – BÀI 17)</h1>
-    <p>Hệ thống tóm tắt kiến thức trọng tâm, mẹo tránh bẫy và ngân hàng tự luyện trắc nghiệm chấm điểm tự động</p>
-    <div class="stats-strip">
-      <div class="stat-pill">
-        <span class="num">5 Bài học</span>
-        <span class="lbl">Bài 8, 9, 11, 16, 17</span>
-      </div>
-      <div class="stat-pill">
-        <span class="num">100 Câu</span>
-        <span class="lbl">Trắc nghiệm A, B, C, D</span>
-      </div>
-      <div class="stat-pill">
-        <span class="num">10 Câu (40 ý)</span>
-        <span class="lbl">Trắc nghiệm Đúng / Sai</span>
-      </div>
-      <div class="stat-pill">
-        <span class="num">140 Lệnh</span>
-        <span class="lbl">Phủ kín trọng tâm SGK</span>
-      </div>
+  <!-- Persistent Ambient Backdrop -->
+  <div id="ambient-backdrop" class="bg-forest-950">
+    <div id="orb-1" class="ambient-orb" style="width: 44vw; height: 44vw; top: -10%; left: -8%; background: rgba(31, 94, 75, 0.42);"></div>
+    <div id="orb-2" class="ambient-orb" style="width: 38vw; height: 38vw; bottom: -12%; right: -6%; background: rgba(224, 114, 48, 0.25);"></div>
+  </div>
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Top-Right Transition Mode Switcher -->
+  <header class="fixed top-4 right-4 md:top-6 md:right-8 z-40 flex items-center gap-2">
+    <div class="hud-glass rounded-full p-1 flex items-center gap-1 shadow-lg text-xs font-medium">
+      <span class="hidden sm:inline-block px-2.5 opacity-60 tracking-wider uppercase text-[10px]">Chuyển cảnh</span>
+      <button data-mode="morph" class="mode-btn px-3 py-1.5 rounded-full transition-all bg-copper-500 text-white">Morph</button>
+      <button data-mode="3d" class="mode-btn px-3 py-1.5 rounded-full transition-all opacity-75 hover:opacity-100">3D</button>
+      <button data-mode="curtain" class="mode-btn px-3 py-1.5 rounded-full transition-all opacity-75 hover:opacity-100">Curtain</button>
+    </div>
+  </header>
+
+  <!-- Top-Left Brand Mark -->
+  <div class="fixed top-5 left-5 md:top-7 md:left-8 z-40 pointer-events-none">
+    <div class="hud-glass rounded-full px-3.5 py-1.5 text-xs font-medium tracking-widest uppercase flex items-center gap-2 shadow-sm">
+      <span class="w-2 h-2 rounded-full bg-copper-500 animate-pulse"></span>
+      <span>Forest Cities 2030</span>
     </div>
   </div>
-</header>
 
-<main class="container">
-  <nav class="tabs-nav" role="tablist">
-    <button class="tab-btn active" data-tab="tab-theory" onclick="switchTab('tab-theory', this)">
-      <span>1. Cấu trúc & Lý thuyết trọng tâm</span>
-      <span class="tab-badge">5 bài</span>
-    </button>
-    <button class="tab-btn" data-tab="tab-mcq" onclick="switchTab('tab-mcq', this)">
-      <span>2. Trắc nghiệm nhiều lựa chọn</span>
-      <span class="tab-badge">100 câu</span>
-    </button>
-    <button class="tab-btn" data-tab="tab-tf" onclick="switchTab('tab-tf', this)">
-      <span>3. Trắc nghiệm Đúng / Sai</span>
-      <span class="tab-badge">10 câu</span>
-    </button>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 right-6 z-50 hud-glass px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl opacity-0 translate-y-[-10px] pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i class="fa-solid fa-sparkles text-copper-500"></i>
+    <span id="toast-msg">Đã đổi chế độ</span>
+  </div>
+
+  <!-- Main Presentation Deck -->
+  <main id="deck">
+
+    <!-- SLIDE 01: COVER (DARK) -->
+    <section class="slide active" data-theme="dark" data-title="Trang Bìa: Thành Phố Rừng 2030"
+      data-orb1="translate(-5%, -8%) scale(1.1)|rgba(31, 94, 75, 0.45)"
+      data-orb2="translate(8%, 10%) scale(1.0)|rgba(224, 114, 48, 0.28)">
+      <div class="absolute inset-0 z-0 overflow-hidden opacity-35">
+        <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1920&q=80"
+             alt="Kiến trúc xanh" class="w-full h-full object-cover ken-burns"
+             onerror="this.style.display='none'" />
+        <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/70 to-forest-950/40"></div>
+      </div>
+      <div class="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <p class="eyebrow text-copper-400 text-xs md:text-sm font-semibold uppercase" style="--d:0">Báo Cáo Chiến Lược Đô Thị 2026 — 2030</p>
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] text-ivory-50">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Kiến Trúc Sinh Thái &</span></span>
+            <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Thành Phố Rừng 2030</span></span>
+          </h1>
+          <div class="accent-rule h-[2px] w-28 bg-copper-500" style="--d:3"></div>
+          <p class="fade-up text-ivory-200/85 text-base md:text-xl max-w-2xl leading-relaxed" style="--d:4">
+            Khi bê tông nhường chỗ cho hệ sinh thái tự phục hồi: Tái định nghĩa chuẩn mực sống, năng lượng tái tạo và giá trị bất động sản bền vững.
+          </p>
+          <div class="fade-up flex flex-wrap gap-3 pt-2" style="--d:5">
+            <button onclick="nextSlide()" class="px-6 py-3 rounded-full bg-copper-500 hover:bg-copper-600 text-white font-medium text-sm transition-all shadow-lg shadow-copper-500/25 flex items-center gap-2">
+              <span>Khám Phá Báo Cáo</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-4 fade-up" style="--d:5" data-parallax="18">
+          <div class="hud-glass rounded-2xl p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest text-copper-400">
+              <span>Chỉ Số Tác Động</span>
+              <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div class="text-4xl font-serif font-bold text-ivory-50">-62% CO₂</div>
+            <p class="text-xs text-ivory-200/75 leading-relaxed">Mức giảm phát thải carbon ròng trung bình tại các khu đô thị tích hợp rừng thẳng đứng thế hệ mới.</p>
+            <div class="pt-2 border-t border-white/10 flex justify-between text-xs text-ivory-200/60">
+              <span>12 Slides</span>
+              <span>Editorial Interactive</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02: 3-COLUMN METRICS + SVG RINGS (LIGHT) -->
+    <section class="slide bg-ivory-50 text-forest-950" data-theme="light" data-title="Số Liệu: Áp Lực Đô Thị Hóa"
+      data-orb1="translate(15%, -10%) scale(1.0)|rgba(31, 94, 75, 0.14)"
+      data-orb2="translate(-12%, 15%) scale(0.95)|rgba(224, 114, 48, 0.16)">
+      <div class="max-w-6xl w-full space-y-10">
+        <div class="text-center max-w-3xl mx-auto space-y-3">
+          <p class="eyebrow text-jade-500 text-xs font-bold uppercase" style="--d:0">Bức Tranh Toàn Cầu</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Tại Sao Đô Thị Truyền Thống</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-copper-600" style="--d:2">Đang Đến Giới Hạn?</span></span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Metric 1 -->
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-forest-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:2">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E8E2D5" stroke-width="8" />
+                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#E07230" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-target="104.5" />
+              </svg>
+              <div class="absolute text-2xl font-serif font-bold"><span class="count-up" data-to="68" data-suffix="%">0%</span></div>
+            </div>
+            <h3 class="font-serif text-xl font-bold">Dân Số Đô Thị 2050</h3>
+            <p class="text-sm text-forest-950/70">Tỷ lệ dân số toàn cầu sống tại các thành phố, tạo áp lực khổng lồ lên hạ tầng và vi khí hậu.</p>
+          </div>
+
+          <!-- Metric 2 -->
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-forest-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:3">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E8E2D5" stroke-width="8" />
+                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#1F5E4B" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-target="81.6" />
+              </svg>
+              <div class="absolute text-2xl font-serif font-bold"><span class="count-up" data-to="75" data-suffix="%">0%</span></div>
+            </div>
+            <h3 class="font-serif text-xl font-bold">Phát Thải Carbon</h3>
+            <p class="text-sm text-forest-950/70">Đô thị hiện đại tiêu thụ 78% năng lượng thế giới và đóng góp tới 75% lượng khí thải CO₂.</p>
+          </div>
+
+          <!-- Metric 3 -->
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-forest-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:4">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E8E2D5" stroke-width="8" />
+                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#E07230" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-target="150.3" />
+              </svg>
+              <div class="absolute text-2xl font-serif font-bold">+<span class="count-up" data-to="4.5" data-decimals="1" data-suffix="°C">0°C</span></div>
+            </div>
+            <h3 class="font-serif text-xl font-bold">Hiệu Ứng Đảo Nhiệt</h3>
+            <p class="text-sm text-forest-950/70">Chênh lệch nhiệt độ trung bình giữa lõi bê tông trung tâm và vùng ngoại ô có thảm thực vật.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03: SPLIT LEFT IMAGE / RIGHT CONTENT (DARK) -->
+    <section class="slide" data-theme="dark" data-title="Rừng Thẳng Đứng & Vi Khí Hậu"
+      data-orb1="translate(-15%, 10%) scale(1.15)|rgba(31, 94, 75, 0.45)"
+      data-orb2="translate(20%, -15%) scale(0.9)|rgba(224, 114, 48, 0.24)">
+      <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6" data-parallax="14">
+          <div class="img-reveal rounded-3xl overflow-hidden shadow-2xl border border-white/10 aspect-[4/3] relative">
+            <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80"
+                 alt="Vertical Forest" class="w-full h-full object-cover ken-burns"
+                 onerror="this.src='https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80'" />
+            <div class="absolute bottom-4 left-4 hud-glass px-4 py-2 rounded-xl text-xs">
+              <i class="fa-solid fa-temperature-arrow-down text-copper-400 mr-1.5"></i> Giảm 3.2°C nhiệt độ bề mặt
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 space-y-6">
+          <p class="eyebrow text-copper-400 text-xs font-semibold uppercase" style="--d:0">Giải Pháp Cốt Lõi 01</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Rừng Thẳng Đứng</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-copper-400" style="--d:2">Vertical Biophilia</span></span>
+          </h2>
+          <div class="accent-rule h-[2px] w-20 bg-copper-500" style="--d:3"></div>
+          <p class="fade-up text-ivory-200/80 leading-relaxed" style="--d:3">
+            Thay vì tách biệt công viên khỏi tòa nhà, kiến trúc sinh thái tích hợp hàng nghìn cây bản địa trực tiếp lên mặt đứng và ban công chịu lực.
+          </p>
+          <ul class="fade-up space-y-3 text-sm text-ivory-100/90" style="--d:4">
+            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-copper-400 mt-1"></i><span>Hấp thụ <strong>25 tấn CO₂</strong> và sản sinh 19 tấn Oxy mỗi năm trên mỗi tòa tháp.</span></li>
+            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-copper-400 mt-1"></i><span>Lọc bụi mịn PM2.5 tự nhiên và giảm tiếng ồn đô thị tới <strong>12 dB</strong>.</span></li>
+            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-copper-400 mt-1"></i><span>Hệ thống tưới nhỏ giọt AI tái sử dụng 100% nước mưa thu gom.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04: VERTICAL BAR CHART (LIGHT) -->
+    <section class="slide bg-ivory-50 text-forest-950" data-theme="light" data-title="Biểu Đồ: Hiệu Quả Năng Lượng"
+      data-orb1="translate(10%, 15%) scale(1.0)|rgba(31, 94, 75, 0.14)"
+      data-orb2="translate(-15%, -10%) scale(1.0)|rgba(224, 114, 48, 0.14)">
+      <div class="max-w-5xl w-full space-y-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <p class="eyebrow text-jade-500 text-xs font-bold uppercase" style="--d:0">Dữ Liệu Thực Nghiệm</p>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+              <span class="reveal-mask"><span class="reveal-line" style="--d:1">Mức Tiết Kiệm Năng Lượng</span></span>
+            </h2>
+          </div>
+          <p class="fade-up text-sm text-forest-950/70 max-w-sm" style="--d:2">So sánh hiệu suất giảm tiêu thụ điện làm mát & vận hành (%) qua 5 giai đoạn ứng dụng công nghệ sinh thái.</p>
+        </div>
+
+        <div class="fade-up bg-white rounded-3xl p-6 sm:p-10 border border-forest-950/10 shadow-sm" style="--d:2">
+          <div class="h-64 sm:h-72 flex items-end justify-around gap-3 sm:gap-6 border-b border-forest-950/15 pb-4 pt-6">
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-forest-950 mb-2">18%</span>
+              <div class="w-full max-w-[56px] bg-ivory-200 rounded-t-xl bar-v" style="--h: 28%; --d:1"></div>
+            </div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-forest-950 mb-2">32%</span>
+              <div class="w-full max-w-[56px] bg-jade-500/60 rounded-t-xl bar-v" style="--h: 48%; --d:2"></div>
+            </div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-forest-950 mb-2">47%</span>
+              <div class="w-full max-w-[56px] bg-jade-500 rounded-t-xl bar-v" style="--h: 68%; --d:3"></div>
+            </div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-copper-600 mb-2">59%</span>
+              <div class="w-full max-w-[56px] bg-copper-400 rounded-t-xl bar-v" style="--h: 84%; --d:4"></div>
+            </div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-copper-600 mb-2">74%</span>
+              <div class="w-full max-w-[56px] bg-copper-500 rounded-t-xl bar-v shadow-lg shadow-copper-500/30" style="--h: 98%; --d:5"></div>
+            </div>
+          </div>
+          <div class="flex justify-around gap-3 sm:gap-6 pt-3 text-[11px] sm:text-xs font-medium text-forest-950/75 text-center">
+            <span class="flex-1">2026<br><span class="opacity-60">Cơ bản</span></span>
+            <span class="flex-1">2027<br><span class="opacity-60">Mái xanh</span></span>
+            <span class="flex-1">2028<br><span class="opacity-60">Mặt đứng</span></span>
+            <span class="flex-1">2029<br><span class="opacity-60">Lưới AI</span></span>
+            <span class="flex-1 font-bold text-copper-600">2030<br><span class="opacity-80">Net-Zero</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05: SECTION DIVIDER WITH PARALLAX WATERMARK (DARK) -->
+    <section class="slide" data-theme="dark" data-title="Chuyển Chương: 3 Trụ Cột"
+      data-orb1="translate(0%, 0%) scale(1.25)|rgba(224, 114, 48, 0.25)"
+      data-orb2="translate(-10%, -10%) scale(1.1)|rgba(31, 94, 75, 0.45)">
+      <div class="relative max-w-5xl w-full text-center space-y-6 py-12">
+        <div data-parallax="30" class="pointer-events-none select-none font-serif font-extrabold text-[12rem] sm:text-[18rem] leading-none text-white/[0.04] absolute inset-0 flex items-center justify-center">
+          02
+        </div>
+        <p class="eyebrow text-copper-400 text-xs sm:text-sm font-semibold uppercase relative z-10" style="--d:0">Phần II — Kiến Tạo Hệ Sinh Thái</p>
+        <h2 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold relative z-10">
+          <span class="reveal-mask"><span class="reveal-line" style="--d:1">Ba Trụ Cột Của</span></span>
+          <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Đô Thị Tự Phục Hồi</span></span>
+        </h2>
+        <p class="fade-up text-ivory-200/75 max-w-xl mx-auto text-base sm:text-lg relative z-10" style="--d:3">
+          Sự kết hợp giữa vật liệu sinh học, năng lượng phi tập trung và trí tuệ nhân tạo điều phối tài nguyên theo thời gian thực.
+        </p>
+      </div>
+    </section>
+
+    <!-- SLIDE 06: 3 PILLARS FLOATING CARDS (LIGHT) -->
+    <section class="slide bg-ivory-50 text-forest-950" data-theme="light" data-title="3 Trụ Cột Công Nghệ Xanh"
+      data-orb1="translate(-10%, -12%) scale(1.0)|rgba(31, 94, 75, 0.14)"
+      data-orb2="translate(15%, 10%) scale(1.0)|rgba(224, 114, 48, 0.16)">
+      <div class="max-w-6xl w-full space-y-10">
+        <div class="space-y-2">
+          <p class="eyebrow text-jade-500 text-xs font-bold uppercase" style="--d:0">Cấu Trúc Nền Tảng</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Hệ Sinh Thái 3 Lớp</span></span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-forest-950/10 space-y-5" style="--d:2">
+            <div class="w-14 h-14 rounded-2xl bg-jade-500/10 text-jade-500 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-cubes"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold">Gỗ Kỹ Thuật (CLT)</h3>
+            <p class="text-sm text-forest-950/75 leading-relaxed">
+              Thay thế thép và bê tông bằng gỗ ép chéo chịu lực cao, giúp lưu trữ carbon ngay trong kết cấu tòa nhà và rút ngắn 40% thời gian thi công.
+            </p>
+          </div>
+
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-forest-950/10 space-y-5" style="--d:3">
+            <div class="w-14 h-14 rounded-2xl bg-copper-500/10 text-copper-500 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-solar-panel"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold">Lưới Điện Vi Mô</h3>
+            <p class="text-sm text-forest-950/75 leading-relaxed">
+              Kính quang điện trong suốt kết hợp pin lưu trữ thể rắn cho phép mỗi phân khu tự chủ 85% điện năng và chia sẻ điện dư ngang hàng.
+            </p>
+          </div>
+
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-forest-950/10 space-y-5" style="--d:4">
+            <div class="w-14 h-14 rounded-2xl bg-jade-500/10 text-jade-500 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-droplet"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold">Thành Phố Bọt Biển</h3>
+            <p class="text-sm text-forest-950/75 leading-relaxed">
+              Mặt đường thấm nước, hồ điều hòa sinh học và vườn mưa giúp hấp thụ 90% lượng mưa cực đoan, xóa bỏ ngập úng đô thị.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07: SPLIT CONTENT LEFT / IMAGE RIGHT (DARK) -->
+    <section class="slide" data-theme="dark" data-title="Sức Khỏe & Giá Trị Bất Động Sản"
+      data-orb1="translate(15%, -8%) scale(1.1)|rgba(224, 114, 48, 0.25)"
+      data-orb2="translate(-15%, 12%) scale(1.0)|rgba(31, 94, 75, 0.45)">
+      <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
+          <p class="eyebrow text-copper-400 text-xs font-semibold uppercase" style="--d:0">Tác Động Kinh Tế - Xã Hội</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Không Chỉ Xanh,</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-copper-400" style="--d:2">Mà Sinh Lời Vượt Trội</span></span>
+          </h2>
+          <div class="accent-rule h-[2px] w-20 bg-copper-500" style="--d:3"></div>
+          <p class="fade-up text-ivory-200/80 leading-relaxed" style="--d:3">
+            Các dự án đạt chuẩn Biophilic cao cấp ghi nhận tỷ lệ lấp đầy nhanh hơn 2.1 lần và biên độ tăng giá tài sản cao hơn 18-24% so với mặt bằng chung.
+          </p>
+          <div class="fade-up grid grid-cols-2 gap-4 pt-2" style="--d:4">
+            <div class="hud-glass rounded-2xl p-4">
+              <div class="text-2xl font-serif font-bold text-copper-400">+22%</div>
+              <div class="text-xs text-ivory-200/75 mt-1">Năng suất lao động trong văn phòng xanh</div>
+            </div>
+            <div class="hud-glass rounded-2xl p-4">
+              <div class="text-2xl font-serif font-bold text-copper-400">-31%</div>
+              <div class="text-xs text-ivory-200/75 mt-1">Mức độ căng thẳng & chi phí y tế cư dân</div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 order-1 lg:order-2" data-parallax="14">
+          <div class="img-reveal from-right rounded-3xl overflow-hidden shadow-2xl border border-white/10 aspect-[4/3]">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+                 alt="Biophilic Interior" class="w-full h-full object-cover ken-burns"
+                 onerror="this.src='https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80'" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08: VS COMPARISON (LIGHT) -->
+    <section class="slide bg-ivory-50 text-forest-950" data-theme="light" data-title="So Sánh: Đô Thị Cũ VS Thành Phố Rừng"
+      data-orb1="translate(-12%, 10%) scale(1.0)|rgba(31, 94, 75, 0.14)"
+      data-orb2="translate(12%, -10%) scale(1.0)|rgba(224, 114, 48, 0.16)">
+      <div class="max-w-6xl w-full space-y-8">
+        <div class="text-center space-y-2">
+          <p class="eyebrow text-jade-500 text-xs font-bold uppercase" style="--d:0">Chuyển Dịch Mô Hình</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Cuộc Đối Đầu Thế Kỷ</span></span>
+          </h2>
+        </div>
+
+        <div class="relative grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <!-- Left -->
+          <div class="fade-up bg-ivory-100 rounded-3xl p-8 border border-forest-950/10 space-y-5" style="--d:2">
+            <div class="text-xs font-bold uppercase tracking-widest text-forest-950/50">Mô Hình Truyền Thống</div>
+            <h3 class="font-serif text-2xl font-bold text-forest-950/80">Đô Thị Bê Tông Khép Kín</h3>
+            <ul class="space-y-3 text-sm text-forest-950/70">
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Phụ thuộc 100% lưới điện hóa thạch tập trung</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Bề mặt nhựa đường gây ngập úng & đảo nhiệt</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Tách biệt con người khỏi nhịp điệu tự nhiên</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Chi phí bảo trì & làm mát tăng theo thời gian</span></li>
+            </ul>
+          </div>
+
+          <!-- VS Badge -->
+          <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 rounded-full bg-copper-500 text-white font-serif font-bold text-lg items-center justify-center shadow-xl border-4 border-ivory-50">
+            VS
+          </div>
+
+          <!-- Right -->
+          <div class="fade-up card-3d bg-forest-950 text-ivory-50 rounded-3xl p-8 border border-jade-500/40 space-y-5 shadow-xl" style="--d:3">
+            <div class="text-xs font-bold uppercase tracking-widest text-copper-400">Mô Hình 2030</div>
+            <h3 class="font-serif text-2xl font-bold">Thành Phố Rừng Sinh Thái</h3>
+            <ul class="space-y-3 text-sm text-ivory-100/90">
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-copper-400"></i><span>Tự chủ năng lượng tái tạo & lưu trữ thông minh</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-copper-400"></i><span>Hạ tầng bọt biển điều tiết nước mưa tự nhiên</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-copper-400"></i><span>Đa dạng sinh học & rừng bản địa ngay tại ban công</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-copper-400"></i><span>Tài sản xanh tăng giá trị bền vững dài hạn</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09: HORIZONTAL BAR CHART (DARK) -->
+    <section class="slide" data-theme="dark" data-title="Phân Bổ Ngân Sách & Tỷ Trọng"
+      data-orb1="translate(-8%, -12%) scale(1.1)|rgba(31, 94, 75, 0.45)"
+      data-orb2="translate(14%, 14%) scale(1.0)|rgba(224, 114, 48, 0.25)">
+      <div class="max-w-5xl w-full space-y-8">
+        <div class="space-y-2">
+          <p class="eyebrow text-copper-400 text-xs font-semibold uppercase" style="--d:0">Cơ Cấu Đầu Tư Hạ Tầng</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Tỷ Trọng Công Nghệ Trong Dự Án</span></span>
+          </h2>
+        </div>
+
+        <div class="fade-up hud-glass rounded-3xl p-6 sm:p-10 space-y-6" style="--d:2">
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Năng Lượng Mặt Trời & Lưu Trữ</span>
+              <span class="text-copper-400 font-bold">88%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-jade-500 to-copper-500 rounded-full bar-h" style="--w: 88%; --d:1"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Vật Liệu Carbon Thấp (CLT & Bê Tông Sinh Học)</span>
+              <span class="text-copper-400 font-bold">76%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-jade-500 to-copper-400 rounded-full bar-h" style="--w: 76%; --d:2"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Tuần Hoàn Nước & Hạ Tầng Bọt Biển</span>
+              <span class="text-copper-400 font-bold">69%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-jade-500 rounded-full bar-h" style="--w: 69%; --d:3"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Cảm Biến IoT & AI Quản Trị Vi Khí Hậu</span>
+              <span class="text-copper-400 font-bold">54%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-copper-500 rounded-full bar-h" style="--w: 54%; --d:4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: IMAGE-FORWARD 60/40 (LIGHT) -->
+    <section class="slide bg-ivory-50 text-forest-950" data-theme="light" data-title="Điển Hình Thực Tế: Khu Đô Thị Sinh Thái"
+      data-orb1="translate(10%, -10%) scale(1.0)|rgba(31, 94, 75, 0.14)"
+      data-orb2="translate(-10%, 10%) scale(1.0)|rgba(224, 114, 48, 0.14)">
+      <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7" data-parallax="16">
+          <div class="img-reveal from-bottom rounded-3xl overflow-hidden shadow-2xl aspect-[16/10] relative">
+            <img src="https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&w=1400&q=80"
+                 alt="Eco City" class="w-full h-full object-cover ken-burns"
+                 onerror="this.src='https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1400&q=80'" />
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-5">
+          <p class="eyebrow text-jade-500 text-xs font-bold uppercase" style="--d:0">Case Study Tiêu Biểu</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Không Gian Sống</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-copper-600" style="--d:2">Hòa Quyện Thiên Nhiên</span></span>
+          </h2>
+          <p class="fade-up text-sm sm:text-base text-forest-950/75 leading-relaxed" style="--d:3">
+            Mật độ xây dựng chỉ chiếm 28%, phần còn lại dành cho mặt nước, lối đi bộ dưới tán cây và nông nghiệp đô thị cung cấp thực phẩm hữu cơ tại chỗ.
+          </p>
+          <div class="fade-up pt-2 flex items-center gap-4" style="--d:4">
+            <div class="px-4 py-2 rounded-xl bg-jade-500/10 text-jade-600 text-xs font-bold">72% Diện Tích Xanh</div>
+            <div class="px-4 py-2 rounded-xl bg-copper-500/10 text-copper-600 text-xs font-bold">100% Giao Thông Điện</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: ROADMAP 4 STAGES (DARK) -->
+    <section class="slide" data-theme="dark" data-title="Lộ Trình Triển Khai 2026 - 2030"
+      data-orb1="translate(-10%, 12%) scale(1.1)|rgba(31, 94, 75, 0.45)"
+      data-orb2="translate(15%, -10%) scale(1.0)|rgba(224, 114, 48, 0.25)">
+      <div class="max-w-6xl w-full space-y-12">
+        <div class="text-center space-y-2">
+          <p class="eyebrow text-copper-400 text-xs font-semibold uppercase" style="--d:0">Kế Hoạch Hành Động</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Lộ Trình 4 Giai Đoạn</span></span>
+          </h2>
+        </div>
+
+        <div class="relative">
+          <div class="hidden md:block absolute top-7 left-0 right-0 h-[2px] bg-white/15">
+            <div class="h-full bg-gradient-to-r from-jade-500 via-copper-500 to-copper-400 roadmap-line"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
+            <div class="fade-up space-y-3" style="--d:1">
+              <div class="w-14 h-14 rounded-full bg-forest-900 border-2 border-copper-500 flex items-center justify-center font-serif font-bold text-copper-400 shadow-lg">01</div>
+              <div class="text-xs uppercase tracking-widest text-copper-400">2026 — Khởi Tạo</div>
+              <h3 class="font-serif text-xl font-bold">Quy Hoạch Sinh Thái</h3>
+              <p class="text-xs text-ivory-200/75 leading-relaxed">Mô phỏng gió, nắng và thủy văn bằng Digital Twin trước khi động thổ.</p>
+            </div>
+
+            <div class="fade-up space-y-3" style="--d:2">
+              <div class="w-14 h-14 rounded-full bg-forest-900 border-2 border-copper-500 flex items-center justify-center font-serif font-bold text-copper-400 shadow-lg">02</div>
+              <div class="text-xs uppercase tracking-widest text-copper-400">2027 — Hạ Tầng</div>
+              <h3 class="font-serif text-xl font-bold">Lưới Điện & Nước</h3>
+              <p class="text-xs text-ivory-200/75 leading-relaxed">Lắp đặt hệ thống pin mặt trời, hồ điều hòa bọt biển và trạm sạc ngầm.</p>
+            </div>
+
+            <div class="fade-up space-y-3" style="--d:3">
+              <div class="w-14 h-14 rounded-full bg-forest-900 border-2 border-copper-500 flex items-center justify-center font-serif font-bold text-copper-400 shadow-lg">03</div>
+              <div class="text-xs uppercase tracking-widest text-copper-400">2028 — Kiến Trúc</div>
+              <h3 class="font-serif text-xl font-bold">Rừng Thẳng Đứng</h3>
+              <p class="text-xs text-ivory-200/75 leading-relaxed">Hoàn thiện các tòa tháp gỗ CLT và phủ xanh 100% mặt đứng bản địa.</p>
+            </div>
+
+            <div class="fade-up space-y-3" style="--d:4">
+              <div class="w-14 h-14 rounded-full bg-copper-500 text-white flex items-center justify-center font-serif font-bold shadow-lg shadow-copper-500/30">04</div>
+              <div class="text-xs uppercase tracking-widest text-copper-400">2030 — Vận Hành</div>
+              <h3 class="font-serif text-xl font-bold">Đô Thị Net-Zero</h3>
+              <p class="text-xs text-ivory-200/75 leading-relaxed">Đạt cân bằng carbon ròng và nhân rộng mô hình ra toàn khu vực.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: CLOSING / Q&A (LIGHT) -->
+    <section class="slide bg-ivory-50 text-forest-950" data-theme="light" data-title="Kết Thúc & Thảo Luận"
+      data-orb1="translate(0%, -10%) scale(1.1)|rgba(31, 94, 75, 0.16)"
+      data-orb2="translate(0%, 10%) scale(1.1)|rgba(224, 114, 48, 0.18)">
+      <div class="max-w-4xl w-full text-center space-y-8">
+        <p class="eyebrow text-jade-500 text-xs font-bold uppercase" style="--d:0">Cảm Ơn Đã Theo Dõi</p>
+        <h2 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight">
+          <span class="reveal-mask"><span class="reveal-line" style="--d:1">Cùng Kiến Tạo</span></span>
+          <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Tương Lai Xanh 2030</span></span>
+        </h2>
+        <p class="fade-up text-forest-950/75 text-base sm:text-lg max-w-xl mx-auto" style="--d:3">
+          Sẵn sàng cho phần hỏi đáp (Q&A) hoặc xem lại bài thuyết trình với các chế độ chuyển cảnh khác nhau.
+        </p>
+        <div class="fade-up flex flex-wrap items-center justify-center gap-4 pt-2" style="--d:4">
+          <button onclick="goToSlide(0)" class="px-6 py-3 rounded-full bg-forest-950 text-ivory-50 hover:bg-forest-800 font-medium text-sm transition-all flex items-center gap-2 shadow-lg">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Trình Chiếu Lại</span>
+          </button>
+          <button onclick="toggleAutoplay()" class="px-6 py-3 rounded-full bg-copper-500 hover:bg-copper-600 text-white font-medium text-sm transition-all flex items-center gap-2 shadow-lg shadow-copper-500/25">
+            <i class="fa-solid fa-play"></i>
+            <span>Chạy Tự Động</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Glassmorphism HUD Dock -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-2xl">
+    <div class="hud-glass rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-prev" onclick="prevSlide()" title="Slide trước (←)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+          <i class="fa-solid fa-chevron-left text-xs"></i>
+        </button>
+        <span id="slide-counter" class="text-xs font-mono font-semibold px-1.5 min-w-[54px] text-center">01 / 12</span>
+        <button id="btn-next" onclick="nextSlide()" title="Slide tiếp (→)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Interactive Progress Bar -->
+      <div id="progress-track" class="flex-1 h-2 bg-current/15 rounded-full overflow-hidden cursor-pointer relative" title="Nhấn để nhảy tới slide">
+        <div id="progress-fill" class="h-full bg-copper-500 rounded-full transition-all duration-500" style="width: 8.33%;"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1">
+        <button id="btn-auto" onclick="toggleAutoplay()" title="Tự động chạy (A)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+          <i class="fa-solid fa-play text-xs"></i>
+        </button>
+        <button onclick="toggleOverview()" title="Lưới tổng quan (G)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+          <i class="fa-solid fa-grip text-xs"></i>
+        </button>
+        <button onclick="toggleFullscreen()" title="Toàn màn hình (F)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-copper-500/20 transition-colors">
+          <i class="fa-solid fa-expand text-xs"></i>
+        </button>
+      </div>
+    </div>
   </nav>
 
-  <!-- TAB 1: THEORY -->
-  <section id="tab-theory" class="tab-panel active">
-    <div class="card">
-      <h2 class="section-title">Bảng phân bổ nội dung đề cương ôn tập theo bài học</h2>
-      <div class="table-wrap">
-        <table class="overview-table">
-          <thead>
-            <tr>
-              <th>Bài học</th>
-              <th>Nội dung trọng tâm</th>
-              <th class="center">Trắc nghiệm A, B, C, D</th>
-              <th class="center">Trắc nghiệm Đúng / Sai</th>
-              <th class="center">Tổng lệnh hỏi</th>
-            </tr>
-          </thead>
-          <tbody id="overview-tbody"></tbody>
-        </table>
+  <!-- Overview Grid Modal -->
+  <div id="overview-modal" class="fixed inset-0 z-50 bg-forest-950/90 backdrop-blur-xl p-6 sm:p-10 overflow-y-auto">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex items-center justify-between text-ivory-50">
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold">Tổng Quan 12 Slides</h3>
+        <button onclick="toggleOverview()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="filter-group" id="theory-lesson-filters">
-        <span class="filter-label">Chọn bài học:</span>
-        <button class="chip active" onclick="filterTheory('ALL', this)">Tất cả (5 bài)</button>
-        <button class="chip" onclick="filterTheory('Bài 8', this)">Bài 8</button>
-        <button class="chip" onclick="filterTheory('Bài 9', this)">Bài 9</button>
-        <button class="chip" onclick="filterTheory('Bài 11', this)">Bài 11</button>
-        <button class="chip" onclick="filterTheory('Bài 16', this)">Bài 16</button>
-        <button class="chip" onclick="filterTheory('Bài 17', this)">Bài 17</button>
-      </div>
-      <div class="filter-group">
-        <button class="chip" onclick="toggleAllTheory(true)">Mở rộng tất cả</button>
-        <button class="chip" onclick="toggleAllTheory(false)">Thu gọn tất cả</button>
-      </div>
-    </div>
-
-    <div id="theory-container"></div>
-  </section>
-
-  <!-- TAB 2: MCQ -->
-  <section id="tab-mcq" class="tab-panel">
-    <div class="toolbar">
-      <div class="filter-group" id="mcq-lesson-filters">
-        <span class="filter-label">Bài học:</span>
-        <button class="chip active" onclick="setMcqLesson('ALL', this)">Tất cả (100)</button>
-        <button class="chip" onclick="setMcqLesson('Bài 8', this)">Bài 8 (20)</button>
-        <button class="chip" onclick="setMcqLesson('Bài 9', this)">Bài 9 (20)</button>
-        <button class="chip" onclick="setMcqLesson('Bài 11', this)">Bài 11 (20)</button>
-        <button class="chip" onclick="setMcqLesson('Bài 16', this)">Bài 16 (20)</button>
-        <button class="chip" onclick="setMcqLesson('Bài 17', this)">Bài 17 (20)</button>
-      </div>
-      <div class="filter-group" id="mcq-status-filters">
-        <span class="filter-label">Trạng thái:</span>
-        <button class="chip active" onclick="setMcqStatus('ALL', this)">Tất cả</button>
-        <button class="chip" onclick="setMcqStatus('UNANSWERED', this)">Chưa làm</button>
-        <button class="chip" onclick="setMcqStatus('CORRECT', this)">Làm đúng</button>
-        <button class="chip" onclick="setMcqStatus('WRONG', this)">Làm sai</button>
-      </div>
-      <label class="toggle-label">
-        <input type="checkbox" id="instant-grade-toggle" checked onchange="onToggleInstantGrade()" />
-        <span>Chấm ngay khi chọn</span>
-      </label>
-    </div>
-
-    <div id="mcq-container"></div>
-  </section>
-
-  <!-- TAB 3: TRUE/FALSE -->
-  <section id="tab-tf" class="tab-panel">
-    <div class="toolbar">
-      <div class="filter-group" id="tf-lesson-filters">
-        <span class="filter-label">Bài học:</span>
-        <button class="chip active" onclick="setTfLesson('ALL', this)">Tất cả (10)</button>
-        <button class="chip" onclick="setTfLesson('Bài 8', this)">Bài 8 (2)</button>
-        <button class="chip" onclick="setTfLesson('Bài 9', this)">Bài 9 (2)</button>
-        <button class="chip" onclick="setTfLesson('Bài 11', this)">Bài 11 (2)</button>
-        <button class="chip" onclick="setTfLesson('Bài 16', this)">Bài 16 (2)</button>
-        <button class="chip" onclick="setTfLesson('Bài 17', this)">Bài 17 (2)</button>
-      </div>
-    </div>
-
-    <div class="scoring-note">
-      <strong>Quy tắc tính điểm mỗi câu Đúng / Sai (tối đa 1,0 điểm/câu):</strong>
-      Đúng 1 ý đạt <b>0,10 điểm</b> • Đúng 2 ý đạt <b>0,25 điểm</b> • Đúng 3 ý đạt <b>0,50 điểm</b> • Đúng 4 ý đạt <b>1,00 điểm</b>.
-    </div>
-
-    <div id="tf-container"></div>
-  </section>
-</main>
-
-<!-- STICKY FOOTER -->
-<footer class="bottom-bar">
-  <div class="bottom-inner">
-    <div class="status-metrics">
-      <div class="metric-item">
-        Tiến độ: <strong id="stat-progress">0 / 140</strong> lệnh
-        <span class="progress-track"><span class="progress-fill" id="progress-fill"></span></span>
-      </div>
-      <div class="metric-item">
-        Phần I (ABCD): <strong id="stat-mcq">0 / 100</strong> đúng
-      </div>
-      <div class="metric-item">
-        Phần II (Đúng/Sai): <strong id="stat-tf">0,00 / 10,00</strong> điểm
-      </div>
-    </div>
-    <div class="action-btns">
-      <button class="btn-act btn-grade" onclick="gradeAll()">Chấm điểm</button>
-      <button class="btn-act btn-exp" id="btn-toggle-exp" onclick="toggleGlobalExplanations()">Hiện giải thích</button>
-      <button class="btn-act btn-reset" onclick="resetAll()">Làm lại</button>
-      <button class="btn-act btn-print" onclick="window.print()">In đề cương</button>
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
     </div>
   </div>
 </footer>
 
-<script>
-const THEORY_DATA = [{"lesson": "Bài 8", "title": "Mạng máy tính trong cuộc sống hiện đại", "coreTopics": "Mạng LAN & Internet; Vai trò của Internet; Điện toán đám mây (SaaS, PaaS, IaaS); Kết nối vạn vật (IoT).", "summary": [{"heading": "1. Phân biệt mạng LAN và Internet", "points": ["<b>Thiết bị mạng cơ bản:</b> Thiết bị đầu cuối (máy chủ, máy tính để bàn, máy in, điện thoại thông minh...) và thiết bị kết nối (Bộ chia – Hub, Bộ chuyển mạch – Switch, Bộ định tuyến – Router).", "<b>Mạng cục bộ (LAN – Local Area Network):</b> Phạm vi địa lí nhỏ (gia đình, trường học, công ty). Kết nối trực tiếp qua Hub, Switch, Wifi. <b>Có chủ sở hữu</b> xác định (cá nhân, gia đình, cơ quan, tổ chức).", "<b>Mạng diện rộng (WAN) và Internet:</b> WAN hình thành bằng cách liên kết các LAN hoặc máy tính đơn lẻ. <b>Internet</b> là mạng diện rộng quy mô <b>toàn cầu</b>, kết nối qua các Router thông qua nhà cung cấp dịch vụ Internet (ISP như Viettel, FPT, VNPT...). Internet <b>không có chủ sở hữu</b> (không có cơ quan quản lí tập trung, chỉ có các tổ chức phi lợi nhuận quốc tế điều phối tài nguyên địa chỉ, tên miền và chuẩn kĩ thuật).", "<b>Nguyên lí hoạt động của Router:</b> Hub/Switch chỉ chuyển tiếp dữ liệu trong nội bộ LAN. Router dùng để kết nối các LAN với nhau và kết nối Internet; nếu địa chỉ nơi nhận không có trong LAN thì Router gửi dữ liệu ra cổng Internet."]}, {"heading": "2. Vai trò của Internet", "points": ["<b>Giao tiếp cộng đồng:</b> Liên lạc, kết nối thông tin, chia sẻ kiến thức, kinh nghiệm và nhận phản hồi tức thì mọi lúc, mọi nơi mà không cần tiếp xúc trực tiếp.", "<b>Giáo dục:</b> Nguồn tri thức khổng lồ (thư viện bài giảng, bách khoa toàn thư...); các nền tảng học trực tuyến giúp học từ xa mọi lúc, mọi nơi, hiện thực hóa việc <b>học tập suốt đời</b>.", "<b>Đời sống & Xã hội:</b> Thay đổi sâu sắc cách thức làm việc, giải trí, chăm sóc và bảo vệ sức khỏe."]}, {"heading": "3. Điện toán đám mây (Cloud Computing)", "points": ["<b>Khái niệm:</b> Việc phân phối, chia sẻ các tài nguyên CNTT (mạng, máy chủ, lưu trữ, ứng dụng, dịch vụ...) theo nhu cầu qua Internet miễn phí hoặc thanh toán theo hạn mức sử dụng.", "<b>Ba loại dịch vụ đám mây cơ bản:</b><br>• <b>SaaS (Software as a Service – Phần mềm như là dịch vụ):</b> Cho thuê phần mềm ứng dụng (VD: Google Docs, Zoom, Gmail, Google Maps).<br>• <b>PaaS (Platform as a Service – Nền tảng như là dịch vụ):</b> Cho thuê nền tảng để phát triển phần mềm ứng dụng khác (VD: thuê hệ quản trị CSDL, thuê nền tảng bản đồ số Google Maps để làm ứng dụng đặt xe/giao hàng).<br>• <b>IaaS (Infrastructure as a Service – Hạ tầng như là dịch vụ):</b> Cho thuê tài nguyên phần cứng như máy chủ, thiết bị lưu trữ (VD: Google Drive, Dropbox, fShare).", "<b>Lợi ích:</b> Tính mềm dẻo và độ sẵn sàng cao; chất lượng cao (hạ tầng dự phòng lớn, ổn định, an toàn); kinh tế hơn (phân tải tốt, trả tiền theo mức dùng, nhiều dịch vụ miễn phí cho cá nhân)."]}, {"heading": "4. Kết nối vạn vật (IoT – Internet of Things)", "points": ["<b>Khái niệm:</b> Hệ thống liên mạng gồm các phương tiện, vật dụng, thiết bị thông minh cài đặt cảm biến và phần mềm chuyên dụng giúp tự động kết nối, thu thập, trao đổi dữ liệu qua mạng mà không nhất thiết có sự tương tác trực tiếp của con người. Là nội dung chủ chốt của Cách mạng công nghiệp lần thứ tư (4.0).", "<b>Lợi ích:</b> Thu thập dữ liệu diện rộng; hoạt động trong môi trường nguy hiểm/bất lợi (lò phản ứng hạt nhân); cung cấp dữ liệu tức thời cho hệ thống thời gian thực (real time) như lái xe tự động; tiết kiệm chi phí lao động thủ công.", "<b>Ứng dụng tiêu biểu:</b> Công tơ điện tử thông minh; Thu phí không dừng trên cao tốc dùng thẻ định danh sóng radio <b>RFID</b>; Nhà thông minh (Smart home); Thiết bị giám sát hành trình xe tải/xe khách."]}], "tips": ["<b>Phân biệt SaaS, PaaS, IaaS:</b> Người dùng cuối soạn thảo văn bản trên <i>Google Docs</i> là dùng <b>SaaS</b>; lưu trữ tệp lên <i>Google Drive/Dropbox</i> là thuê hạ tầng lưu trữ <b>IaaS</b>; công ty công nghệ thuê <i>nền tảng bản đồ số</i> để viết ứng dụng gọi xe là thuê <b>PaaS</b>.", "<b>Cảnh giác bẫy dịch vụ đám mây:</b> Trang <i>báo điện tử</i> đọc tin tức hằng ngày <b>không phải</b> là dịch vụ đám mây, còn <i>Gmail</i> là dịch vụ đám mây.", "<b>Kết nối trong mạng IoT:</b> Các thiết bị thông minh trong mạng IoT có thể kết nối qua Bluetooth, sóng RFID, mạng nội bộ LAN/Wifi... chứ <b>không bắt buộc</b> lúc nào cũng phải nối trực tiếp qua Internet."]}, {"lesson": "Bài 9", "title": "An toàn trên không gian mạng", "coreTopics": "Nguy cơ trên mạng & phòng vệ bắt nạt; Phân biệt Virus, Worm, Trojan; Phòng chống mã độc & Windows Defender.", "summary": [{"heading": "1. Một số nguy cơ trên không gian mạng và cách phòng tránh", "points": ["<b>Tin giả và tin phản văn hóa:</b> Ai cũng có thể đăng tin bài lên mạng; dễ gặp tin bịa đặt, bạo lực, gây nhận thức lệch lạc. Cần chỉ truy cập trang web tin cậy và kiểm chứng thông tin.", "<b>Lừa đảo trên mạng:</b> Kẻ xấu lấy ảnh, thông tin cá nhân lập tài khoản giả mạo để kết bạn, nhắn tin vay mượn tiền hoặc đánh cắp tài sản.", "<b>Lộ thông tin cá nhân:</b> Tên tuổi, số điện thoại, email, tài khoản ngân hàng, mật khẩu ứng dụng. Lộ tài khoản ứng dụng dễ bị mạo danh; lộ tài khoản ngân hàng dễ mất tiền.<br>• <i>Biện pháp:</i> Không ghi chép thông tin cá nhân ở nơi người khác đọc được; phòng chống phần mềm gián điệp; thận trọng khi dùng <b>wifi công cộng</b> vì hầu hết không mã hóa dữ liệu truyền.", "<b>Bắt nạt trên không gian mạng:</b> Xỉ vả, lăng nhục, tung tin bịa đặt, đe dọa tống tiền. Gây hậu quả tâm lí nặng nề do diễn ra dai dẳng mọi lúc, kẻ xấu ẩn danh, đám đông bình luận gây áp lực khiến nạn nhân tự cô lập.<br>• <i>Cách phòng vệ:</i> Không kết bạn dễ dãi; không trả lời hay tranh luận với kẻ bắt nạt; lưu giữ toàn bộ bằng chứng; chia sẻ với bố mẹ/thầy cô; báo cơ quan công an khi sự việc nghiêm trọng.", "<b>Nghiện mạng:</b> Dành quá nhiều thời gian chơi game, lướt mạng gây suy kiệt sức khỏe, thậm chí đột quỵ."]}, {"heading": "2. Phần mềm độc hại (Malware)", "points": ["<b>Virus:</b> <b>Không phải</b> là phần mềm hoàn chỉnh mà chỉ là các <b>đoạn mã độc</b>, phải gắn vào một phần mềm khác mới phát tác và lây lan được.", "<b>Worm (Sâu máy tính):</b> Là một <b>phần mềm hoàn chỉnh</b>. Lây lan bằng cách lợi dụng lỗ hổng bảo mật của hệ điều hành hoặc lừa người dùng bấm vào liên kết ngầm trong email/tin nhắn để tải về cài đặt. Khó phát hiện vì do chính nạn nhân tự cài. Ví dụ nổi tiếng: <i>Melissa (1999)</i>, <i>Code Red (2001)</i>, <i>WannaCry (2017 – mã hóa đĩa cứng đòi tiền chuộc)</i>.", "<b>Tấn công từ chối dịch vụ (DoS):</b> Virus hoặc worm biến các máy bị nhiễm thành đội quân ngầm, đồng loạt truy cập vào một máy chủ định trước gây quá tải và làm tê liệt máy chủ.", "<b>Trojan (Phần mềm nội gián):</b> Ít chú trọng lây nhiễm mà nhằm ăn trộm thông tin hoặc chiếm quyền điều khiển máy. Các biến thể: <b>Spyware</b> (gián điệp lấy trộm thông tin), <b>Keylogger</b> (ngầm ghi thao tác bàn phím, chuột), <b>Backdoor</b> (tạo tài khoản bí mật/cửa sau để truy cập ngầm), <b>Rootkit</b> (chiếm quyền cao nhất của máy, có thể xóa mọi dấu vết)."]}, {"heading": "3. Phòng chống phần mềm độc hại & Windows Defender", "points": ["<b>Nguyên tắc phòng ngừa:</b> Thận trọng khi chép tệp từ USB, ổ cứng rời hoặc tải từ mạng (đặc biệt tránh phần mềm bẻ khóa/crack); không mở liên kết lạ trong email/tin nhắn (nên gọi điện xác minh nếu nghi ngờ); bảo mật mật khẩu; cài phần mềm diệt virus / tường lửa (Firewall).", "<b>Thực hành với Windows Defender (Windows Security):</b> Tích hợp sẵn trong Windows 10, tự cập nhật qua Windows Update. Có 4 kiểu quét trong <i>Scan options</i>: <b>Quick scan</b> (quét nhanh thư mục nguy cơ cao), <b>Full scan</b> (quét toàn bộ đĩa cứng), <b>Custom scan</b> (quét thư mục tự chọn), <b>Windows Defender Offline scan</b> (quét ngoại tuyến mất khoảng 15 phút, khởi động lại máy)."]}], "tips": ["<b>So sánh bộ ba Malware:</b> <b>Virus</b> = đoạn mã độc (chưa hoàn chỉnh) + gắn vào phần mềm khác để lây; <b>Worm</b> = phần mềm hoàn chỉnh + tự lây qua lỗ hổng/lừa click link; <b>Trojan</b> = phần mềm nội gián + không tập trung lây lan mà đánh cắp dữ liệu/chiếm quyền.", "<b>Phân biệt biến thể Trojan:</b> Ghi thao tác phím/chuột &rarr; <b>Keylogger</b>; Tạo cửa sau truy cập ngầm &rarr; <b>Backdoor</b>; Chiếm quyền cao nhất + xóa dấu vết &rarr; <b>Rootkit</b>.", "<b>Xử lí khi bị bắt nạt qua mạng:</b> Tuyệt đối <b>không</b> đôi co, tranh luận tay đôi với kẻ bắt nạt; việc đầu tiên là lưu bằng chứng, ngừng phản hồi và báo cho người thân, thầy cô."]}, {"lesson": "Bài 11", "title": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "coreTopics": "Đạo đức & pháp luật trên mạng; Quy định đưa tin (Luật ANM, NĐ 15/2020, QĐ 874); Quyền tác giả & bản quyền số.", "summary": [{"heading": "1. Những vấn đề đạo đức, pháp luật và văn hóa trên mạng", "points": ["<b>Phân biệt Pháp luật và Đạo đức:</b> Pháp luật là quy định bắt buộc do Nhà nước cưỡng chế thực hiện; Đạo đức là hệ thống chuẩn mực xã hội mà con người tự giác thực hiện, được điều chỉnh bởi dư luận xã hội và giáo dục.", "<b>Vì sao vi phạm trên mạng dễ gây hậu quả trầm trọng?</b> Do giao tiếp gián tiếp, người dùng có thể <b>ẩn danh</b>; không bị giới hạn không gian, thời gian; thông tin phát tán rất nhanh, rộng và lưu trữ lâu dài.", "<b>Các hành vi xấu cần tránh:</b> Đưa tin sai sự thật/không phù hợp; công bố thông tin cá nhân/tổ chức trái phép gây hại uy tín, danh dự (vi phạm pháp luật); phát tán thư rác/tin nhắn rác; vi phạm bản quyền; bắt nạt, lừa đảo qua mạng; tranh luận thiếu văn hóa."]}, {"heading": "2. Một số quy định pháp lí đối với người dùng mạng", "points": ["<b>Văn bản pháp luật tiêu biểu:</b> Luật Giao dịch điện tử (2005), Luật Công nghệ thông tin (2006 – Điều 12 khoản 2), Luật Hình sự (2017), Luật An ninh mạng (2018 – Điều 8 khoản 1).", "<b>Các Nghị định và Quyết định quan trọng:</b><br>• <b>Nghị định 90/2008/NĐ-CP:</b> Chống thư rác.<br>• <b>Nghị định 72/2013/NĐ-CP:</b> Quản lí, cung cấp và sử dụng dịch vụ Internet.<br>• <b>Nghị định 15/2020/NĐ-CP (Điều 101 khoản 1):</b> Xử phạt hành chính hành vi đưa/chia sẻ thông tin giả mạo, sai sự thật, xúc phạm danh dự, cổ súy mê tín dị đoan, miêu tả tỉ mỉ chém giết rùng rợn, chia sẻ tác phẩm trái phép, quảng cáo hàng cấm, đăng bản đồ Việt Nam sai chủ quyền, dẫn link đến nội dung cấm.<br>• <b>Quyết định 874/QĐ-BTTTT (17/6/2021):</b> Bộ Quy tắc ứng xử trên mạng xã hội (khuyến khích dùng tên thật, quảng bá hình ảnh đẹp về đất nước, con người, văn hóa Việt Nam).", "<b>Nguyên tắc chia sẻ thông tin:</b> Kiểm tra tính hợp pháp (<b>chia sẻ lại tin vi phạm pháp luật cũng là vi phạm pháp luật</b>); kiểm tra độ chính xác (không tiếp tay cho tin giả); cân nhắc hậu quả đạo đức ngay cả khi tin không phạm luật."]}, {"heading": "3. Quyền tác giả và nghĩa vụ tôn trọng bản quyền", "points": ["<b>Quyền tác giả (Luật Sở hữu trí tuệ 2019):</b> Quyền của tổ chức, cá nhân đối với tác phẩm do mình sáng tạo ra hoặc sở hữu (bao gồm cả tác phẩm phái sinh như bản dịch, phần mềm chuyển thể). Gồm 2 nhóm quyền:<br>• <b>Quyền nhân thân:</b> Đặt tên tác phẩm; đứng tên thật/bút danh; công bố hoặc cho phép công bố tác phẩm; bảo vệ sự toàn vẹn của tác phẩm.<br>• <b>Quyền tài sản:</b> Làm tác phẩm phái sinh; sao chép; truyền đạt tác phẩm đến công chúng; cho thuê bản gốc/bản sao chương trình máy tính...", "<b>Phân biệt Quyền tác giả và Bản quyền:</b> Quyền tác giả lấy người sáng tạo làm trung tâm (bảo hộ cả nhân thân và tài sản); Bản quyền ưu tiên bảo vệ lợi ích đầu tư kinh tế của chủ sở hữu. Pháp luật Việt Nam dùng thuật ngữ chính thức là <b>quyền tác giả</b>.", "<b>Mua bản quyền vs Mua quyền sử dụng (Licence):</b> Mua bản quyền cho phép kinh doanh đối với tác phẩm (như Google mua YouTube). Mua quyền sử dụng (như mua Windows, Office) chỉ được cài đặt và dùng đúng số lượng máy quy định; bản quyền vẫn thuộc nhà sản xuất.", "<b>Vi phạm bản quyền sản phẩm số (Nghị định 131/2013/NĐ-CP):</b> Sao chép lậu, đưa tác phẩm lên mạng không xin phép, bẻ khóa (crack) phần mềm (dù chỉ để thử), cài đặt vượt quá số máy cấp phép, dùng chung tài khoản học trực tuyến cá nhân, nhân viên cũ chiếm đoạt mã nguồn phần mềm."]}], "tips": ["<b>Bẫy chia sẻ tin trên mạng xã hội:</b> Không phải chỉ người tự bịa đặt tin giả mới bị phạt; hành vi <b>chia sẻ (share) lại</b> thông tin sai sự thật hoặc thông tin cấm cũng vi phạm pháp luật và bị xử phạt như nhau.", "<b>Bẫy về bản quyền phần mềm:</b> Bẻ khóa phần mềm chỉ để 'thử trình độ' mà không sử dụng, hoặc mượn tài khoản khóa học trực tuyến cá nhân của bạn để cùng học, hoặc cài đĩa Office bản quyền 1 máy sang máy thứ 2 đều là <b>vi phạm bản quyền</b>.", "<b>Lí do 'không biết luật':</b> Không thể viện cớ 'trước đây không biết quy định nên không có lỗi' để miễn trách nhiệm khi vi phạm bản quyền."]}, {"lesson": "Bài 16", "title": "Ngôn ngữ lập trình bậc cao và Python", "coreTopics": "Ngôn ngữ bậc cao & Python; Hai chế độ IDLE Python (trực tiếp & soạn thảo); Lệnh print(), kiểu dữ liệu cơ bản & chú thích.", "summary": [{"heading": "1. Ngôn ngữ lập trình bậc cao và ngôn ngữ Python", "points": ["<b>Ba cấp độ ngôn ngữ lập trình:</b><br>• <b>Ngôn ngữ máy:</b> Viết bằng mã nhị phân (0, 1), máy thực hiện trực tiếp nhưng rất khó viết và đọc hiểu.<br>• <b>Hợp ngữ (Assembly):</b> Dùng một số từ viết tắt tiếng Anh, vẫn phức tạp và phụ thuộc phần cứng.<br>• <b>Ngôn ngữ lập trình bậc cao:</b> Câu lệnh gần với ngôn ngữ tự nhiên, dễ đọc, dễ viết (VD: Python, Java, C/C++...). Cần <b>chương trình dịch</b> để chuyển sang ngôn ngữ máy trước khi thực hiện.", "<b>Ngôn ngữ Python:</b> Do <b>Guido van Rossum</b> (người Hà Lan) sáng tạo và ra mắt lần đầu năm <b>1991</b>. Cú pháp đơn giản, không phụ thuộc hệ điều hành, mã nguồn mở, thư viện phong phú (AI, phân tích dữ liệu, robot...) nên rất phổ biến trong nghiên cứu và giáo dục."]}, {"heading": "2. Môi trường lập trình Python", "points": ["<b>Hai chế độ làm việc:</b><br>• <b>Chế độ gõ lệnh trực tiếp:</b> Gõ lệnh ngay sau dấu nhắc <code>&gt;&gt;&gt;</code> và nhấn <code>Enter</code> để thực hiện tức thì. Dùng để tính toán và kiểm tra nhanh từng lệnh.<br>• <b>Chế độ soạn thảo:</b> Chọn <code>File -&gt; New File</code> để mở cửa sổ soạn thảo nhiều dòng lệnh. Lưu tệp (<code>Ctrl + S</code>, phần mở rộng <code>.py</code>) và chạy bằng <code>Run -&gt; Run Module</code> hoặc nhấn phím <b><code>F5</code></b>.", "<b>Thoát phiên làm việc:</b> Nháy nút đóng cửa sổ hoặc gõ lệnh <code>quit()</code> / <code>exit()</code> rồi nhấn <code>Enter</code>.", "<b>Phần mềm hỗ trợ khác:</b> Ngoài IDLE mặc định có thể dùng Thonny, PyCharm, Visual Studio, Wingware..."]}, {"heading": "3. Một số lệnh Python đầu tiên", "points": ["<b>Tự xác định kiểu dữ liệu:</b> Số nguyên (VD: <code>5</code>), số thực (VD: <code>2.6</code>, phép chia <code>5/2</code> cho <code>2.5</code>), xâu kí tự đặt trong cặp nháy đơn <code>'...'</code>, nháy kép <code>\"...\"</code> hoặc ba nháy kép <code>\"\"\"...\"\"\"</code> (cho phép xuống dòng giữa xâu bằng phím Enter).", "<b>Lệnh xuất dữ liệu <code>print()</code>:</b> Cú pháp <code>print(v1, v2, ..., vn)</code>. Có thể in một hoặc nhiều giá trị, biểu thức cùng lúc; mặc định giữa các giá trị in trên một dòng có <b>một dấu cách</b>.", "<b>Dòng chú thích:</b> Bắt đầu bằng kí hiệu <b><code>#</code></b>, không ảnh hưởng tới việc chạy chương trình."]}], "tips": ["<b>Phân biệt dấu nhắc <code>&gt;&gt;&gt;</code> và con trỏ soạn thảo:</b> Dấu nhắc <code>&gt;&gt;&gt;</code> là kí hiệu báo hiệu nơi nhập lệnh ở <i>chế độ gõ lệnh trực tiếp</i>, <b>không phải</b> là con trỏ soạn thảo chương trình.", "<b>Lỗi lồng dấu nháy trong xâu:</b> Viết <code>\"Bạn tên là \"Việt Anh\"\"</code> sẽ gây lỗi cú pháp vì dấu nháy kép bên trong làm kết thúc xâu sớm; cần dùng nháy đơn bọc ngoài nháy kép hoặc ngược lại.", "<b>Kết quả phép chia <code>/</code>:</b> Trong Python 3, phép chia <code>/</code> luôn trả về <b>số thực</b> (ví dụ <code>10 / 2</code> cho kết quả <code>5.0</code> chứ không phải <code>5</code>)."]}, {"lesson": "Bài 17", "title": "Biến và lệnh gán", "coreTopics": "Khái niệm biến, lệnh gán & gán đồng thời; Quy tắc đặt tên biến & Từ khóa; Phép toán trên kiểu số (//, %, **) và xâu (+, *).", "summary": [{"heading": "1. Biến, lệnh gán và quy tắc đặt tên biến", "points": ["<b>Biến:</b> Tên (định danh) của một vùng nhớ dùng để lưu trữ giá trị và giá trị đó có thể thay đổi trong quá trình chạy chương trình.", "<b>Lệnh gán:</b> Cú pháp <code>&lt;biến&gt; = &lt;biểu thức&gt;</code>. Biến được khởi tạo và tự động xác định kiểu dữ liệu ngay tại thời điểm thực hiện lệnh gán (không cần khai báo kiểu trước). Mọi biến xuất hiện ở vế phải <code>&lt;biểu thức&gt;</code> phải có giá trị trước đó.", "<b>Gán đồng thời:</b> Gán cùng một giá trị: <code>x = y = 1</code>. Gán nhiều giá trị tương ứng: <code>a, b = 2, 3</code> (số biến vế trái bằng số giá trị vế phải). Hoán đổi giá trị hai biến nhanh: <code>x, y = y, x</code>.", "<b>Quy tắc đặt tên biến:</b><br>• Chỉ gồm chữ cái tiếng Anh (<code>a-z</code>, <code>A-Z</code>), chữ số (<code>0-9</code>) và kí tự gạch dưới (<code>_</code>).<br>• Không được bắt đầu bằng chữ số.<br>• Phân biệt chữ hoa và chữ thường.<br>• Không được trùng với <b>từ khóa</b> của Python."]}, {"heading": "2. Các phép toán trên kiểu số và kiểu xâu kí tự", "points": ["<b>Phép toán trên kiểu số:</b> <code>+</code> (cộng), <code>-</code> (trừ), <code>*</code> (nhân), <code>/</code> (chia), <code>//</code> (chia lấy thương nguyên), <code>%</code> (chia lấy số dư), <code>**</code> (lũy thừa).", "<b>Thứ tự ưu tiên & tính kết hợp:</b> Biểu thức trong ngoặc <code>()</code> ưu tiên trước nhất &rarr; lũy thừa <code>**</code> &rarr; nhân, chia, chia nguyên, chia dư (<code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>) &rarr; cộng, trừ (<code>+</code>, <code>-</code>). Phép <code>**</code> thực hiện từ <b>phải sang trái</b> (VD: <code>4**2**3 = 4**(2**3) = 65536</code>), các phép còn lại từ trái sang phải.", "<b>Phép toán trên kiểu xâu kí tự:</b><br>• Phép <code>+</code>: Nối hai xâu (VD: <code>\"20\" + \"010\"</code> cho <code>'20010'</code>).<br>• Phép <code>* n</code> (<code>n</code> nguyên): Lặp xâu <code>n</code> lần; nếu <code>n &lt;= 0</code> cho kết quả là <b>xâu rỗng</b> <code>''</code>.", "<b>Lưu ý kiểu dữ liệu:</b> Biểu thức có cả số nguyên và số thực thì kết quả có kiểu <b>số thực</b>. Không thể dùng phép <code>+</code> giữa kiểu số và kiểu xâu (gây lỗi <code>TypeError</code>)."]}, {"heading": "3. Từ khóa (Keyword)", "points": ["<b>Khái niệm:</b> Tập hợp các từ tiếng Anh đặc biệt tham gia vào cấu trúc cú pháp của ngôn ngữ lập trình (như <code>False</code>, <code>True</code>, <code>None</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>if</code>, <code>elif</code>, <code>else</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>return</code>, <code>import</code>, <code>global</code>, <code>with</code>, <code>pass</code>, <code>break</code>, <code>continue</code>...).", "<b>Quy định:</b> Tuyệt đối không đặt tên biến trùng với từ khóa (Python sẽ báo lỗi <code>SyntaxError: invalid syntax</code>)."]}], "tips": ["<b>Bẫy lũy thừa liên tiếp <code>a**b**c</code>:</b> Phép <code>**</code> kết hợp từ <b>phải sang trái</b>! Do đó <code>4**2**3</code> được tính là <code>4**(2**3) = 4**8 = 65536</code>, hoàn toàn khác với <code>(4**2)**3 = 16**3 = 4096</code>.", "<b>Bẫy tên biến & từ khóa:</b> Từ khóa phân biệt hoa thường nên <code>True</code>, <code>False</code>, <code>None</code> là từ khóa, còn <code>true</code>, <code>false</code>, <code>_if</code>, <code>nolocal</code> (thiếu chữ n) lại là tên biến <b>hợp lệ</b>.", "<b>Bẫy gán đồng thời <code>a, b = a + b, a - b</code>:</b> Python tính toàn bộ giá trị các biểu thức ở vế phải bằng giá trị <b>cũ</b> của <code>a, b</code> trước, sau đó mới gán đồng thời cho <code>a, b</code> ở vế trái."]}];
-const MCQ_DATA = [{"id": 1, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Theo phạm vi địa lí, các mạng máy tính được chia thành hai loại chính nào sau đây?", "options": ["Mạng cục bộ (LAN) và mạng diện rộng (WAN).", "Mạng có dây và mạng không dây.", "Mạng gia đình và mạng doanh nghiệp.", "Mạng nội bộ và mạng điện toán đám mây."], "answer": 0, "explanation": "Theo phạm vi địa lí, mạng máy tính được phân thành hai loại là mạng cục bộ (Local Area Network – LAN) và mạng diện rộng (Wide Area Network – WAN)."}, {"id": 2, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Trong mô hình mạng cục bộ cơ bản, nhóm thiết bị nào sau đây thuộc loại thiết bị đầu cuối?", "options": ["Bộ chia (Hub), bộ chuyển mạch (Switch), bộ định tuyến (Router).", "Máy chủ, máy tính để bàn, máy in.", "Cáp mạng, sóng Wifi, bộ định tuyến.", "Bộ chuyển mạch (Switch), máy chủ, cáp quang."], "answer": 1, "explanation": "Máy chủ, máy tính để bàn và máy in là các thiết bị đầu cuối; còn Hub, Switch và Router là các thiết bị kết nối mạng."}, {"id": 3, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Phát biểu nào sau đây đúng khi nói về sự khác biệt giữa mạng cục bộ (LAN) và Internet?", "options": ["Mạng LAN có quy mô toàn cầu, còn Internet chỉ hoạt động trong một cơ quan.", "Mạng LAN không có chủ sở hữu, còn Internet thuộc quyền sở hữu của một tổ chức duy nhất.", "Mạng LAN có chủ sở hữu xác định, còn Internet không thuộc quyền sở hữu của riêng ai.", "Mạng LAN kết nối thông qua nhà cung cấp dịch vụ ISP, còn Internet chỉ dùng cáp nối trực tiếp."], "answer": 2, "explanation": "Mạng LAN thuộc quyền sở hữu của một cá nhân, gia đình hay tổ chức xác định; còn Internet là mạng toàn cầu không thuộc sở hữu của riêng ai, chỉ có các tổ chức phi lợi nhuận quốc tế điều phối tài nguyên và tiêu chuẩn kĩ thuật."}, {"id": 4, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Chức năng chính của bộ chia (Hub) và bộ chuyển mạch (Switch) trong hệ thống mạng là gì?", "options": ["Kết nối các mạng LAN ở xa nhau thông qua đường truyền của nhà cung cấp dịch vụ.", "Chuyển tiếp dữ liệu trong phạm vi nội bộ mạng LAN.", "Cấp phát tên miền và địa chỉ toàn cầu cho các trang web.", "Chuyển đổi tín hiệu điện thành sóng vô tuyến để kết nối vệ tinh."], "answer": 1, "explanation": "Bộ chia (Hub) và bộ chuyển mạch (Switch) chỉ làm nhiệm vụ chuyển tiếp dữ liệu giữa các thiết bị trong nội bộ một mạng LAN."}, {"id": 5, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Trên bộ định tuyến (Router) có phân biệt cổng LAN và cổng INTERNET. Router xử lí gói dữ liệu như thế nào khi địa chỉ nơi nhận không nằm trong mạng LAN?", "options": ["Hủy bỏ gói dữ liệu và báo lỗi về máy gửi.", "Gửi dữ liệu lặp lại qua tất cả các cổng LAN.", "Chuyển gói dữ liệu đi qua cổng Internet.", "Lưu trữ tạm thời vào bộ nhớ máy in trong mạng."], "answer": 2, "explanation": "Nguyên lí hoạt động của bộ định tuyến (Router) là kiểm tra địa chỉ nơi nhận: nếu địa chỉ nơi nhận không có trong mạng LAN nội bộ thì nó sẽ gửi dữ liệu ra ngoài theo cổng Internet."}, {"id": 6, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Để kết nối máy tính, điện thoại hoặc ti vi thông minh ở gia đình với Internet, người dùng cần thực hiện điều gì?", "options": ["Tự kéo cáp quang trực tiếp tới máy chủ của các tổ chức quốc tế.", "Đăng kí sử dụng dịch vụ với một nhà cung cấp dịch vụ Internet (ISP) như Viettel, FPT, VNPT.", "Xin cấp phép từ cơ quan quản lí tập trung duy nhất của Internet toàn cầu.", "Chỉ cần mua bộ chia (Hub) về cắm vào ổ điện là tự động có Internet."], "answer": 1, "explanation": "Các hộ gia đình, cơ quan, trường học cần đăng kí thuê bao với một nhà cung cấp dịch vụ Internet (ISP) để được kết nối ra mạng Internet toàn cầu."}, {"id": 7, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Điện thoại thông minh có thể kết nối với Internet thông qua những phương thức phổ biến nào?", "options": ["Chỉ kết nối được qua cáp mạng cắm trực tiếp vào cổng LAN.", "Qua dịch vụ mạng di động (3G, 4G, 5G) hoặc kết nối không dây qua Wifi.", "Chỉ kết nối được thông qua sóng Bluetooth của máy in.", "Chỉ thông qua thẻ định danh RFID gắn trên phương tiện giao thông."], "answer": 1, "explanation": "Điện thoại thông minh có thể truy cập Internet trực tiếp qua dịch vụ dữ liệu di động (3G, 4G, 5G) hoặc gián tiếp thông qua điểm truy cập không dây Wifi."}, {"id": 8, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Nhờ có Internet, hoạt động giáo dục và học tập đã thay đổi tích cực như thế nào?", "options": ["Học sinh không còn cần đến giáo viên hay sách vở trong mọi môn học.", "Giúp học tập từ xa mọi lúc, mọi nơi, tiếp cận kho tri thức khổng lồ và hiện thực hóa việc học tập suốt đời.", "Mọi kì thi quốc gia đều bắt buộc tổ chức trực tuyến tại nhà.", "Thay thế hoàn toàn các hoạt động thực hành thí nghiệm trong phòng học."], "answer": 1, "explanation": "Internet cung cấp kho tài nguyên học tập khổng lồ và các nền tảng học trực tuyến giúp người học có thể học từ xa mọi lúc, mọi nơi, biến việc học tập suốt đời thành hiện thực."}, {"id": 9, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Dịch vụ điện toán đám mây (Cloud Computing) được hiểu đúng nhất là gì?", "options": ["Việc mua đứt các máy chủ vật lí về đặt tại văn phòng công ty.", "Việc phân phối, chia sẻ các tài nguyên công nghệ thông tin theo nhu cầu qua Internet với chính sách thanh toán theo mức sử dụng.", "Một phần mềm diệt virus chỉ hoạt động khi máy tính ngắt kết nối mạng.", "Mạng nội bộ chỉ dùng để kết nối các thiết bị gia dụng trong nhà."], "answer": 1, "explanation": "Điện toán đám mây là việc phân phối các tài nguyên CNTT (mạng, máy chủ, lưu trữ, ứng dụng, dịch vụ) theo nhu cầu qua Internet miễn phí hoặc thanh toán theo hạn mức sử dụng."}, {"id": 10, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Ba loại hình dịch vụ cơ bản của điện toán đám mây là gì?", "options": ["LAN, WAN và MAN.", "SaaS, PaaS và IaaS.", "HTTP, HTTPS và FTP.", "CPU, RAM và SSD."], "answer": 1, "explanation": "Ba loại hình dịch vụ chủ yếu của điện toán đám mây gồm: SaaS (Phần mềm như là dịch vụ), PaaS (Nền tảng như là dịch vụ) và IaaS (Hạ tầng như là dịch vụ)."}, {"id": 11, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Cô giáo sử dụng phần mềm Google Docs trực tuyến trên trình duyệt để soạn giáo án mà không cần cài đặt phần mềm soạn thảo trên máy tính cá nhân. Cô đang sử dụng loại dịch vụ đám mây nào?", "options": ["IaaS (Hạ tầng như là dịch vụ).", "PaaS (Nền tảng như là dịch vụ).", "SaaS (Phần mềm như là dịch vụ).", "IoT (Kết nối vạn vật)."], "answer": 2, "explanation": "Google Docs là phần mềm ứng dụng phục vụ nghiệp vụ soạn thảo văn bản qua Internet, thuộc loại hình SaaS (Software as a Service – Phần mềm như là dịch vụ)."}, {"id": 12, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Một doanh nghiệp khởi nghiệp xây dựng ứng dụng giao đồ ăn và quyết định thuê nền tảng bản đồ số của Google để tích hợp tính năng định vị, dẫn đường thay vì tự xây dựng từ đầu. Đây là ví dụ của dịch vụ đám mây nào?", "options": ["PaaS (Nền tảng như là dịch vụ).", "IaaS (Hạ tầng như là dịch vụ).", "SaaS (Phần mềm như là dịch vụ).", "Dịch vụ cung cấp đường truyền cáp quang."], "answer": 0, "explanation": "Việc thuê một hệ thống nền tảng/công cụ (như nền tảng bản đồ số của Google hay hệ quản trị CSDL) để phát triển ra phần mềm ứng dụng khác thuộc loại hình PaaS (Platform as a Service)."}, {"id": 13, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Đĩa cứng máy tính của Minh sắp đầy nên Minh đăng kí gói lưu trữ dữ liệu trực tuyến trên Google Drive và Dropbox để sao lưu toàn bộ ảnh, video. Hoạt động này thuộc loại dịch vụ đám mây nào?", "options": ["SaaS (Phần mềm như là dịch vụ).", "IaaS (Hạ tầng như là dịch vụ).", "PaaS (Nền tảng như là dịch vụ).", "Dịch vụ thiết kế đồ họa trực tuyến."], "answer": 1, "explanation": "Thuê không gian lưu trữ hoặc máy chủ qua Internet (như Google Drive, Dropbox) là hình thức thuê tài nguyên phần cứng/hạ tầng CNTT, thuộc loại hình IaaS (Infrastructure as a Service)."}, {"id": 14, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Trường hợp nào sau đây KHÔNG phải là dịch vụ điện toán đám mây?", "options": ["Hộp thư điện tử Gmail.", "Phần mềm họp và học trực tuyến Zoom.", "Trang báo điện tử đăng tin tức hằng ngày để mọi người vào đọc.", "Dịch vụ lưu trữ tệp trực tuyến Dropbox."], "answer": 2, "explanation": "Trang báo điện tử chỉ cung cấp nội dung tin tức để độc giả truy cập đọc chứ không phân phối tài nguyên phần cứng, nền tảng hay phần mềm ứng dụng theo thuê bao hạn mức sử dụng như Gmail, Zoom hay Dropbox."}, {"id": 15, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Ưu điểm nổi bật về mặt kinh tế khi doanh nghiệp sử dụng dịch vụ điện toán đám mây thay vì tự đầu tư toàn bộ hệ thống máy chủ và phần mềm là gì?", "options": ["Được miễn phí 100% mọi tài nguyên không giới hạn dung lượng suốt đời.", "Có thể phân tải hiệu quả, tránh lãng phí và chỉ phải trả phí theo đúng hạn mức sử dụng.", "Không cần kết nối Internet vẫn truy cập được dữ liệu trên máy chủ nhà cung cấp.", "Toàn bộ thiết bị phần cứng được nhà cung cấp gửi về đặt tại nhà riêng."], "answer": 1, "explanation": "Do chia sẻ hạ tầng cho nhiều người dùng nên nhà cung cấp dễ dàng phân tải, tránh lãng phí và người dùng chỉ trả tiền theo mức sử dụng thực tế."}, {"id": 16, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Khái niệm Kết nối vạn vật (Internet of Things – IoT) được định nghĩa như thế nào?", "options": ["Mạng xã hội chuyên dành cho các kĩ sư chế tạo robot.", "Hệ thống liên mạng gồm các phương tiện, vật dụng, thiết bị thông minh có cảm biến và phần mềm chuyên dụng giúp tự động thu thập, trao đổi và xử lí dữ liệu qua mạng.", "Hệ thống cáp quang ngầm dưới biển nối các châu lục với nhau.", "Phần mềm quản lí học sinh trong các trường phổ thông."], "answer": 1, "explanation": "IoT là hệ thống liên mạng bao gồm các phương tiện, vật dụng và thiết bị thông minh được gắn cảm biến, phần mềm chuyên dụng để tự động kết nối, thu thập và trao đổi dữ liệu qua mạng."}, {"id": 17, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Trong hệ thống thu phí không dừng trên đường cao tốc, công nghệ nào được tích hợp trên thẻ định danh dán ở kính lái ô tô để giao tiếp với trạm thu phí?", "options": ["Thẻ định danh giao tiếp qua sóng radio (RFID).", "Cáp đồng trục nối trực tiếp từ xe vào trạm.", "Đĩa quang lưu trữ dữ liệu hành trình.", "Cổng kết nối bàn phím PS/2."], "answer": 0, "explanation": "Ô tô được dán thẻ định danh giao tiếp qua sóng radio (RFID) ở kính lái; thiết bị đọc thẻ ở trạm thu phí sẽ tự động nhận diện, trừ phí nếu đủ tiền và mở thanh chắn."}, {"id": 18, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Tại sao IoT lại đặc biệt quan trọng đối với các hệ thống thời gian thực (real time) như lái xe tự động hay giám sát lò phản ứng hạt nhân?", "options": ["Vì thiết bị IoT có giá thành rẻ hơn mọi loại cảm biến cơ học.", "Vì IoT có thể hoạt động liên tục, tự động trong môi trường nguy hiểm và cung cấp dữ liệu tức thời, tránh sự chậm trễ gây thảm họa.", "Vì thiết bị IoT không bao giờ cần nguồn điện để vận hành.", "Vì con người có thể trực tiếp đi vào bên trong lò phản ứng để ghi chép."], "answer": 1, "explanation": "Hệ thống IoT hoạt động liên tục, tự động ở những nơi điều kiện bất lợi/nguy hiểm mà con người không làm được và cung cấp dữ liệu tức thời cho hệ thống thời gian thực."}, {"id": 19, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Một xe tải gắn bộ giám sát hành trình cứ 30 giây lại gửi dữ liệu về tốc độ, tọa độ và thời điểm về máy chủ. Dữ liệu này KHÔNG thể giúp cơ quan quản lí phát hiện trực tiếp vi phạm nào sau đây?", "options": ["Xe chạy vượt quá tốc độ tối đa cho phép trên đoạn đường đó.", "Xe đi vào đường cấm, khu vực cấm hoặc dừng đỗ sai quy định.", "Tài xế lái xe liên tục quá thời gian quy định trong ngày.", "Hàng hóa bên trong thùng xe có đúng hóa đơn chứng từ hay không."], "answer": 3, "explanation": "Dữ liệu tốc độ, tọa độ và thời điểm giúp xác định quãng đường, vận tốc, vị trí dừng đỗ và thời gian lái xe liên tục; không thể tự động kiểm tra nội dung hóa đơn hàng hóa bên trong thùng xe."}, {"id": 20, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "question": "Phát biểu nào sau đây đúng về cách thức kết nối giữa các thiết bị thông minh trong một mạng IoT?", "options": ["Mọi thiết bị IoT bắt buộc phải cắm dây mạng LAN trực tiếp vào máy chủ trung tâm.", "Các thiết bị thông minh trong mạng IoT không nhất thiết chỉ nối với nhau qua Internet mà có thể kết nối qua sóng radio (RFID), Bluetooth hoặc mạng cục bộ.", "Thiết bị IoT chỉ trao đổi được dữ liệu khi có người bấm nút xác nhận từng lần.", "Mạng IoT chỉ hoạt động được khi có ít nhất 1000 thiết bị cùng kết nối."], "answer": 1, "explanation": "Trong mạng IoT, các thiết bị thông minh có thể giao tiếp với nhau qua nhiều chuẩn kết nối khác nhau như Bluetooth, sóng RFID, mạng nội bộ LAN/Wifi... trước khi đưa dữ liệu lên Internet."}, {"id": 21, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Vì sao người dùng cần đặc biệt thận trọng khi đăng nhập tài khoản cá nhân hoặc giao dịch ngân hàng qua các trạm Wifi công cộng miễn phí?", "options": ["Vì Wifi công cộng luôn tự động xóa toàn bộ dữ liệu trên ổ cứng điện thoại.", "Vì hầu hết các trạm Wifi công cộng không mã hóa thông tin khi truyền, dễ bị kẻ xấu nghe lén và đánh cắp dữ liệu.", "Vì Wifi công cộng chỉ cho phép truy cập các trang web nước ngoài.", "Vì sử dụng Wifi công cộng sẽ làm hỏng pin và bộ vi xử lí của thiết bị."], "answer": 1, "explanation": "Hầu hết các điểm truy cập Wifi công cộng không mã hóa thông tin trên đường truyền nên kẻ xấu có thể chặn bắt gói tin để đánh cắp mật khẩu, thông tin cá nhân."}, {"id": 22, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Hậu quả nào sau đây dễ xảy ra nhất khi một người bị lộ mật khẩu tài khoản mạng xã hội cá nhân?", "options": ["Bị kẻ xấu mạo danh để nhắn tin lừa đảo vay mượn tiền của người thân, bạn bè.", "Màn hình máy tính bị nứt vỡ vật lí.", "Tốc độ đường truyền Internet của cả khu phố bị ngắt hoàn toàn.", "Hệ điều hành tự động chuyển sang ngôn ngữ khác không thể khôi phục."], "answer": 0, "explanation": "Khi bị lộ tài khoản mạng xã hội, kẻ gian thường chiếm quyền sử dụng để mạo danh chủ tài khoản, nhắn tin vay tiền hoặc gửi liên kết độc hại cho danh sách bạn bè."}, {"id": 23, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Yếu tố nào khiến nạn bắt nạt trên không gian mạng gây tổn thương tâm lí nặng nề và dai dẳng cho nạn nhân?", "options": ["Kẻ bắt nạt luôn phải đứng đối diện trực tiếp với nạn nhân.", "Việc bắt nạt có thể diễn ra bất cứ lúc nào, kẻ xấu thường ẩn danh và số người xem, bình luận đông gây áp lực khiến nạn nhân tự cô lập.", "Bắt nạt trên mạng chỉ diễn ra trong giờ hành chính.", "Mọi tin nhắn bắt nạt đều tự động biến mất sau 5 giây."], "answer": 1, "explanation": "Trên không gian mạng, kẻ bắt nạt có thể ẩn danh, tấn công liên tục mọi lúc mọi nơi trước sự chứng kiến của đám đông, khiến nạn nhân hoảng sợ, tự cô lập và dễ rơi vào trầm cảm."}, {"id": 24, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Khi phát hiện mình đang bị một tài khoản lạ nhắn tin đe dọa, xúc phạm trên mạng xã hội, cách ứng xử nào sau đây là đúng đắn nhất?", "options": ["Nhắn tin chửi bới, tranh luận qua lại thật gay gắt để bảo vệ danh dự.", "Chuyển tiền ngay cho kẻ đe dọa để mọi chuyện êm xuôi.", "Không trả lời hay tranh luận với kẻ bắt nạt, chụp ảnh lưu giữ toàn bộ bằng chứng và chia sẻ ngay với bố mẹ, thầy cô.", "Xóa toàn bộ tài khoản và giấu kín mọi người vì sợ xấu hổ."], "answer": 2, "explanation": "Biện pháp phòng vệ đúng khi bị bắt nạt qua mạng là không đôi co tranh luận, lưu giữ đầy đủ bằng chứng, chia sẻ với bố mẹ hoặc thầy cô và báo cơ quan công an nếu sự việc nghiêm trọng."}, {"id": 25, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Điểm khác biệt cơ bản về cấu tạo giữa Virus máy tính và Worm (sâu máy tính) là gì?", "options": ["Virus là một phần mềm hoàn chỉnh, còn Worm chỉ là một đoạn mã lệnh nhỏ.", "Virus chỉ là các đoạn mã độc phải gắn với một phần mềm khác mới lây lan được, còn Worm là một phần mềm hoàn chỉnh.", "Virus chỉ lây qua mạng Internet, còn Worm chỉ lây qua đĩa mềm.", "Virus không gây hại cho dữ liệu, còn Worm chỉ dùng để bảo vệ hệ thống."], "answer": 1, "explanation": "Virus không phải phần mềm hoàn chỉnh mà là đoạn mã độc gắn vào phần mềm khác; ngược lại, Worm (sâu máy tính) là một phần mềm hoàn chỉnh có khả năng tự lây lan qua lỗ hổng hoặc lừa người dùng cài đặt."}, {"id": 26, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Cơ chế lây lan phổ biến của sâu máy tính (Worm) là gì?", "options": ["Chỉ lây khi người dùng tháo ổ cứng đem sang cắm vào máy tính khác.", "Lợi dụng lỗ hổng bảo mật của hệ điều hành hoặc lừa người dùng nháy vào liên kết ngầm trong email, tin nhắn để tải và cài đặt vào máy.", "Tự động phát tán qua sóng âm thanh từ loa máy tính.", "Chỉ xuất hiện khi người dùng bật chế độ quét ngoại tuyến."], "answer": 1, "explanation": "Worm thường khai thác lỗ hổng bảo mật của hệ điều hành hoặc ngụy trang dưới các liên kết hấp dẫn trong email, tin nhắn để lừa nạn nhân tự tải về và cài đặt."}, {"id": 27, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Loại phần mềm độc hại nào được đặt tên theo truyền thuyết 'Con ngựa thành Troa', ít chú trọng lây nhiễm mà chuyên thực hiện hành vi nội gián để đánh cắp thông tin hoặc chiếm quyền điều khiển máy?", "options": ["Trojan.", "Firewall.", "Windows Update.", "Quick Scan."], "answer": 0, "explanation": "Trojan là phần mềm nội gián (lấy tên từ Con ngựa thành Troa), ít chú trọng lây nhiễm quy mô lớn mà tập trung vào việc đánh cắp thông tin hoặc chiếm quyền điều khiển máy tính."}, {"id": 28, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Một loại phần mềm gián điệp ngầm ghi lại toàn bộ thao tác gõ bàn phím và nhấp chuột của người dùng nhằm đánh cắp mật khẩu, số thẻ ngân hàng được gọi là gì?", "options": ["Keylogger.", "Backdoor.", "Firewall.", "Defender."], "answer": 0, "explanation": "Keylogger là một dạng spyware (phần mềm gián điệp) chuyên âm thầm ghi lại các phím gõ và thao tác chuột của người dùng để đánh cắp thông tin nhạy cảm."}, {"id": 29, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Biến thể Trojan nào tạo ra một tài khoản bí mật giống như 'cửa sau' để kẻ tấn công có thể truy cập ngầm vào máy tính nạn nhân?", "options": ["Backdoor.", "Keylogger.", "WannaCry.", "Melissa."], "answer": 0, "explanation": "Backdoor (cửa sau) là loại Trojan tạo ra một tài khoản hoặc cổng truy cập bí mật để kẻ xấu xâm nhập ngầm vào máy tính từ xa."}, {"id": 30, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Loại phần mềm nội gián nguy hiểm nào có khả năng chiếm quyền quản trị cao nhất của máy tính, thực hiện mọi hoạt động kể cả xóa sạch dấu vết xâm nhập?", "options": ["Rootkit.", "Spyware thông thường.", "Tiện ích Windows Update.", "Bộ lọc thư rác."], "answer": 0, "explanation": "Rootkit là loại Trojan chiếm quyền cao nhất trên hệ thống, cho phép thực hiện mọi thao tác điều khiển và che giấu, xóa bỏ dấu vết hoạt động của nó."}, {"id": 31, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Sâu máy tính WannaCry bùng phát năm 2017 đã gây thiệt hại nghiêm trọng trên toàn cầu bằng cách thức nào?", "options": ["Tự động gửi tin nhắn quảng cáo rác tới tất cả danh bạ điện thoại.", "Mã hóa toàn bộ dữ liệu trên đĩa cứng của nạn nhân và đòi tiền chuộc mới cung cấp phần mềm giải mã.", "Làm tăng tốc độ quạt tản nhiệt khiến máy tính phát nổ.", "Tự động đặt mua hàng trực tuyến bằng thẻ tín dụng."], "answer": 1, "explanation": "Sâu WannaCry (2017) là phần mềm độc hại tống tiền (ransomware), mã hóa toàn bộ tệp dữ liệu trên đĩa cứng và yêu cầu nạn nhân trả tiền chuộc để lấy khóa giải mã."}, {"id": 32, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Hình thức tấn công từ chối dịch vụ (Denial of Service – DoS) diễn ra như thế nào?", "options": ["Kẻ tấn công gọi điện tới nhà mạng yêu cầu cắt cáp quang của máy chủ.", "Các máy tính bị nhiễm mã độc tạo thành đội quân ngầm, đồng loạt truy cập vào một máy chủ định trước gây quá tải và làm tê liệt máy chủ đó.", "Người dùng tự tắt nguồn máy chủ để bảo trì định kì.", "Phần mềm diệt virus chặn mọi kết nối ra bên ngoài của máy tính cá nhân."], "answer": 1, "explanation": "Tấn công DoS xảy ra khi hàng loạt máy tính nhiễm virus/worm nhận lệnh đồng thời gửi yêu cầu truy cập vào một máy chủ mục tiêu, khiến máy chủ quá tải và ngưng trệ dịch vụ."}, {"id": 33, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Hành động nào sau đây tiềm ẩn nguy cơ rất cao làm máy tính bị lây nhiễm phần mềm độc hại?", "options": ["Cập nhật hệ điều hành thông qua tiện ích Windows Update chính hãng.", "Tải và cài đặt các phần mềm bẻ khóa (crack) được chia sẻ miễn phí trôi nổi trên mạng.", "Bật tính năng bảo vệ thời gian thực của Windows Defender.", "Chỉ truy cập các trang web chính thống có giao thức bảo mật."], "answer": 1, "explanation": "Rất nhiều phần mềm bẻ khóa (crack) cho tải miễn phí trên Internet bị kẻ xấu cố tình chèn sẵn mã độc (virus, trojan, worm) bên trong."}, {"id": 34, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Nam nhận được một tin nhắn từ tài khoản Facebook của bạn thân với nội dung: 'Bình chọn cho mình ở đường link này nhé!' kèm một liên kết lạ. Cách xử lí an toàn nhất của Nam là gì?", "options": ["Nháy ngay vào liên kết và nhập mật khẩu Facebook để bình chọn giúp bạn.", "Chuyển tiếp liên kết đó vào nhóm lớp để mọi người cùng bấm vào.", "Không bấm vào liên kết vội mà gọi điện thoại trực tiếp cho bạn thân để xác minh xem có phải bạn gửi không.", "Tắt phần mềm diệt virus trên máy rồi mới mở liên kết."], "answer": 2, "explanation": "Tài khoản của bạn bè có thể đã bị chiếm quyền điều khiển; khi nhận được liên kết đáng ngờ, cần xác minh qua kênh khác (như gọi điện thoại) trước khi mở."}, {"id": 35, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Phần mềm nào sau đây là phần mềm phòng chống virus của Việt Nam?", "options": ["Kaspersky.", "Norton Antivirus.", "BKAV.", "Avast."], "answer": 2, "explanation": "BKAV là phần mềm phòng chống virus của Việt Nam; các phần mềm còn lại (Kaspersky, Norton Antivirus, Avast) là của nước ngoài."}, {"id": 36, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Thuật ngữ Firewall (bức tường lửa) trong bảo mật máy tính dùng để chỉ cơ chế nào?", "options": ["Hệ thống ngăn chặn các nguy cơ truy cập trái phép và mã độc từ bên ngoài xâm nhập vào máy tính hoặc mạng nội bộ.", "Phần mềm giúp tăng độ sáng màn hình khi làm việc ban đêm.", "Thiết bị làm mát CPU khi máy tính hoạt động quá tải.", "Công cụ nén tệp tin để tiết kiệm dung lượng ổ cứng."], "answer": 0, "explanation": "Firewall (bức tường lửa) là lớp phòng vệ giúp giám sát và ngăn chặn các kết nối độc hại, nguy cơ tấn công từ bên ngoài vào hệ thống."}, {"id": 37, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Trong phần mềm Windows Defender (Windows Security) trên Windows 10, chức năng 'Quick scan' thực hiện nhiệm vụ gì?", "options": ["Quét toàn bộ mọi tệp tin trên tất cả các ổ đĩa cứng của máy tính.", "Chỉ quét các tệp chương trình ở những thư mục hệ thống mà virus thường xuyên lây nhiễm.", "Khởi động lại máy tính để quét ở chế độ ngoại tuyến.", "Xóa toàn bộ lịch sử duyệt web của người dùng."], "answer": 1, "explanation": "Quick scan (Quét nhanh) kiểm tra nhanh các thư mục hệ thống có nguy cơ bị virus lây nhiễm cao nhất."}, {"id": 38, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Khi muốn kiểm tra toàn bộ tất cả các tệp tin và chương trình đang chạy trên mọi ổ đĩa cứng bằng Windows Defender, người dùng nên chọn kiểu quét nào trong Scan options?", "options": ["Quick scan.", "Full scan.", "Custom scan.", "Threat history."], "answer": 1, "explanation": "Full scan (Quét hết) kiểm tra toàn bộ tệp và chương trình đang chạy trên toàn bộ đĩa cứng, thường mất hơn 1 giờ để hoàn tất."}, {"id": 39, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Để quét virus nhanh cho một thư mục cụ thể vừa sao chép từ USB vào máy tính bằng Windows Defender mà không cần mở cửa sổ Settings, thao tác nào sau đây đúng?", "options": ["Nháy nút phải chuột vào thư mục đó và chọn lệnh 'Scan with Windows Defender...'.", "Nhấn tổ hợp phím Ctrl + C rồi dán vào màn hình nền.", "Đổi tên thư mục thành 'Antivirus'.", "Rút USB ra khỏi máy tính ngay lập tức."], "answer": 0, "explanation": "Trong File Explorer, người dùng chỉ cần nháy chuột phải vào thư mục cần kiểm tra và chọn 'Scan with Windows Defender...'."}, {"id": 40, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "question": "Windows Defender cập nhật cơ sở dữ liệu nhận diện các mẫu virus mới bằng cách nào?", "options": ["Người dùng phải tự viết mã nhận diện mới hằng ngày.", "Tự động cập nhật mỗi khi hệ điều hành được cập nhật thông qua tiện ích Windows Update.", "Chỉ cập nhật được khi mang máy tính ra trung tâm bảo hành.", "Không bao giờ cần cập nhật dữ liệu mẫu virus."], "answer": 1, "explanation": "Windows Defender được tích hợp sẵn trong Windows 10 và tự động cập nhật mẫu nhận diện virus mới thông qua tiện ích Windows Update."}, {"id": 41, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Điểm khác biệt cơ bản về cơ chế điều chỉnh giữa pháp luật và đạo đức là gì?", "options": ["Pháp luật được điều chỉnh bằng dư luận xã hội, còn đạo đức do Nhà nước cưỡng chế thi hành.", "Pháp luật quy định những hành vi bị Nhà nước cưỡng chế xử lí, còn đạo đức là chuẩn mực xã hội con người tự giác thực hiện thông qua dư luận và giáo dục.", "Pháp luật chỉ áp dụng ngoài đời thực, còn đạo đức chỉ áp dụng trên không gian mạng.", "Pháp luật và đạo đức đều hoàn toàn không có chế tài hay biện pháp điều chỉnh nào."], "answer": 1, "explanation": "Pháp luật quy định rõ hành vi vi phạm mà Nhà nước sẽ cưỡng chế; còn đạo đức là hệ thống quy tắc, chuẩn mực xã hội mà con người tự giác thực hiện, được điều chỉnh bằng dư luận xã hội và giáo dục."}, {"id": 42, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Yếu tố đặc thù nào của không gian mạng khiến hậu quả của một hành vi xấu thường lan rộng và trở nên trầm trọng hơn so với giao tiếp trực tiếp?", "options": ["Thông tin trên mạng chỉ tồn tại tối đa 10 phút rồi tự biến mất vĩnh viễn.", "Người dùng có thể ẩn danh, giao tiếp mọi lúc mọi nơi, thông tin phát tán rất nhanh, rộng và lưu trữ lâu dài.", "Mọi bài đăng trên mạng đều phải qua kiểm duyệt thủ công của cơ quan chức năng trước khi hiển thị.", "Chỉ có tối đa 10 người đọc được một bài viết công khai trên mạng xã hội."], "answer": 1, "explanation": "Trên không gian mạng, giao tiếp gián tiếp và ẩn danh khiến kẻ xấu mạnh bạo hơn, đồng thời thông tin được phát tán nhanh, rộng và lưu trữ lâu dài nên hậu quả nghiêm trọng hơn."}, {"id": 43, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Hành vi tự ý công bố thông tin cá nhân (số điện thoại, địa chỉ, hình ảnh riêng tư) của người khác lên mạng xã hội khi chưa được phép, gây ảnh hưởng đến uy tín, danh dự của họ là hành vi gì?", "options": ["Hành vi tự do ngôn luận hợp pháp.", "Hành vi vi phạm pháp luật.", "Hành vi quảng bá văn hóa số.", "Hành vi bảo vệ quyền tác giả."], "answer": 1, "explanation": "Công bố thông tin cá nhân hay tổ chức mà không được phép, gây ảnh hưởng đến uy tín và danh dự của cá nhân hay tổ chức là hành vi vi phạm pháp luật."}, {"id": 44, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Thư điện tử hoặc tin nhắn quảng cáo bị coi là thư rác, tin nhắn rác khi nào?", "options": ["Khi người gửi sử dụng phông chữ màu xanh.", "Khi người nhận không muốn nhận hoặc không bắt buộc phải nhận theo quy định của pháp luật nhưng vẫn bị gửi quấy nhiễu.", "Khi thư được gửi vào buổi sáng các ngày trong tuần.", "Khi thư chỉ có nội dung chúc mừng sinh nhật bạn bè."], "answer": 1, "explanation": "Những thư hay tin nhắn nhằm mục đích quảng cáo mà người nhận không muốn nhận hoặc không bắt buộc phải nhận theo quy định pháp luật được gọi là thư rác, tin nhắn rác."}, {"id": 45, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Văn bản nào sau đây được Bộ Thông tin và Truyền thông ban hành ngày 17/6/2021 nhằm định hướng chuẩn mực hành vi cho tổ chức, cá nhân khi tham gia mạng xã hội?", "options": ["Bộ Quy tắc ứng xử trên mạng xã hội (Quyết định số 874/QĐ-BTTTT).", "Luật Giao dịch điện tử (2005).", "Nghị định số 90/2008/NĐ-CP về chống thư rác.", "Luật Sở hữu trí tuệ (2019)."], "answer": 0, "explanation": "Ngày 17/6/2021, Bộ Thông tin và Truyền thông đã ban hành Bộ Quy tắc ứng xử trên mạng xã hội theo Quyết định số 874/QĐ-BTTTT."}, {"id": 46, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Bộ Quy tắc ứng xử trên mạng xã hội (Quyết định 874/QĐ-BTTTT) khuyến khích người dùng thực hiện điều nào sau đây?", "options": ["Sử dụng nhiều tài khoản ảo ẩn danh để bình luận công kích người khác.", "Sử dụng tên thật, chia sẻ thông tin tích cực, gương người tốt việc tốt và quảng bá hình ảnh đất nước, con người, văn hóa Việt Nam.", "Chia sẻ mọi tin đồn giật gân để tăng lượng người theo dõi.", "Tải và phát tán miễn phí các bộ phim chiếu rạp có bản quyền."], "answer": 1, "explanation": "Quyết định 874/QĐ-BTTTT khuyến khích người dùng sử dụng tên thật, chia sẻ thông tin tích cực, gương người tốt việc tốt và quảng bá văn hóa, hình ảnh đất nước, con người Việt Nam."}, {"id": 47, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Một người dùng mạng xã hội thấy bài viết bịa đặt tin đồn thất thiệt gây hoang mang dư luận nên đã nhấn nút 'Chia sẻ' (Share) về trang cá nhân của mình. Khi bị cơ quan chức năng xử phạt, người này giải thích rằng mình chỉ chia sẻ lại chứ không tự bịa ra tin đó. Nhận định nào sau đây đúng?", "options": ["Người này không có lỗi vì không phải tác giả viết ra thông tin sai sự thật.", "Người này vẫn vi phạm pháp luật vì hành vi chia sẻ thông tin giả mạo, sai sự thật cũng bị xử phạt theo quy định.", "Người này chỉ bị nhắc nhở nếu bài viết có dưới 100 lượt thích.", "Hành vi chia sẻ lại thông tin trên mạng xã hội không bao giờ chịu trách nhiệm pháp lí."], "answer": 1, "explanation": "Theo Điều 101 khoản 1 Nghị định 15/2020/NĐ-CP và quy định pháp luật hiện hành, cả hành vi cung cấp lẫn hành vi chia sẻ thông tin giả mạo, sai sự thật đều là vi phạm pháp luật và bị xử phạt."}, {"id": 48, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Hành vi cung cấp, chia sẻ hình ảnh bản đồ Việt Nam trên mạng nhưng không thể hiện hoặc thể hiện không đúng chủ quyền quốc gia sẽ bị xử lí theo văn bản pháp luật nào?", "options": ["Điều 101 khoản 1 của Nghị định 15/2020/NĐ-CP.", "Quy định nội bộ của câu lạc bộ Tin học trường học.", "Không bị xử lí vì chỉ là hình ảnh minh họa.", "Nghị định số 90/2008/NĐ-CP về chống thư rác."], "answer": 0, "explanation": "Điểm g khoản 1 Điều 101 Nghị định 15/2020/NĐ-CP quy định xử phạt hành chính hành vi cung cấp, chia sẻ hình ảnh bản đồ Việt Nam nhưng không thể hiện hoặc thể hiện không đúng chủ quyền quốc gia."}, {"id": 49, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Ngay cả khi một thông tin định đăng lên mạng xã hội KHÔNG vi phạm các điều cấm của pháp luật, người đăng vẫn cần cân nhắc yếu tố nào trước khi chia sẻ?", "options": ["Cân nhắc hậu quả về mặt đạo đức, vì một tin vô hại với người này có thể gây tổn thương hoặc tai họa cho người khác.", "Không cần cân nhắc bất cứ điều gì vì pháp luật không cấm.", "Chỉ cần xem bài đăng có đủ 500 kí tự hay không.", "Chỉ cần chọn khung giờ đăng vào ban đêm."], "answer": 0, "explanation": "Ngay cả khi tin đưa không vi phạm pháp luật, người dùng vẫn phải tính đến các hậu quả về mặt đạo đức xã hội để tránh gây tổn hại cho người khác."}, {"id": 50, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Trong một vụ xô xát giữa hai học sinh, một số bạn đứng xung quanh không can ngăn mà còn quay video rồi đăng lên mạng xã hội kèm lời lẽ giễu cợt khiến nạn nhân suy sụp tinh thần. Hành vi quay và đăng video cổ súy bạo lực học đường này bị đánh giá như thế nào?", "options": ["Là hành vi vi phạm đạo đức và có thể vi phạm pháp luật nếu xúc phạm nghiêm trọng danh dự, nhân phẩm của nạn nhân.", "Là hành vi dũng cảm đáng biểu dương trên mạng xã hội.", "Là hoạt động báo chí hợp pháp của học sinh.", "Hoàn toàn bình thường vì không trực tiếp tham gia đánh bạn."], "answer": 0, "explanation": "Việc quay và đăng video bạo lực học đường lên mạng gián tiếp cổ súy bạo lực, vi phạm nghiêm trọng chuẩn mực đạo đức và có thể bị xử lí pháp luật về hành vi làm nhục, xúc phạm danh dự người khác."}, {"id": 51, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Theo Luật Sở hữu trí tuệ (2019), quyền tác giả đối với tác phẩm (bài báo, bức tranh, chương trình máy tính...) bao gồm hai nhóm quyền nào?", "options": ["Quyền nhân thân và quyền tài sản.", "Quyền sở hữu phần cứng và quyền truy cập Internet.", "Quyền quản trị mạng và quyền bảo mật dữ liệu.", "Quyền bẻ khóa phần mềm và quyền phân phối miễn phí."], "answer": 0, "explanation": "Luật Sở hữu trí tuệ quy định quyền tác giả đối với tác phẩm bao gồm hai nhóm quyền là quyền nhân thân và quyền tài sản."}, {"id": 52, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Quyền nào sau đây thuộc nhóm QUYỀN NHÂN THÂN của tác giả đối với tác phẩm?", "options": ["Sao chép tác phẩm để bán ra thị trường.", "Đặt tên cho tác phẩm, đứng tên thật hoặc bút danh và bảo vệ sự toàn vẹn của tác phẩm.", "Cho thuê bản gốc hoặc bản sao chương trình máy tính.", "Chuyển nhượng quyền kinh doanh thương mại tác phẩm cho công ty khác."], "answer": 1, "explanation": "Quyền nhân thân bao gồm: đặt tên tác phẩm; đứng tên thật hoặc bút danh; công bố hoặc cho phép công bố tác phẩm; bảo vệ sự toàn vẹn của tác phẩm."}, {"id": 53, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Quyền nào sau đây thuộc nhóm QUYỀN TÀI SẢN của chủ sở hữu quyền tác giả?", "options": ["Đứng tên thật hoặc bút danh trên tác phẩm.", "Đặt tên cho tác phẩm khi sáng tác.", "Làm tác phẩm phái sinh, sao chép tác phẩm, truyền đạt tác phẩm đến công chúng và cho thuê chương trình máy tính.", "Yêu cầu không ai được cắt xén nội dung gây hại danh dự tác giả."], "answer": 2, "explanation": "Quyền tài sản gồm: làm tác phẩm phái sinh, sao chép tác phẩm, truyền đạt tác phẩm đến công chúng, cho thuê bản gốc hoặc bản sao chương trình máy tính..."}, {"id": 54, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Điểm khác biệt về trọng tâm bảo hộ giữa khái niệm 'quyền tác giả' và 'bản quyền' là gì?", "options": ["Quyền tác giả coi người sáng tạo ra tác phẩm là trung tâm (bảo hộ cả quyền nhân thân và quyền tài sản), còn bản quyền ưu tiên bảo vệ quyền lợi đầu tư kinh tế của chủ sở hữu.", "Quyền tác giả chỉ áp dụng cho sách giấy, còn bản quyền chỉ áp dụng cho phần mềm.", "Bản quyền bảo vệ quyền nhân thân, còn quyền tác giả không bảo vệ quyền nhân thân.", "Văn bản pháp luật Việt Nam chỉ dùng thuật ngữ 'bản quyền' mà không dùng 'quyền tác giả'."], "answer": 0, "explanation": "Quyền tác giả đặt người sáng tạo làm trung tâm (gồm cả quyền nhân thân và quyền tài sản), còn bản quyền thiên về bảo vệ lợi ích đầu tư kinh tế. Pháp luật Việt Nam dùng thuật ngữ chính thức là 'quyền tác giả'."}, {"id": 55, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Khi người dùng mua hệ điều hành Windows hoặc bộ phần mềm Microsoft Office tại cửa hàng chính hãng, thực chất họ đang mua gì?", "options": ["Mua toàn bộ bản quyền phần mềm đó và có quyền tự ý sao chép bán lại cho người khác.", "Mua quyền sử dụng (licence) phần mềm theo đúng số lượng máy tính quy định, còn bản quyền vẫn thuộc công ty Microsoft.", "Mua quyền sửa đổi mã nguồn của Windows để bán dưới tên mình.", "Mua quyền phát hành miễn phí phần mềm lên các diễn đàn mạng."], "answer": 1, "explanation": "Khi mua Windows hay Office, người dùng chỉ mua quyền sử dụng (licence) cho số máy quy định; bản quyền tác phẩm vẫn thuộc về công ty Microsoft."}, {"id": 56, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Lan mua một đĩa phần mềm có bản quyền cấp phép sử dụng cho 1 máy tính. Sau khi cài xong trên máy của mình, Lan mang đĩa đó cài thêm cho máy tính của bạn thân. Hành vi của Lan là gì?", "options": ["Hoàn toàn hợp pháp vì Lan đã bỏ tiền mua đĩa phần mềm.", "Vi phạm bản quyền phần mềm vì cài đặt vượt quá số lượng máy được cấp quyền sử dụng.", "Hành vi chia sẻ tài nguyên được khuyến khích trong Luật Sở hữu trí tuệ.", "Không vi phạm nếu hai bạn học cùng một lớp."], "answer": 1, "explanation": "Quyền sử dụng (licence) tính theo số máy được cài đặt. Cài đặt cho máy thứ hai khi chỉ mua quyền sử dụng cho 1 máy là hành vi vi phạm bản quyền."}, {"id": 57, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Hành vi nào sau đây KHÔNG vi phạm bản quyền sản phẩm tin học?", "options": ["Bẻ khóa (crack) một phần mềm thương mại chỉ để thử khả năng lập trình chứ không dùng.", "Mượn tài khoản học khóa tiếng Anh trực tuyến trả phí của bạn để cùng vào học.", "Sang nhà bạn và sử dụng nhờ phần mềm có bản quyền ngay trên chính máy tính của bạn.", "Sao chép các đĩa cài đặt phần mềm bản quyền đem bán giá rẻ."], "answer": 2, "explanation": "Dùng nhờ phần mềm trực tiếp trên máy tính đã được cấp phép bản quyền của bạn không sao chép hay phát tán trái phép nên không vi phạm bản quyền. Các hành vi A, B, D đều vi phạm bản quyền."}, {"id": 58, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Một lập trình viên sau khi nghỉ việc tại công ty phần mềm A đã mang mã nguồn phần mềm mà mình từng viết trong thời gian làm việc tại công ty A để phát triển phần mềm cạnh tranh bán ra thị trường. Hành vi này vi phạm điều gì?", "options": ["Vi phạm bản quyền vì công ty A là chủ sở hữu phần mềm được tạo ra trong thời gian làm việc tại công ty, nhân viên không được chiếm đoạt mã nguồn.", "Không vi phạm vì lập trình viên đó là người trực tiếp gõ các dòng mã.", "Chỉ vi phạm quy tắc chính tả tiếng Anh.", "Hợp pháp nếu phần mềm mới đổi màu giao diện."], "answer": 0, "explanation": "Nhân viên phát triển phần mềm cho công ty là tác giả nhưng công ty mới là chủ sở hữu quyền tác giả; việc mang mã nguồn của công ty ra làm sản phẩm cạnh tranh là hành vi chiếm đoạt mã phần mềm, vi phạm bản quyền."}, {"id": 59, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Vì sao các sản phẩm số (phần mềm, dữ liệu âm nhạc, phim ảnh số hóa) lại đặc biệt dễ bị xâm phạm bản quyền và gây thiệt hại lớn cho nhà đầu tư?", "options": ["Vì sản phẩm số không thể lưu trữ trên ổ cứng hay thẻ nhớ.", "Vì sản phẩm số dễ sao chép với chi phí rất thấp và dễ phát tán nhanh trên quy mô lớn qua mạng.", "Vì sản phẩm số không được pháp luật bảo hộ quyền tác giả.", "Vì chi phí sản xuất ra phần mềm gốc luôn bằng 0 đồng."], "answer": 1, "explanation": "Sản phẩm số có đặc tính dễ sao chép nguyên bản với chi phí gần như bằng không và dễ dàng phát tán rộng rãi qua Internet, gây thiệt hại kinh tế nghiêm trọng cho chủ sở hữu."}, {"id": 60, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "question": "Khi được bạn nhắc nhở về việc sử dụng phần mềm bẻ khóa trái phép, Bình nói: 'Trước đây mình không biết quy định về bản quyền, mà không biết thì không có lỗi'. Nhận định nào sau đây đúng về quan điểm của Bình?", "options": ["Bình nói đúng, pháp luật miễn trách nhiệm cho mọi trường hợp chưa đọc văn bản luật.", "Quan niệm của Bình là sai, vì mọi công dân đều có nghĩa vụ tuân thủ pháp luật và không thể lấy lí do 'không biết' để miễn trừ hành vi vi phạm bản quyền.", "Bình chỉ có lỗi nếu bán phần mềm bẻ khóa thu lợi trên 100 triệu đồng.", "Bình được phép tiếp tục dùng phần mềm bẻ khóa thêm 1 năm rồi mới xóa."], "answer": 1, "explanation": "Theo nguyên tắc pháp lí, người vi phạm không thể viện lí do 'không biết quy định' để biện minh hay miễn trách nhiệm đối với hành vi vi phạm bản quyền."}, {"id": 61, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Đặc điểm nào giúp ngôn ngữ lập trình bậc cao thuận tiện cho con người trong việc viết, đọc và hiểu chương trình?", "options": ["Các câu lệnh chỉ gồm các dãy số nhị phân 0 và 1.", "Các câu lệnh được viết gần với ngôn ngữ tự nhiên.", "Máy tính có thể thực hiện trực tiếp mà không cần thông qua chương trình dịch.", "Mỗi câu lệnh chỉ chạy được trên duy nhất một dòng máy tính cố định."], "answer": 1, "explanation": "Ngôn ngữ lập trình bậc cao có các câu lệnh được viết gần với ngôn ngữ tự nhiên nên giúp người lập trình dễ viết, dễ đọc và dễ hiểu hơn."}, {"id": 62, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Để máy tính có thể hiểu và thực hiện được một chương trình viết bằng ngôn ngữ lập trình bậc cao như Python, cần phải có công cụ nào sau đây?", "options": ["Phần mềm soạn thảo văn bản Microsoft Word.", "Chương trình dịch để chuyển chương trình sang ngôn ngữ máy.", "Thiết bị đọc thẻ định danh sóng radio RFID.", "Phần mềm quét virus ngoại tuyến."], "answer": 1, "explanation": "Máy tính chỉ thực hiện trực tiếp được lệnh viết bằng ngôn ngữ máy, do đó chương trình viết bằng ngôn ngữ bậc cao cần được dịch sang ngôn ngữ máy nhờ chương trình dịch."}, {"id": 63, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Ngôn ngữ lập trình bậc cao Python do ai sáng tạo ra và ra mắt lần đầu vào năm nào?", "options": ["Bill Gates, năm 1985.", "Guido van Rossum, năm 1991.", "Linus Torvalds, năm 1995.", "Dennis Ritchie, năm 1972."], "answer": 1, "explanation": "Python do Guido van Rossum (người Hà Lan) sáng tạo ra và ra mắt lần đầu tiên vào năm 1991."}, {"id": 64, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Vì sao ngôn ngữ lập trình Python lại được sử dụng rất phổ biến trong nghiên cứu khoa học và giáo dục hiện nay?", "options": ["Vì Python là phần mềm thương mại độc quyền có giá bản quyền rất cao.", "Vì Python có cú pháp đơn giản, mã nguồn mở, không phụ thuộc hệ điều hành và có kho thư viện phong phú về trí tuệ nhân tạo, phân tích dữ liệu, kĩ thuật robot.", "Vì Python chỉ chạy được trên các siêu máy tính chuyên dụng.", "Vì Python không hỗ trợ tính toán với số thực và xâu kí tự."], "answer": 1, "explanation": "Python có cú pháp đơn giản, dễ dùng, mã nguồn mở, đa nền tảng và sở hữu hệ sinh thái thư viện phong phú (AI, khoa học dữ liệu, robot...) nên rất phổ biến trong nghiên cứu và giáo dục."}, {"id": 65, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Dãy các ngôn ngữ nào sau đây đều là ngôn ngữ lập trình bậc cao?", "options": ["Python, Java, C/C++.", "Ngôn ngữ máy, Hợp ngữ, Mã nhị phân.", "Windows, Linux, macOS.", "Google Docs, Dropbox, Zoom."], "answer": 0, "explanation": "Python, Java và C/C++ đều là những ngôn ngữ lập trình bậc cao thông dụng hiện nay."}, {"id": 66, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Môi trường lập trình Python cung cấp hai chế độ làm việc nào?", "options": ["Chế độ gõ lệnh trực tiếp và chế độ soạn thảo.", "Chế độ quét nhanh và chế độ quét ngoại tuyến.", "Chế độ mã nhị phân và chế độ hợp ngữ.", "Chế độ trực tuyến và chế độ điện toán đám mây."], "answer": 0, "explanation": "Môi trường lập trình Python có hai chế độ là chế độ gõ lệnh trực tiếp (Interactive/Shell) và chế độ soạn thảo (Editor/Script)."}, {"id": 67, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Kí hiệu '>>>' xuất hiện trên cửa sổ làm việc của IDLE Shell Python được gọi là gì?", "options": ["Con trỏ soạn thảo văn bản.", "Dấu nhắc của Python (báo hiệu nơi nhập lệnh ở chế độ gõ lệnh trực tiếp).", "Kí hiệu bắt đầu dòng chú thích.", "Phép toán so sánh lớn hơn trong Python."], "answer": 1, "explanation": "Kí hiệu >>> là dấu nhắc của Python trong chế độ gõ lệnh trực tiếp, báo hiệu vị trí người dùng nhập câu lệnh rồi nhấn Enter để thực hiện."}, {"id": 68, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Chế độ gõ lệnh trực tiếp trong môi trường Python thường được sử dụng hiệu quả nhất cho mục đích nào?", "options": ["Viết các dự án phần mềm lớn gồm hàng nghìn dòng lệnh.", "Tính toán và kiểm tra nhanh từng câu lệnh.", "Đóng gói tệp cài đặt cho hệ điều hành Windows.", "Thiết kế giao diện trang web bằng đồ họa."], "answer": 1, "explanation": "Chế độ gõ lệnh trực tiếp thực hiện từng lệnh ngay sau khi nhấn Enter nên rất thuận tiện để tính toán và kiểm tra nhanh các lệnh."}, {"id": 69, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Trong cửa sổ IDLE của Python, để mở một cửa sổ mới chuyển sang chế độ soạn thảo chương trình hoàn chỉnh, ta thực hiện thao tác nào?", "options": ["Chọn File -> New File.", "Chọn Run -> Run Module.", "Gõ lệnh quit() sau dấu nhắc >>>.", "Nhấn tổ hợp phím Ctrl + Z."], "answer": 0, "explanation": "Để mở màn hình soạn thảo chương trình trong IDLE Python, ta chọn bảng chọn File -> New File (hoặc File -> New)."}, {"id": 70, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Sau khi soạn thảo xong chương trình trong cửa sổ soạn thảo của Python và lưu tệp, phím tắt nào dùng để chạy (thực hiện) chương trình?", "options": ["Phím F1.", "Phím F5.", "Tổ hợp phím Ctrl + S.", "Phím Esc."], "answer": 1, "explanation": "Trong cửa sổ soạn thảo của IDLE Python, chọn Run -> Run Module hoặc nhấn phím F5 để thực hiện chương trình (còn Ctrl + S dùng để lưu tệp)."}, {"id": 71, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Tệp chương trình nguồn viết bằng ngôn ngữ Python thường được lưu với phần mở rộng mặc định là gì?", "options": [".py", ".docx", ".html", ".exe"], "answer": 0, "explanation": "Các tệp chương trình viết bằng Python có phần mở rộng mặc định là .py (ví dụ: Bai1.py)."}, {"id": 72, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Để kết thúc một phiên làm việc trong chế độ gõ lệnh trực tiếp của Python bằng câu lệnh, ta gõ lệnh nào rồi nhấn Enter?", "options": ["quit() hoặc exit()", "stop() hoặc end()", "close() hoặc finish()", "print() hoặc run()"], "answer": 0, "explanation": "Để kết thúc phiên làm việc với Python bằng lệnh, ta gõ quit() hoặc exit() rồi nhấn Enter."}, {"id": 73, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Trong chương trình Python, kí hiệu nào được dùng để bắt đầu một dòng chú thích?", "options": ["#", "//", "/*", "--"], "answer": 0, "explanation": "Trong Python, kí hiệu # đánh dấu vị trí bắt đầu dòng chú thích; trình thông dịch sẽ bỏ qua nội dung từ dấu # đến hết dòng đó."}, {"id": 74, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Khi nhập biểu thức >>> 5 / 2 trong chế độ gõ lệnh trực tiếp của Python, kết quả trả về và kiểu dữ liệu của kết quả là gì?", "options": ["2, kiểu số nguyên.", "2.5, kiểu số thực.", "'5/2', kiểu xâu kí tự.", "Báo lỗi cú pháp."], "answer": 1, "explanation": "Trong Python, phép chia / luôn trả về kết quả là số thực; 5 / 2 cho kết quả là 2.5 (kiểu số thực)."}, {"id": 75, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Kết quả và kiểu dữ liệu trả về của biểu thức >>> 10 + 7 / 2 trong Python là gì?", "options": ["13.5, kiểu số thực.", "8.5, kiểu số thực.", "13, kiểu số nguyên.", "8, kiểu số nguyên."], "answer": 0, "explanation": "Phép chia thực hiện trước: 7 / 2 = 3.5; sau đó 10 + 3.5 = 13.5 (kiểu số thực)."}, {"id": 76, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Lệnh nào sau đây trong Python dùng để đưa dữ liệu ra màn hình?", "options": ["print()", "input()", "scan()", "write()"], "answer": 0, "explanation": "Lệnh print() trong Python có chức năng xuất (in) một hoặc nhiều giá trị dữ liệu ra màn hình."}, {"id": 77, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Khi thực hiện câu lệnh print(\"Dãy ba số chẵn:\", 2, 4, 6), màn hình sẽ hiển thị kết quả như thế nào?", "options": ["Dãy ba số chẵn: 2 4 6", "Dãy ba số chẵn:246", "\"Dãy ba số chẵn:\", 2, 4, 6", "Dãy ba số chẵn: 12"], "answer": 0, "explanation": "Khi lệnh print() in nhiều giá trị trên một dòng, giữa các giá trị mặc định được ngăn cách bởi một dấu cách: Dãy ba số chẵn: 2 4 6."}, {"id": 78, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Kết quả hiển thị trên màn hình khi thực hiện lệnh print(\"13 + 10*3/2 - 3*2 =\", 13 + 10*3/2 - 3*2) là gì?", "options": ["13 + 10*3/2 - 3*2 = 22.0", "13 + 10*3/2 - 3*2 = 22", "22.0 = 22.0", "Báo lỗi cú pháp."], "answer": 0, "explanation": "Phần trong ngoặc kép in nguyên văn '13 + 10*3/2 - 3*2 =', còn biểu thức số học tính ra 13 + 15.0 - 6 = 22.0 (kiểu số thực do có phép chia /)."}, {"id": 79, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Câu lệnh nào sau đây sẽ bị Python báo lỗi cú pháp (SyntaxError) khi thực hiện?", "options": ["print(\"Xin chào lớp 10\")", "print('Học tập suốt đời')", "\"Bạn là học sinh, bạn tên là \"Nguyễn Việt Anh\"\"", "print(\"\"\"Dòng 1\nDòng 2\"\"\")"], "answer": 2, "explanation": "Việc đặt trực tiếp cặp dấu nháy kép bên trong một xâu cũng dùng dấu nháy kép mà không xử lí sẽ làm Python hiểu nhầm điểm kết thúc xâu, dẫn đến lỗi cú pháp."}, {"id": 80, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "question": "Để viết một xâu kí tự có nhiều dòng (dùng phím Enter xuống dòng trực tiếp ở giữa xâu) trong Python, ta đặt xâu kí tự đó giữa cặp kí hiệu nào?", "options": ["Cặp ba dấu nháy kép \"\"\" ... \"\"\" (hoặc ba dấu nháy đơn).", "Cặp dấu ngoặc vuông [ ... ].", "Cặp dấu ngoặc nhọn { ... }.", "Cặp dấu thăng # ... #."], "answer": 0, "explanation": "Khi viết xâu kí tự giữa cặp ba dấu nháy kép \"\"\" ... \"\"\", người lập trình có thể nhấn phím Enter để xuống dòng trực tiếp ở giữa xâu."}, {"id": 81, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Trong ngôn ngữ lập trình Python, khái niệm 'biến' được định nghĩa như thế nào?", "options": ["Là một từ khóa cố định không bao giờ thay đổi giá trị.", "Là tên (định danh) của một vùng nhớ dùng để lưu trữ giá trị (dữ liệu) và giá trị đó có thể được thay đổi khi thực hiện chương trình.", "Là một phép toán số học dùng để chia lấy phần dư.", "Là tên của tệp chương trình được lưu trên đĩa cứng."], "answer": 1, "explanation": "Biến là tên (định danh) của một vùng nhớ dùng để lưu trữ giá trị (dữ liệu) và giá trị đó có thể thay đổi trong quá trình thực hiện chương trình."}, {"id": 82, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Biến trong Python được khởi tạo và xác định kiểu dữ liệu vào thời điểm nào?", "options": ["Phải khai báo trước kiểu dữ liệu ở đầu chương trình bằng từ khóa var.", "Được tạo ra và tự động xác định kiểu dữ liệu ngay tại thời điểm thực hiện lệnh gán giá trị.", "Chỉ được xác định sau khi tắt máy tính khởi động lại.", "Mọi biến trong Python đều mặc định chỉ lưu được số nguyên."], "answer": 1, "explanation": "Trong Python, biến được tạo ra khi thực hiện lệnh gán và kiểu dữ liệu của biến được xác định tự động tại thời điểm gán giá trị nên không cần khai báo trước kiểu dữ liệu."}, {"id": 83, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Tên biến nào sau đây HỢP LỆ theo quy tắc đặt tên biến của Python?", "options": ["12abc", "My country", "m123&b", "_name"], "answer": 3, "explanation": "Tên biến chỉ gồm chữ cái tiếng Anh, chữ số, dấu gạch dưới '_' và không bắt đầu bằng chữ số. '_name' hợp lệ; '12abc' bắt đầu bằng số, 'My country' có dấu cách, 'm123&b' chứa kí tự '&'."}, {"id": 84, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Tên biến nào sau đây KHÔNG hợp lệ trong Python?", "options": ["xyzABC", "_if", "true", "global"], "answer": 3, "explanation": "'global' là từ khóa của Python nên không được dùng làm tên biến. Lưu ý: '_if' có dấu gạch dưới, 'true' viết thường chữ t (từ khóa là True) nên đều là tên biến hợp lệ."}, {"id": 85, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Vì sao câu lệnh gán >>> if = 12 bị Python báo lỗi 'SyntaxError: invalid syntax'?", "options": ["Vì số 12 quá lớn đối với bộ nhớ Python.", "Vì 'if' là từ khóa của Python nên không được phép đặt làm tên biến.", "Vì thiếu dấu chấm phẩy ở cuối câu lệnh.", "Vì biến chỉ được phép nhận giá trị là xâu kí tự."], "answer": 1, "explanation": "Từ khóa (keyword) là các từ đặc biệt tham gia vào cấu trúc ngôn ngữ lập trình (như if, with, for, while...), không được phép đặt tên biến trùng với từ khóa."}, {"id": 86, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Sau khi thực hiện tuần tự các câu lệnh sau:\n>>> x = 10\n>>> y = x**2 - 1\n>>> x = x/2 + y\nGiá trị cuối cùng của hai biến x và y lần lượt là bao nhiêu?", "options": ["x = 104.0 và y = 99", "x = 104 và y = 99", "x = 10 và y = 99", "x = 104.0 và y = 19"], "answer": 0, "explanation": "Ban đầu x = 10; tiếp theo y = 10**2 - 1 = 100 - 1 = 99; cuối cùng x = 10/2 + 99 = 5.0 + 99 = 104.0 (kiểu số thực do có phép chia /)."}, {"id": 87, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Sau khi thực hiện hai lệnh:\n>>> a, b = 2, 3\n>>> a, b = a + b, a - b\nGiá trị của a và b lần lượt là bao nhiêu?", "options": ["a = 5, b = 2", "a = 5, b = -1", "a = 2, b = 3", "a = 6, b = -1"], "answer": 1, "explanation": "Ở lệnh gán đồng thời a, b = a + b, a - b, Python tính cả hai biểu thức vế phải với giá trị cũ (a = 2, b = 3): a + b = 5 và a - b = -1, sau đó gán a = 5, b = -1."}, {"id": 88, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Cho trước hai biến x = 10 và y = 7. Câu lệnh nào sau đây giúp hoán đổi trực tiếp giá trị của hai biến x và y cho nhau trong Python?", "options": ["x = y", "x, y = y, x", "x = y = 10", "x + y = y + x"], "answer": 1, "explanation": "Cú pháp gán đồng thời x, y = y, x tính giá trị cũ của y và x ở vế phải rồi gán tương ứng cho x và y ở vế trái, giúp hoán đổi giá trị hai biến nhanh gọn."}, {"id": 89, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Trong Python, phép toán '//' và phép toán '%' trên hai số nguyên dương thực hiện chức năng gì?", "options": ["'//' lấy thương nguyên của phép chia nguyên, '%' lấy số dư của phép chia nguyên.", "'//' tính lũy thừa, '%' tính tỉ số phần trăm.", "'//' chia lấy số thực, '%' chia lấy phần nguyên.", "'//' nối hai xâu kí tự, '%' lặp lại xâu kí tự."], "answer": 0, "explanation": "Phép toán // dùng để lấy thương nguyên của phép chia nguyên (VD: 10 // 3 = 3), còn phép toán % dùng để lấy số dư của phép chia nguyên (VD: 10 % 3 = 1)."}, {"id": 90, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Biểu thức nào sau đây luôn cho kết quả bằng đúng giá trị của số nguyên dương a (với b là số nguyên dương)?", "options": ["(a // b) * b + a % b", "(a / b) * b - a % b", "(a % b) * b + a // b", "a // b + a % b"], "answer": 0, "explanation": "Theo định lí phép chia có dư: số bị chia = thương nguyên × số chia + số dư, tức là (a // b) * b + a % b == a."}, {"id": 91, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Kết quả của biểu thức >>> 4**2**3 trong Python là bao nhiêu?", "options": ["4096", "65536", "24", "512"], "answer": 1, "explanation": "Phép lũy thừa (**) có tính kết hợp từ phải sang trái: 4**2**3 = 4**(2**3) = 4**8 = 65536."}, {"id": 92, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Thứ tự ưu tiên thực hiện các phép toán số học (khi không có dấu ngoặc) trong Python từ cao xuống thấp là gì?", "options": ["Cộng, trừ (+, -) -> Nhân, chia (*, /, //, %) -> Lũy thừa (**).", "Lũy thừa (**) -> Nhân, chia, chia nguyên, chia dư (*, /, //, %) -> Cộng, trừ (+, -).", "Thực hiện hoàn toàn từ trái sang phải không phân biệt phép toán.", "Chia lấy dư (%) -> Cộng, trừ (+, -) -> Lũy thừa (**)."], "answer": 1, "explanation": "Phép lũy thừa ** có độ ưu tiên cao nhất, tiếp theo là các phép *, /, //, %, và thấp nhất là các phép +, -."}, {"id": 93, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Kết quả của biểu thức >>> (12 - 10 // 2)**2 - 1 trong Python là bao nhiêu?", "options": ["48", "0", "48.0", "35"], "answer": 0, "explanation": "Tính trong ngoặc trước: 10 // 2 = 5; 12 - 5 = 7. Sau đó 7**2 = 49; cuối cùng 49 - 1 = 48 (kiểu số nguyên)."}, {"id": 94, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Biểu thức >>> (13 + 45**2) * (30 // 12 - 5 / 2) có giá trị bằng bao nhiêu?", "options": ["Báo lỗi cú pháp.", "-1019.0", "1019", "0.0"], "answer": 1, "explanation": "Ta có 13 + 45**2 = 13 + 2025 = 2038; còn 30 // 12 - 5 / 2 = 2 - 2.5 = -0.5. Tích 2038 * (-0.5) = -1019.0."}, {"id": 95, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Khi thực hiện phép toán trên dữ liệu kiểu xâu kí tự: >>> \"20\" + \"010\", kết quả thu được là gì?", "options": ["30", "'20010'", "'20 010'", "Báo lỗi không thể cộng hai xâu."], "answer": 1, "explanation": "Phép toán + đối với hai xâu kí tự thực hiện chức năng nối xâu, ghép \"20\" với \"010\" thành xâu mới '20010'."}, {"id": 96, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Kết quả của biểu thức xâu kí tự >>> \"10\" + \"0\" * 5 trong Python là gì?", "options": ["'1000000'", "'100000'", "'1010101010'", "Báo lỗi nhân xâu với số."], "answer": 0, "explanation": "Phép nhân xâu * thực hiện trước: \"0\" * 5 tạo ra '00000' (5 chữ số 0), sau đó nối với \"10\" cho ra '1000000' (gồm 1 chữ số 1 và 6 chữ số 0)."}, {"id": 97, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Nếu s là một biến kiểu xâu kí tự bất kì (ví dụ s = \"Python\"), kết quả của biểu thức s * 0 là gì?", "options": ["Số nguyên 0.", "Xâu rỗng ''.", "Xâu 'Python0'.", "Báo lỗi chia cho 0."], "answer": 1, "explanation": "Trong Python, phép lặp xâu s * n với số nguyên n <= 0 luôn trả về kết quả là xâu rỗng ''."}, {"id": 98, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Điều gì xảy ra nếu thực hiện các lệnh sau trong Python:\n>>> x = 5\n>>> y = \"Tin học 10\"\n>>> z = x + y", "options": ["z nhận giá trị là '5Tin học 10'.", "z nhận giá trị là 15.", "Python thông báo lỗi (TypeError) vì không thể thực hiện phép cộng trực tiếp giữa kiểu số và kiểu xâu kí tự.", "x tự động biến thành kiểu xâu kí tự."], "answer": 2, "explanation": "Python không cho phép thực hiện phép toán + trực tiếp giữa dữ liệu kiểu số (x = 5) và dữ liệu kiểu xâu kí tự (y = \"Tin học 10\")."}, {"id": 99, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Trong một biểu thức số học của Python có chứa đồng thời cả số nguyên và số thực (ví dụ 3 + 2.0), kết quả của biểu thức sẽ có kiểu dữ liệu nào?", "options": ["Kiểu số thực.", "Kiểu số nguyên.", "Kiểu xâu kí tự.", "Kiểu logic."], "answer": 0, "explanation": "Trong biểu thức có cả số nguyên và số thực thì kết quả thu được luôn có kiểu số thực."}, {"id": 100, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "question": "Cho biến ss = 684500 biểu diễn tổng số giây. Để tính số ngày chẵn (biết 1 ngày = 86400 giây) và số giây lẻ còn dư chưa đủ 1 ngày, cặp biểu thức Python nào sau đây đúng?", "options": ["ngay = ss // 86400 và giay_du = ss % 86400", "ngay = ss / 86400 và giay_du = ss // 86400", "ngay = ss % 86400 và giay_du = ss // 86400", "ngay = ss * 86400 và giay_du = ss - 86400"], "answer": 0, "explanation": "Phép chia lấy thương nguyên ss // 86400 cho biết số ngày nguyên (7 ngày), còn phép chia lấy số dư ss % 86400 cho biết số giây dư còn lại (79700 giây)."}];
-const TF_DATA = [{"id": 1, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "context": "Trường THPT Bình Minh đầu tư nâng cấp hạ tầng mạng gồm 3 phòng thực hành Tin học (mỗi phòng có 40 máy tính để bàn kết nối qua Switch), hệ thống máy in dùng chung và kết nối ra bên ngoài thông qua Router của nhà mạng VNPT. Nhà trường cũng triển khai kho lưu trữ tài liệu giảng dạy chung trên Google Drive và dùng Google Forms để khảo sát học sinh.", "statements": ["a) Hệ thống máy tính và máy in kết nối trong nội bộ trường THPT Bình Minh tạo thành một mạng diện rộng (WAN) không có chủ sở hữu.", "b) Khi một máy tính ở phòng thực hành gửi dữ liệu in tới máy in cùng phòng, Switch sẽ chuyển tiếp dữ liệu trực tiếp trong nội bộ mà không cần gửi qua cổng Internet của Router.", "c) Việc nhà trường sử dụng Google Drive để lưu trữ dữ liệu là ứng dụng dịch vụ hạ tầng đám mây (IaaS), còn sử dụng Google Forms để tạo biểu mẫu khảo sát là dịch vụ phần mềm đám mây (SaaS).", "d) Nhờ nền tảng điện toán đám mây, giáo viên có thể truy cập và chỉnh sửa tài liệu giảng dạy ở nhà hoặc ở trường miễn là thiết bị có kết nối Internet."], "answers": [false, true, true, true], "explanations": ["a) Sai. Hệ thống mạng trong phạm vi một trường học là mạng cục bộ (LAN) và thuộc quyền sở hữu của trường THPT Bình Minh.", "b) Đúng. Switch chuyển tiếp dữ liệu trong nội bộ mạng LAN; Router chỉ gửi dữ liệu qua cổng Internet khi địa chỉ nơi nhận nằm ngoài mạng LAN.", "c) Đúng. Thuê không gian lưu trữ trực tuyến (Google Drive) thuộc loại hình IaaS, còn sử dụng phần mềm ứng dụng trực tuyến (Google Forms) thuộc loại hình SaaS.", "d) Đúng. Đây là tính mềm dẻo và độ sẵn sàng cao của dịch vụ điện toán đám mây: người dùng không bị lệ thuộc vào máy tính cá nhân hay địa điểm làm việc."]}, {"id": 2, "lesson": "Bài 8", "lessonTitle": "Mạng máy tính trong cuộc sống hiện đại", "context": "Gia đình anh Hùng vừa lắp đặt hệ thống nhà thông minh (Smart home) bao gồm: khóa cửa nhận diện khuôn mặt, cảm biến ánh sáng và nhiệt độ tự động bật/tắt đèn và điều hòa, robot hút bụi điều khiển qua điện thoại thông minh. Ngoài ra, ngành điện lực địa phương cũng đã thay công tơ cơ học nhà anh bằng công tơ điện tử thông minh.", "statements": ["a) Hệ thống nhà thông minh và công tơ điện tử của gia đình anh Hùng là các ứng dụng điển hình của công nghệ Kết nối vạn vật (IoT).", "b) Công tơ điện tử thông minh giúp giảm chi phí lao động thủ công vì tự động đọc chỉ số điện và gửi dữ liệu về trung tâm qua mạng.", "c) Trong hệ thống nhà thông minh trên, mọi cảm biến chỉ hoạt động được khi có con người ngồi trực tiếp điều khiển từng thao tác trên máy tính.", "d) IoT được xem là một trong những nội dung chủ chốt của cuộc Cách mạng công nghiệp lần thứ tư."], "answers": [true, true, false, true], "explanations": ["a) Đúng. Nhà thông minh (Smart home) và công tơ điện tử gắn vi xử lí truyền dữ liệu tự động đều là các ví dụ tiêu biểu về IoT.", "b) Đúng. Công tơ điện tử tự động đo đếm và gửi dữ liệu về trung tâm điện lực qua mạng, thay thế việc nhân viên phải đi ghi chỉ số thủ công hằng tháng.", "c) Sai. Các thiết bị IoT được gắn cảm biến và phần mềm chuyên dụng nên có thể tự động thu thập, trao đổi dữ liệu và kích hoạt thiết bị (bật/tắt đèn, điều hòa) mà không nhất thiết có sự tương tác trực tiếp của con người.", "d) Đúng. Với khả năng tự động thu thập và xử lí dữ liệu diện rộng theo thời gian thực, IoT là nội dung chủ chốt của Cách mạng công nghiệp 4.0."]}, {"id": 3, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "context": "Chị Lan thường xuyên làm việc từ xa tại các quán cà phê bằng Wifi công cộng miễn phí. Gần đây, chị tải một phần mềm chỉnh sửa ảnh bẻ khóa (crack) từ một diễn đàn không rõ nguồn gốc về cài đặt. Sau vài ngày, bàn phím máy tính của chị phản hồi chậm, một số tệp tài liệu bị mã hóa không mở được và tài khoản mạng xã hội của chị tự động gửi tin nhắn vay tiền tới đồng nghiệp.", "statements": ["a) Việc chị Lan đăng nhập các tài khoản quan trọng qua Wifi công cộng không mã hóa làm tăng nguy cơ bị đánh cắp thông tin đăng nhập.", "b) Phần mềm bẻ khóa (crack) tải từ nguồn không tin cậy có thể đã bị gắn sẵn mã độc như Keylogger hoặc sâu mã hóa tống tiền.", "c) Hiện tượng tài khoản mạng xã hội tự động gửi tin nhắn vay tiền chứng tỏ máy tính chị Lan chỉ bị lỗi phần cứng bàn phím chứ không liên quan đến an toàn thông tin.", "d) Để khắc phục và phòng ngừa lâu dài, chị Lan nên gỡ bỏ phần mềm bẻ khóa, đổi mật khẩu các tài khoản trên một thiết bị sạch và bật phần mềm phòng chống virus."], "answers": [true, true, false, true], "explanations": ["a) Đúng. Hầu hết Wifi công cộng không mã hóa dữ liệu truyền nên kẻ xấu dễ chặn bắt thông tin đăng nhập.", "b) Đúng. Các phần mềm bẻ khóa miễn phí thường bị kẻ xấu chèn sẵn trojan (keylogger đánh cắp mật khẩu) hoặc worm/ransomware mã hóa dữ liệu.", "c) Sai. Đây là dấu hiệu rõ ràng của việc tài khoản bị đánh cắp mật khẩu và bị kẻ xấu chiếm quyền mạo danh đi lừa đảo.", "d) Đúng. Cần loại bỏ nguồn lây nhiễm (phần mềm lậu), đổi mật khẩu tài khoản từ thiết bị an toàn và sử dụng phần mềm diệt virus để bảo vệ máy."]}, {"id": 4, "lesson": "Bài 9", "lessonTitle": "An toàn trên không gian mạng", "context": "Trong giờ thực hành Tin học, thầy giáo giới thiệu cho học sinh về các nhóm phần mềm độc hại (Malware) và hướng dẫn sử dụng Windows Defender để kiểm tra an toàn cho máy tính trong phòng thực hành.", "statements": ["a) Virus máy tính là một phần mềm hoàn chỉnh có thể tự chạy độc lập mà không cần gắn vào bất kì chương trình nào khác.", "b) Sâu máy tính (Worm) thường khó phát hiện hơn vì chúng ngụy trang dưới các liên kết lành mạnh trong email, tin nhắn để lừa chính người dùng tải về cài đặt.", "c) Trojan là nhóm phần mềm nội gián, bao gồm các biến thể như Spyware, Keylogger, Backdoor và Rootkit.", "d) Tùy chọn 'Custom scan' trong Windows Defender cho phép người dùng chỉ định quét riêng một thư mục hoặc ổ đĩa cụ thể thay vì quét toàn bộ máy."], "answers": [false, true, true, true], "explanations": ["a) Sai. Virus không phải là phần mềm hoàn chỉnh mà chỉ là các đoạn mã độc, bắt buộc phải gắn vào một phần mềm khác mới phát tác và lây lan được.", "b) Đúng. Worm là phần mềm hoàn chỉnh, thường lừa nạn nhân tự nháy vào liên kết độc hại để cài vào máy nên rất khó nhận biết ngay.", "c) Đúng. Trojan chuyên thực hiện hành vi nội gián với các dạng điển hình như Spyware, Keylogger, Backdoor và Rootkit.", "d) Đúng. Custom scan (Quét theo yêu cầu) dùng để quét riêng một thư mục hoặc vị trí do người dùng lựa chọn."]}, {"id": 5, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "context": "Trên một diễn đàn học sinh, một tài khoản ẩn danh đăng tải thông tin bịa đặt rằng khu phố X sắp bị phong tỏa khẩn cấp do dịch bệnh lạ kèm hình ảnh cắt ghép sai sự thật. Thấy thông tin giật gân, Minh liền chia sẻ bài viết lên trang Facebook cá nhân của mình để 'cảnh báo bạn bè', còn Hùng bình luận nhắc nhở Minh nên kiểm chứng trước khi chia sẻ.", "statements": ["a) Chỉ người lập tài khoản ẩn danh bịa đặt tin gốc mới vi phạm pháp luật, còn Minh chỉ bấm nút chia sẻ lại nên không vi phạm gì.", "b) Hành vi đưa tin bịa đặt gây hoang mang trong Nhân dân là hành vi bị nghiêm cấm theo Luật An ninh mạng và bị xử phạt theo Nghị định 15/2020/NĐ-CP.", "c) Yếu tố ẩn danh và tốc độ lan truyền nhanh của mạng xã hội làm cho tin giả gây hậu quả nghiêm trọng và khó kiểm soát hơn.", "d) Nguyên tắc an toàn khi chia sẻ thông tin trên môi trường số là phải kiểm tra tính hợp pháp, độ chính xác của thông tin và cân nhắc cả hậu quả về mặt đạo đức."], "answers": [false, true, true, true], "explanations": ["a) Sai. Việc chia sẻ (share) thông tin giả mạo, sai sự thật cũng là hành vi tiếp tay phát tán tin giả và bị xử phạt theo quy định của pháp luật.", "b) Đúng. Điều 8 Luật An ninh mạng và Điều 101 Nghị định 15/2020/NĐ-CP nghiêm cấm và xử phạt hành vi cung cấp, chia sẻ thông tin bịa đặt gây hoang mang dư luận.", "c) Đúng. Đặc trưng gián tiếp, ẩn danh cùng khả năng lan truyền tức thì trên Internet khiến tin xấu gây tác động lớn và khó ngăn chặn.", "d) Đúng. Trước khi đăng hay chia sẻ thông tin, người dùng cần kiểm tra tính hợp pháp, tính xác thực và hậu quả đạo đức của thông tin đó."]}, {"id": 6, "lesson": "Bài 11", "lessonTitle": "Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền", "context": "Công ty phần mềm Sao Việt đầu tư 2 tỉ đồng để phát triển phần mềm quản lí bán hàng dành cho máy tính để bàn. Sau khi phát hành, một cá nhân đã mua 1 gói sử dụng, sau đó dùng công cụ bẻ khóa (crack) vô hiệu hóa cơ chế kiểm tra bản quyền và đăng tải bộ cài đặt miễn phí lên mạng xã hội cho hàng nghìn người tải về sử dụng.", "statements": ["a) Hành vi cố ý làm vô hiệu các biện pháp kĩ thuật bảo vệ quyền tác giả (bẻ khóa phần mềm) và phát tán lên mạng không được phép là hành vi vi phạm pháp luật.", "b) Khi khách hàng mua gói quyền sử dụng (licence) phần mềm quản lí bán hàng, khách hàng trở thành chủ sở hữu toàn bộ bản quyền phần mềm đó.", "c) Quyền sao chép và truyền đạt phần mềm đến công chúng thuộc nhóm quyền tài sản của chủ sở hữu quyền tác giả.", "d) Việc phát tán phần mềm bẻ khóa gây thiệt hại nặng nề cho công ty Sao Việt vì sản phẩm số rất dễ sao chép nguyên bản với chi phí thấp trên quy mô lớn."], "answers": [true, false, true, true], "explanations": ["a) Đúng. Theo Nghị định 131/2013/NĐ-CP, hành vi bẻ khóa (vô hiệu hóa biện pháp kĩ thuật bảo vệ quyền tác giả) và truyền đạt tác phẩm đến công chúng trái phép đều bị xử phạt.", "b) Sai. Mua quyền sử dụng (licence) chỉ cho phép cài đặt và sử dụng theo số máy quy định; bản quyền tác phẩm vẫn thuộc về công ty Sao Việt.", "c) Đúng. Theo Luật Sở hữu trí tuệ 2019, sao chép tác phẩm và truyền đạt tác phẩm đến công chúng thuộc nhóm quyền tài sản.", "d) Đúng. Đặc tính dễ sao chép chi phí thấp và dễ phát tán rộng của sản phẩm số khiến hành vi vi phạm bản quyền làm tổn hại trực tiếp đến hoạt động đầu tư kinh doanh."]}, {"id": 7, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "context": "Trong buổi học đầu tiên làm quen với Python, bạn An mở phần mềm IDLE Python và thực hành cả hai chế độ làm việc: gõ thử các phép tính ở cửa sổ IDLE Shell và tạo tệp chương trình Bai1.py để in lời chào ra màn hình.", "statements": ["a) Dấu nhắc >>> trong cửa sổ IDLE Shell chính là con trỏ soạn thảo văn bản của tệp chương trình Bai1.py.", "b) Ở chế độ gõ lệnh trực tiếp, mỗi khi nhập xong một lệnh sau dấu nhắc >>> và nhấn Enter, Python sẽ thực hiện ngay lệnh đó và hiển thị kết quả (nếu có).", "c) Ở chế độ soạn thảo, sau khi viết xong chương trình nhiều dòng lệnh và lưu lại dưới tên Bai1.py, An có thể nhấn phím F5 để chạy chương trình.", "d) Các chương trình viết bằng Python có thể chạy trên nhiều hệ điều hành khác nhau và cần chương trình dịch để chuyển sang ngôn ngữ máy."], "answers": [false, true, true, true], "explanations": ["a) Sai. Dấu nhắc >>> chỉ xuất hiện ở chế độ gõ lệnh trực tiếp (IDLE Shell), không phải con trỏ soạn thảo trong cửa sổ soạn thảo tệp .py.", "b) Đúng. Đây là đặc điểm của chế độ gõ lệnh trực tiếp: thực hiện tức thì từng câu lệnh sau khi nhấn Enter.", "c) Đúng. Trong cửa sổ soạn thảo IDLE, nhấn F5 (hoặc chọn Run -> Run Module) sẽ chạy toàn bộ chương trình đã lưu.", "d) Đúng. Python không phụ thuộc hệ điều hành và là ngôn ngữ bậc cao nên cần chương trình dịch để máy tính hiểu và thực hiện."]}, {"id": 8, "lesson": "Bài 16", "lessonTitle": "Ngôn ngữ lập trình bậc cao và Python", "context": "Quan sát đoạn lệnh Python sau được thực hiện trong chế độ gõ lệnh trực tiếp:\n>>> # Tính trung bình cộng hai số\n>>> print(\"Trung bình của 5 và 8 là:\", (5 + 8) / 2)\n>>> 3 + * 5", "statements": ["a) Dòng bắt đầu bằng kí hiệu # là dòng chú thích, Python sẽ bỏ qua dòng này khi thực hiện chương trình.", "b) Câu lệnh print(\"Trung bình của 5 và 8 là:\", (5 + 8) / 2) sẽ in ra màn hình: Trung bình của 5 và 8 là: 6.5", "c) Phép tính (5 + 8) / 2 trong Python cho kết quả có kiểu dữ liệu là số nguyên.", "d) Biểu thức 3 + * 5 viết sai cú pháp phép toán nên Python sẽ thông báo lỗi."], "answers": [true, true, false, true], "explanations": ["a) Đúng. Kí hiệu # bắt đầu phần chú thích trong Python để người đọc dễ hiểu mã nguồn.", "b) Đúng. Lệnh print in xâu đầu tiên, tiếp theo là một dấu cách rồi đến giá trị của biểu thức (5 + 8) / 2 = 6.5.", "c) Sai. Phép chia / trong Python luôn trả về kết quả kiểu số thực (6.5).", "d) Đúng. Đặt liền hai toán tử + và * mà không có toán hạng ở giữa là sai cú pháp (SyntaxError)."]}, {"id": 9, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "context": "Một học sinh viết đoạn chương trình Python sau để tính chu vi và diện tích hình tròn:\nR = 4.5\npi = 3.14\nchu_vi = 2 * R * pi\ndien_tich = pi * R ** 2\nprint(\"Chu vi:\", chu_vi, \"Diện tích:\", dien_tich)", "statements": ["a) Các tên biến R, pi, chu_vi, dien_tich đều đặt đúng quy tắc đặt tên biến của Python.", "b) Biến R được gán giá trị 4.5 nên có kiểu dữ liệu là số thực, còn nếu gán R = 5 thì R có kiểu số nguyên.", "c) Biểu thức pi * R ** 2 tính lũy thừa R ** 2 trước rồi mới nhân với pi.", "d) Nếu đổi tên biến 'pi' thành 'return' thì chương trình vẫn chạy bình thường."], "answers": [true, true, true, false], "explanations": ["a) Đúng. Tất cả các tên biến này chỉ gồm chữ cái tiếng Anh và dấu gạch dưới '_', không bắt đầu bằng số và không trùng từ khóa.", "b) Đúng. Kiểu dữ liệu của biến trong Python được tự động xác định dựa theo giá trị được gán cho nó.", "c) Đúng. Phép lũy thừa (**) có độ ưu tiên cao hơn phép nhân (*) nên R ** 2 được tính trước.", "d) Sai. 'return' là từ khóa của Python nên đặt tên biến là return sẽ gây lỗi cú pháp (SyntaxError)."]}, {"id": 10, "lesson": "Bài 17", "lessonTitle": "Biến và lệnh gán", "context": "Xét các câu lệnh thao tác với biến số và xâu kí tự sau trong Python:\n>>> s1 = \"Tin\"\n>>> s2 = \"10\"\n>>> kq1 = s1 + \" \" + s2 * 2\n>>> kq2 = 2 ** 3 ** 2", "statements": ["a) Sau các lệnh trên, biến kq1 là một xâu kí tự có giá trị là 'Tin 1010'.", "b) Biến kq2 nhận giá trị bằng 64 vì Python tính (2 ** 3) ** 2 = 8 ** 2 = 64.", "c) Nếu thực hiện tiếp lệnh kq3 = kq1 + kq2, Python sẽ báo lỗi vì không thể cộng xâu kí tự với số nguyên.", "d) Biểu thức s1 * (-2) cho kết quả là xâu rỗng ''."], "answers": [true, false, true, true], "explanations": ["a) Đúng. Phép lặp xâu s2 * 2 thực hiện trước cho '1010', sau đó nối với s1 và dấu cách cho ra 'Tin 1010'.", "b) Sai. Phép lũy thừa ** có tính kết hợp từ phải sang trái nên 2 ** 3 ** 2 = 2 ** (3 ** 2) = 2 ** 9 = 512.", "c) Đúng. kq1 có kiểu xâu kí tự (str) còn kq2 có kiểu số nguyên (int), không thể thực hiện phép + trực tiếp giữa hai kiểu này.", "d) Đúng. Khi nhân một xâu kí tự với số nguyên n <= 0, kết quả thu được là xâu rỗng ''."]}];
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+    let autoplayTimer = null;
+    let isTransitioning = false;
 
-const state = {
-  mcqUser: {},        // { [id]: selectedOptionIndex }
-  mcqGraded: {},      // { [id]: boolean }
-  tfUser: {},         // { [id]: [bool|null, bool|null, bool|null, bool|null] }
-  tfGraded: {},       // { [id]: boolean }
-  mcqLesson: "ALL",
-  mcqStatus: "ALL",
-  tfLesson: "ALL",
-  instantGrade: true,
-  forceShowExp: false
-};
+    const orb1 = document.getElementById('orb-1');
+    const orb2 = document.getElementById('orb-2');
+    const backdrop = document.getElementById('ambient-backdrop');
+    const counterEl = document.getElementById('slide-counter');
+    const progressFill = document.getElementById('progress-fill');
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function formatRichText(text) {
-  const lines = String(text).split("\n");
-  if (lines.length === 1) {
-    return escapeHtml(text);
-  }
-  let html = "";
-  let codeBuf = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const isCode = line.startsWith(">>>") ||
-                   /^(R|pi|chu_vi|dien_tich|print|for|if|def|x|y|a|b|s1|s2|kq1|kq2)/.test(line.trim());
-    if (isCode) {
-      codeBuf.push(escapeHtml(line));
-    } else {
-      if (codeBuf.length > 0) {
-        html += `<pre class="code-block">${codeBuf.join("\n")}</pre>`;
-        codeBuf = [];
-      }
-      html += `<div>${escapeHtml(line)}</div>`;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-[-10px]');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-[-10px]');
+      }, 2200);
     }
-  }
-  if (codeBuf.length > 0) {
-    html += `<pre class="code-block">${codeBuf.join("\n")}</pre>`;
-  }
-  return html;
-}
 
-function switchTab(tabId, btn) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById(tabId).classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+    function updateAmbient(slide) {
+      const theme = slide.dataset.theme || 'dark';
+      document.body.classList.remove('theme-dark', 'theme-light');
+      document.body.classList.add(`theme-${theme}`);
+      backdrop.style.backgroundColor = theme === 'dark' ? '#091511' : '#FAF9F6';
 
-/* TAB 1 RENDERING */
-function renderOverviewAndTheory() {
-  const tbody = document.getElementById("overview-tbody");
-  let totalMcq = 0, totalTf = 0, totalCmd = 0;
-  let rowsHtml = "";
-
-  THEORY_DATA.forEach(item => {
-    const mcqCount = MCQ_DATA.filter(q => q.lesson === item.lesson).length;
-    const tfCount = TF_DATA.filter(q => q.lesson === item.lesson).length;
-    const cmdCount = mcqCount + tfCount * 4;
-    totalMcq += mcqCount;
-    totalTf += tfCount;
-    totalCmd += cmdCount;
-    rowsHtml += `
-      <tr>
-        <td><strong>${item.lesson}:</strong> ${item.title}</td>
-        <td>${item.coreTopics}</td>
-        <td class="center">${mcqCount} câu</td>
-        <td class="center">${tfCount} câu (${tfCount * 4} ý)</td>
-        <td class="center"><strong>${cmdCount}</strong></td>
-      </tr>
-    `;
-  });
-
-  rowsHtml += `
-    <tr class="total-row">
-      <td colspan="2">TỔNG CỘNG TOÀN BỘ ĐỀ CƯƠNG ÔN TẬP</td>
-      <td class="center">${totalMcq} câu</td>
-      <td class="center">${totalTf} câu (${totalTf * 4} ý)</td>
-      <td class="center">${totalCmd} lệnh hỏi</td>
-    </tr>
-  `;
-  tbody.innerHTML = rowsHtml;
-
-  const container = document.getElementById("theory-container");
-  container.innerHTML = THEORY_DATA.map((item, idx) => `
-    <article class="lesson-card" data-lesson="${item.lesson}">
-      <div class="lesson-header" onclick="toggleLessonBody(${idx})">
-        <div>
-          <span class="lesson-tag">${item.lesson}</span>
-          <span class="lesson-title">${item.title}</span>
-        </div>
-        <span class="chip" id="toggle-ind-${idx}">Thu gọn</span>
-      </div>
-      <div class="lesson-body" id="lesson-body-${idx}">
-        ${item.summary.map(sec => `
-          <div class="theory-block">
-            <h4>${sec.heading}</h4>
-            <ul>
-              ${sec.points.map(pt => `<li>${pt}</li>`).join("")}
-            </ul>
-          </div>
-        `).join("")}
-        <div class="tips-box">
-          <div class="tips-title">Lưu ý & Mẹo tránh bẫy thường gặp</div>
-          <ul>
-            ${item.tips.map(t => `<li>${t}</li>`).join("")}
-          </ul>
-        </div>
-      </div>
-    </article>
-  `).join("");
-}
-
-function toggleLessonBody(idx) {
-  const body = document.getElementById(`lesson-body-${idx}`);
-  const ind = document.getElementById(`toggle-ind-${idx}`);
-  const collapsed = body.classList.toggle("collapsed");
-  ind.textContent = collapsed ? "Mở rộng" : "Thu gọn";
-}
-
-function toggleAllTheory(expand) {
-  THEORY_DATA.forEach((_, idx) => {
-    const body = document.getElementById(`lesson-body-${idx}`);
-    const ind = document.getElementById(`toggle-ind-${idx}`);
-    if (expand) {
-      body.classList.remove("collapsed");
-      ind.textContent = "Thu gọn";
-    } else {
-      body.classList.add("collapsed");
-      ind.textContent = "Mở rộng";
+      const [t1, c1] = (slide.dataset.orb1 || '').split('|');
+      const [t2, c2] = (slide.dataset.orb2 || '').split('|');
+      if (t1) orb1.style.transform = t1;
+      if (c1) orb1.style.background = c1;
+      if (t2) orb2.style.transform = t2;
+      if (c2) orb2.style.background = c2;
     }
-  });
-}
 
-function filterTheory(lesson, btn) {
-  document.querySelectorAll("#theory-lesson-filters .chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  document.querySelectorAll(".lesson-card").forEach(card => {
-    card.style.display = (lesson === "ALL" || card.dataset.lesson === lesson) ? "block" : "none";
-  });
-}
+    function animateSlideMetrics(slide) {
+      // Count-up numbers
+      slide.querySelectorAll('.count-up').forEach(el => {
+        const target = parseFloat(el.dataset.to);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 1200;
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+          el.textContent = (target * eased).toFixed(decimals) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
 
-/* TAB 2: MCQ RENDERING & LOGIC */
-function setMcqLesson(lesson, btn) {
-  state.mcqLesson = lesson;
-  document.querySelectorAll("#mcq-lesson-filters .chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderMcqList();
-}
+      // SVG Rings
+      slide.querySelectorAll('.svg-ring-circle').forEach(circle => {
+        const targetOffset = parseFloat(circle.dataset.target || '0');
+        circle.style.strokeDashoffset = '326.7';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            circle.style.strokeDashoffset = targetOffset;
+          });
+        });
+      });
+    }
 
-function setMcqStatus(status, btn) {
-  state.mcqStatus = status;
-  document.querySelectorAll("#mcq-status-filters .chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderMcqList();
-}
+    function goToSlide(index) {
+      if (index < 0) index = totalSlides - 1;
+      if (index >= totalSlides) index = 0;
+      if (index === currentIndex || isTransitioning) return;
 
-function onToggleInstantGrade() {
-  state.instantGrade = document.getElementById("instant-grade-toggle").checked;
-  if (state.instantGrade) {
-    Object.keys(state.mcqUser).forEach(id => {
-      state.mcqGraded[id] = true;
+      const dir = index > currentIndex ? 'next' : 'prev';
+      const prevSlide = slides[currentIndex];
+      const next = slides[index];
+
+      isTransitioning = true;
+      prevSlide.classList.remove('active');
+      prevSlide.classList.add('leaving', dir === 'next' ? 'leaving-next' : 'leaving-prev');
+
+      next.classList.add('active');
+      next.scrollTop = 0;
+      currentIndex = index;
+
+      updateAmbient(next);
+      animateSlideMetrics(next);
+
+      counterEl.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+      setTimeout(() => {
+        prevSlide.classList.remove('leaving', 'leaving-next', 'leaving-prev');
+        isTransitioning = false;
+      }, 900);
+    }
+
+    function nextSlide() { goToSlide(currentIndex + 1); }
+    function prevSlide() { goToSlide(currentIndex - 1); }
+
+    // Transition Mode Switcher
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.body.dataset.transition = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.classList.remove('bg-copper-500', 'text-white');
+          b.classList.add('opacity-75');
+        });
+        btn.classList.add('bg-copper-500', 'text-white');
+        btn.classList.remove('opacity-75');
+        showToast(`Chế độ chuyển cảnh: ${mode.toUpperCase()}`);
+      });
     });
-    Object.keys(state.tfUser).forEach(id => {
-      const arr = state.tfUser[id];
-      if (arr && arr.every(v => v !== null)) {
-        state.tfGraded[id] = true;
+
+    // Autoplay
+    function toggleAutoplay() {
+      const btn = document.getElementById('btn-auto');
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+        btn.innerHTML = '<i class="fa-solid fa-play text-xs"></i>';
+        showToast('Đã tắt tự động chạy');
+      } else {
+        autoplayTimer = setInterval(nextSlide, 5500);
+        btn.innerHTML = '<i class="fa-solid fa-pause text-xs text-copper-500"></i>';
+        showToast('Đang bật tự động chạy (5.5s)');
       }
+    }
+
+    // Overview Grid
+    function toggleOverview() {
+      const modal = document.getElementById('overview-modal');
+      const grid = document.getElementById('overview-grid');
+      if (!modal.classList.contains('open')) {
+        grid.innerHTML = slides.map((s, i) => `
+          <button onclick="goToSlide(${i}); toggleOverview();"
+            class="text-left p-5 rounded-2xl border transition-all hover:scale-[1.02] ${i === currentIndex ? 'bg-copper-500 text-white border-copper-400' : 'bg-white/5 text-ivory-50 border-white/10 hover:bg-white/10'}">
+            <div class="text-xs opacity-60 font-mono mb-2">SLIDE ${String(i + 1).padStart(2, '0')}</div>
+            <div class="font-serif font-bold text-base leading-snug">${s.dataset.title || 'Slide ' + (i + 1)}</div>
+          </button>
+        `).join('');
+      }
+      modal.classList.toggle('open');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Progress Track Click
+    document.getElementById('progress-track').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const target = Math.min(totalSlides - 1, Math.floor(ratio * totalSlides));
+      goToSlide(target);
+    });
+
+    // Keyboard Navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'a') toggleAutoplay();
+      else if (e.key.toLowerCase() === 'g') toggleOverview();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key >= '1' && e.key <= '9') goToSlide(parseInt(e.key, 10) - 1);
     });
   }
   renderMcqList();
@@ -1088,264 +1021,88 @@ function onToggleInstantGrade() {
   updateStatusBar();
 }
 
-function selectMcqOption(qId, optIdx) {
-  state.mcqUser[qId] = optIdx;
-  if (state.instantGrade) {
-    state.mcqGraded[qId] = true;
-  }
-  renderMcqList();
-  updateStatusBar();
-}
+    // Mouse Wheel with Debounce
+    let wheelLock = false;
+    window.addEventListener('wheel', (e) => {
+      if (wheelLock || document.getElementById('overview-modal').classList.contains('open')) return;
+      if (Math.abs(e.deltaY) < 28) return;
+      wheelLock = true;
+      if (e.deltaY > 0) nextSlide();
+      else prevSlide();
+      setTimeout(() => { wheelLock = false; }, 750);
+    }, { passive: true });
 
-function renderMcqList() {
-  const container = document.getElementById("mcq-container");
-  const letters = ["A", "B", "C", "D"];
-
-  const filtered = MCQ_DATA.filter(q => {
-    if (state.mcqLesson !== "ALL" && q.lesson !== state.mcqLesson) return false;
-    const chosen = state.mcqUser[q.id];
-    const isGraded = !!state.mcqGraded[q.id];
-    if (state.mcqStatus === "UNANSWERED" && chosen !== undefined) return false;
-    if (state.mcqStatus === "CORRECT" && !(isGraded && chosen === q.answer)) return false;
-    if (state.mcqStatus === "WRONG" && !(isGraded && chosen !== undefined && chosen !== q.answer)) return false;
-    return true;
-  });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="empty-state">Không có câu hỏi nào phù hợp với bộ lọc hiện tại.</div>`;
-    return;
-  }
-
-  container.innerHTML = filtered.map(q => {
-    const chosen = state.mcqUser[q.id];
-    const isGraded = !!state.mcqGraded[q.id];
-    let cardClass = "q-card";
-    if (isGraded && chosen !== undefined) {
-      cardClass += (chosen === q.answer) ? " correct-card" : " wrong-card";
-    }
-
-    const optsHtml = q.options.map((opt, idx) => {
-      let optClass = "opt-item";
-      if (chosen === idx) optClass += " selected";
-      if (isGraded) {
-        if (idx === q.answer) {
-          optClass += " opt-correct";
-        } else if (chosen === idx && chosen !== q.answer) {
-          optClass += " opt-wrong";
-        }
+    // Touch Swipe
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 55) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
       }
-      return `
-        <div class="${optClass}" onclick="selectMcqOption(${q.id}, ${idx})">
-          <span class="opt-letter">${letters[idx]}</span>
-          <span>${escapeHtml(opt)}</span>
-        </div>
-      `;
-    }).join("");
+    }, { passive: true });
 
-    const showExp = state.forceShowExp || isGraded;
-    return `
-      <div class="${cardClass}" id="mcq-card-${q.id}">
-        <div class="q-meta">
-          <span class="q-num">Câu ${q.id}.</span>
-          <span class="q-lesson-pill">${q.lesson}: ${q.lessonTitle}</span>
-        </div>
-        <div class="q-text">${formatRichText(q.question)}</div>
-        <div class="options-list">${optsHtml}</div>
-        <div class="exp-box ${showExp ? "visible" : ""}">
-          <strong>Đáp án đúng: ${letters[q.answer]}.</strong> ${escapeHtml(q.explanation)}
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-/* TAB 3: TRUE/FALSE RENDERING & LOGIC */
-function setTfLesson(lesson, btn) {
-  state.tfLesson = lesson;
-  document.querySelectorAll("#tf-lesson-filters .chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderTfList();
-}
-
-function selectTfStatement(qId, stmtIdx, val) {
-  if (!state.tfUser[qId]) {
-    state.tfUser[qId] = [null, null, null, null];
-  }
-  state.tfUser[qId][stmtIdx] = val;
-  if (state.instantGrade && state.tfUser[qId].every(v => v !== null)) {
-    state.tfGraded[qId] = true;
-  }
-  renderTfList();
-  updateStatusBar();
-}
-
-function calcTfQuestionScore(q) {
-  const userArr = state.tfUser[q.id];
-  if (!userArr) return { correctCount: 0, score: 0, answeredCount: 0 };
-  let correctCount = 0;
-  let answeredCount = 0;
-  for (let i = 0; i < 4; i++) {
-    if (userArr[i] !== null) {
-      answeredCount++;
-      if (userArr[i] === q.answers[i]) correctCount++;
+    // Smooth Parallax Lerp
+    let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+    function parallaxLoop() {
+      curX += (mouseX - curX) * 0.08;
+      curY += (mouseY - curY) * 0.08;
+      document.querySelectorAll('.slide.active [data-parallax]').forEach(el => {
+        const strength = parseFloat(el.dataset.parallax || '12');
+        el.style.transform = `translate3d(${curX * strength}px, ${curY * strength}px, 0)`;
+      });
+      requestAnimationFrame(parallaxLoop);
     }
-  }
-  const table = [0, 0.1, 0.25, 0.5, 1.0];
-  return { correctCount, score: table[correctCount], answeredCount };
-}
+    requestAnimationFrame(parallaxLoop);
 
-function renderTfList() {
-  const container = document.getElementById("tf-container");
-  const filtered = TF_DATA.filter(q => state.tfLesson === "ALL" || q.lesson === state.tfLesson);
-
-  container.innerHTML = filtered.map(q => {
-    const userArr = state.tfUser[q.id] || [null, null, null, null];
-    const isGraded = !!state.tfGraded[q.id];
-    const { correctCount, score, answeredCount } = calcTfQuestionScore(q);
-
-    let badgeText = `Đã chọn ${answeredCount}/4 ý`;
-    let badgeClass = "q-score-pill";
-    if (isGraded) {
-      badgeText = `Đúng ${correctCount}/4 ý (+${score.toFixed(2).replace(".", ",")} điểm)`;
-      badgeClass += " has-score";
+    // Canvas Particles
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-    const rowsHtml = q.statements.map((stmt, idx) => {
-      const uVal = userArr[idx];
-      const realVal = q.answers[idx];
-      let rowClass = "";
-      let trueBtnClass = "tf-choice-btn";
-      let falseBtnClass = "tf-choice-btn";
-
-      if (uVal === true) trueBtnClass += " selected";
-      if (uVal === false) falseBtnClass += " selected";
-
-      if (isGraded) {
-        if (realVal === true) trueBtnClass += " tf-correct";
-        if (realVal === false) falseBtnClass += " tf-correct";
-        if (uVal !== null && uVal !== realVal) {
-          if (uVal === true) trueBtnClass += " tf-wrong";
-          if (uVal === false) falseBtnClass += " tf-wrong";
-          rowClass = "tf-row-err";
-        } else if (uVal === realVal) {
-          rowClass = "tf-row-ok";
-        }
-      }
-
-      return `
-        <tr class="${rowClass}">
-          <td>${escapeHtml(stmt)}</td>
-          <td class="choice-col">
-            <button type="button" class="${trueBtnClass}" onclick="selectTfStatement(${q.id}, ${idx}, true)">Đúng</button>
-          </td>
-          <td class="choice-col">
-            <button type="button" class="${falseBtnClass}" onclick="selectTfStatement(${q.id}, ${idx}, false)">Sai</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    const showExp = state.forceShowExp || isGraded;
-    return `
-      <div class="q-card" id="tf-card-${q.id}">
-        <div class="q-meta">
-          <span class="q-num">Câu ${q.id} (Đúng / Sai).</span>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span class="${badgeClass}">${badgeText}</span>
-            <span class="q-lesson-pill">${q.lesson}: ${q.lessonTitle}</span>
-          </div>
-        </div>
-        <div class="tf-context">${formatRichText(q.context)}</div>
-        <div class="table-wrap">
-          <table class="tf-table">
-            <thead>
-              <tr>
-                <th>Nhận định</th>
-                <th class="choice-col">Đúng</th>
-                <th class="choice-col">Sai</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-        <div class="exp-box ${showExp ? "visible" : ""}">
-          <strong>Giải thích chi tiết:</strong>
-          <ul>
-            ${q.explanations.map(ex => `<li>${escapeHtml(ex)}</li>`).join("")}
-          </ul>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-/* GLOBAL ACTIONS & STATUS BAR */
-function updateStatusBar() {
-  const mcqAnswered = Object.keys(state.mcqUser).length;
-  let mcqCorrect = 0;
-  MCQ_DATA.forEach(q => {
-    if (state.mcqGraded[q.id] && state.mcqUser[q.id] === q.answer) {
-      mcqCorrect++;
+    for (let i = 0; i < 38; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        a: Math.random() * 0.4 + 0.15
+      });
     }
-  });
-
-  let tfAnswered = 0;
-  let tfTotalScore = 0;
-  TF_DATA.forEach(q => {
-    const res = calcTfQuestionScore(q);
-    tfAnswered += res.answeredCount;
-    if (state.tfGraded[q.id]) {
-      tfTotalScore += res.score;
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isDark = document.body.classList.contains('theme-dark');
+      ctx.fillStyle = isDark ? 'rgba(250, 249, 246, 0.35)' : 'rgba(16, 36, 29, 0.2)';
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+        ctx.globalAlpha = p.a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawParticles);
     }
-  });
+    drawParticles();
 
-  const totalDone = mcqAnswered + tfAnswered;
-  const pct = Math.min(100, Math.round((totalDone / 140) * 100));
-
-  document.getElementById("stat-progress").textContent = `${totalDone} / 140`;
-  document.getElementById("progress-fill").style.width = `${pct}%`;
-  document.getElementById("stat-mcq").textContent = `${mcqCorrect} / 100`;
-  document.getElementById("stat-tf").textContent = `${tfTotalScore.toFixed(2).replace(".", ",")} / 10,00`;
-}
-
-function gradeAll() {
-  MCQ_DATA.forEach(q => {
-    state.mcqGraded[q.id] = true;
-  });
-  TF_DATA.forEach(q => {
-    state.tfGraded[q.id] = true;
-  });
-  renderMcqList();
-  renderTfList();
-  updateStatusBar();
-}
-
-function toggleGlobalExplanations() {
-  state.forceShowExp = !state.forceShowExp;
-  const btn = document.getElementById("btn-toggle-exp");
-  btn.textContent = state.forceShowExp ? "Ẩn giải thích" : "Hiện giải thích";
-  renderMcqList();
-  renderTfList();
-}
-
-function resetAll() {
-  if (!confirm("Bạn có chắc chắn muốn xóa toàn bộ lựa chọn để làm lại từ đầu không?")) return;
-  state.mcqUser = {};
-  state.mcqGraded = {};
-  state.tfUser = {};
-  state.tfGraded = {};
-  state.forceShowExp = false;
-  document.getElementById("btn-toggle-exp").textContent = "Hiện giải thích";
-  renderMcqList();
-  renderTfList();
-  updateStatusBar();
-}
-
-// Initialize
-renderOverviewAndTheory();
-renderMcqList();
-renderTfList();
-updateStatusBar();
-</script>
+    // Init first slide
+    updateAmbient(slides[0]);
+    animateSlideMetrics(slides[0]);
+  </script>
 </body>
 </html>
