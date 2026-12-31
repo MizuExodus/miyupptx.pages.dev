@@ -2,9 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Bài thuyết trình tương tác: Tổ chức bộ máy nhà nước và luật pháp văn minh Đại Việt — Nhóm Minh Ngọc, Yến Nhi, Nguyễn Phúc." />
-  <title>Văn Minh Đại Việt — Tổ Chức Bộ Máy Nhà Nước &amp; Luật Pháp</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinh Tế Sáng Tạo & AI 2026 — Thuyết Trình: Phúc & Ngọc</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,11 +18,10 @@
             sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
           },
           colors: {
-            lacquer: { 950: '#120E0D', 900: '#1D1714', 800: '#2A211D' },
-            parchment: { 50: '#FAF6F0', 100: '#F1EBE1', 200: '#E4DACB' },
-            gold: { 300: '#F0CF8E', 400: '#E2B96D', 500: '#C99A45', 600: '#A67B2E' },
-            vermilion: { 400: '#D45749', 500: '#B83B2E', 600: '#9A2E23' },
-            celadon: { 400: '#3C8577', 500: '#1F5B50', 600: '#17453D' }
+            night: { 950: '#070B14', 900: '#0F172A', 800: '#1E293B' },
+            frost: { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0' },
+            electric: { 400: '#60A5FA', 500: '#3B82F6', 600: '#2563EB' },
+            violet: { 400: '#A78BFA', 500: '#8B5CF6', 600: '#7C3AED' }
           }
         }
       }
@@ -37,108 +35,51 @@
 
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
+      margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
       overflow: hidden;
-      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      font-family: 'Be Vietnam Pro', sans-serif;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
 
     /* Persistent Ambient Backdrop */
     #ambient-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
       transition: background-color 0.9s var(--ease-out-expo);
     }
     .ambient-orb {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(95px);
-      -webkit-filter: blur(95px);
+      position: absolute; border-radius: 9999px; filter: blur(95px);
       transition: transform 1.4s var(--ease-out-expo), background 1.2s ease, opacity 1.2s ease;
       will-change: transform, opacity;
     }
     #particles-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* Subtle editorial grain overlay */
-    #grain-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.035;
-      background-image: radial-gradient(rgba(201, 154, 69, 0.65) 0.6px, transparent 0.6px);
-      background-size: 18px 18px;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
     }
 
     /* Deck & Slides */
     #deck {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      z-index: 2;
-      perspective: 1600px;
-      transform-style: preserve-3d;
+      position: relative; width: 100vw; height: 100vh; height: 100dvh; z-index: 2;
+      perspective: 1600px; transform-style: preserve-3d;
     }
 
     .slide {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4.75rem 1.25rem 6rem;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 4.5rem 1.5rem 6.5rem;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      overflow-y: auto; overflow-x: hidden;
       scrollbar-width: none;
       will-change: transform, opacity, filter, clip-path;
     }
-    @media (min-width: 640px) {
-      .slide { padding: 5.25rem 2.25rem 6.5rem; }
-    }
     .slide::-webkit-scrollbar { display: none; }
-    .slide.active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      z-index: 3;
-    }
-    .slide.leaving {
-      visibility: visible;
-      z-index: 2;
-    }
-
-    /* Ensure tall slide content never clips at top on small screens */
-    .slide-inner {
-      width: 100%;
-      margin: auto;
-    }
+    .slide.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 3; }
+    .slide.leaving { visibility: visible; z-index: 2; }
 
     /* Transition Mode: MORPH */
     body[data-transition="morph"] .slide {
-      transition: transform 0.95s var(--ease-out-expo), opacity 0.8s ease, filter 0.8s ease;
-      transform: translate3d(0, 36px, 0) scale(0.96);
+      transition: transform 0.95s var(--ease-out-expo), opacity 0.85s ease, filter 0.85s ease;
+      transform: translate3d(0, 40px, 0) scale(0.96);
       filter: blur(10px);
     }
     body[data-transition="morph"] .slide.active {
@@ -147,39 +88,36 @@
     }
     body[data-transition="morph"] .slide.leaving-next {
       transform: translate3d(-7%, 0, 0) scale(0.94);
-      opacity: 0;
-      filter: blur(12px);
+      opacity: 0; filter: blur(12px);
     }
     body[data-transition="morph"] .slide.leaving-prev {
       transform: translate3d(7%, 0, 0) scale(0.94);
-      opacity: 0;
-      filter: blur(12px);
+      opacity: 0; filter: blur(12px);
     }
 
     /* Transition Mode: 3D */
     body[data-transition="3d"] .slide {
-      transition: transform 0.95s var(--ease-out-expo), opacity 0.72s ease;
+      transition: transform 1s var(--ease-out-expo), opacity 0.75s ease;
       transform-origin: center center -320px;
-      transform: rotateY(46deg) translateZ(-260px) scale(0.9);
+      transform: rotateY(45deg) translateZ(-260px) scale(0.9);
       opacity: 0;
-      backface-visibility: hidden;
     }
     body[data-transition="3d"] .slide.active {
       transform: rotateY(0deg) translateZ(0) scale(1);
       opacity: 1;
     }
     body[data-transition="3d"] .slide.leaving-next {
-      transform: rotateY(-46deg) translateZ(-260px) scale(0.9);
+      transform: rotateY(-45deg) translateZ(-260px) scale(0.9);
       opacity: 0;
     }
     body[data-transition="3d"] .slide.leaving-prev {
-      transform: rotateY(46deg) translateZ(-260px) scale(0.9);
+      transform: rotateY(45deg) translateZ(-260px) scale(0.9);
       opacity: 0;
     }
 
     /* Transition Mode: CURTAIN */
     body[data-transition="curtain"] .slide {
-      transition: clip-path 0.95s var(--ease-curtain), transform 0.95s var(--ease-curtain), opacity 0.35s ease;
+      transition: clip-path 1s var(--ease-curtain), transform 1s var(--ease-curtain), opacity 0.4s ease;
       clip-path: inset(0 0 0 100%);
       transform: scale(1.04);
       opacity: 1;
@@ -192,27 +130,22 @@
     body[data-transition="curtain"] .slide.leaving-next {
       clip-path: inset(0 100% 0 0);
       transform: scale(0.97);
-      opacity: 0.75;
+      opacity: 0.7;
     }
     body[data-transition="curtain"] .slide.leaving-prev {
       clip-path: inset(0 0 0 100%);
       transform: scale(0.97);
-      opacity: 0.75;
+      opacity: 0.7;
     }
 
     /* Kinetic Typography */
-    .reveal-mask {
-      overflow: hidden;
-      display: block;
-      padding-bottom: 0.08em;
-      margin-bottom: -0.08em;
-    }
+    .reveal-mask { overflow: hidden; display: block; }
     .reveal-line {
       display: inline-block;
       transform: translateY(115%) skewY(3deg);
       opacity: 0;
       transition: transform 0.9s var(--ease-out-expo), opacity 0.7s ease;
-      transition-delay: calc(var(--d, 0) * 85ms);
+      transition-delay: calc(var(--d, 0) * 90ms);
     }
     .slide.active .reveal-line {
       transform: translateY(0) skewY(0deg);
@@ -220,924 +153,722 @@
     }
 
     .eyebrow {
-      letter-spacing: 0.38em;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: letter-spacing 1s var(--ease-out-expo), opacity 0.75s ease, transform 0.8s var(--ease-out-expo);
-      transition-delay: calc(var(--d, 0) * 85ms);
+      letter-spacing: 0.38em; opacity: 0; transform: translateY(10px);
+      transition: letter-spacing 1s var(--ease-out-expo), opacity 0.8s ease, transform 0.8s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 0) * 90ms);
     }
     .slide.active .eyebrow {
-      letter-spacing: 0.2em;
-      opacity: 1;
-      transform: translateY(0);
+      letter-spacing: 0.22em; opacity: 1; transform: translateY(0);
     }
 
     .fade-up {
-      opacity: 0;
-      transform: translateY(22px);
+      opacity: 0; transform: translateY(24px);
       transition: opacity 0.8s ease, transform 0.85s var(--ease-out-expo);
-      transition-delay: calc(var(--d, 0) * 85ms);
+      transition-delay: calc(var(--d, 0) * 90ms);
     }
     .slide.active .fade-up {
-      opacity: 1;
-      transform: translateY(0);
+      opacity: 1; transform: translateY(0);
     }
 
     .accent-rule {
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 0.95s var(--ease-out-expo);
-      transition-delay: calc(var(--d, 1) * 85ms);
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform 0.9s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 1) * 90ms);
     }
-    .accent-rule.center-origin { transform-origin: center center; }
     .slide.active .accent-rule { transform: scaleX(1); }
 
     .shimmer-text {
-      background: linear-gradient(110deg, #C99A45 0%, #F4D79C 34%, #FFF7E4 50%, #C99A45 66%, #D45749 100%);
-      background-size: 230% auto;
+      background: linear-gradient(110deg, #3B82F6 0%, #A78BFA 35%, #F8FAFC 50%, #8B5CF6 65%, #3B82F6 100%);
+      background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: shimmerMove 5.8s linear infinite;
+      animation: shimmerMove 5.5s linear infinite;
     }
-    .shimmer-text-light {
-      background: linear-gradient(110deg, #9A2E23 0%, #B83B2E 30%, #C99A45 50%, #9A2E23 70%, #1F5B50 100%);
-      background-size: 230% auto;
+    body.theme-light .shimmer-text {
+      background: linear-gradient(110deg, #2563EB 0%, #7C3AED 40%, #3B82F6 60%, #7C3AED 100%);
+      background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: shimmerMove 6s linear infinite;
     }
     @keyframes shimmerMove {
       0% { background-position: 200% center; }
-      100% { background-position: -30% center; }
+      100% { background-position: -20% center; }
     }
 
     /* Image Motion & Ken Burns */
     .img-reveal {
       clip-path: inset(0 100% 0 0);
       transition: clip-path 1.1s var(--ease-curtain);
-      transition-delay: calc(var(--d, 1) * 85ms);
+      transition-delay: calc(var(--d, 1) * 90ms);
     }
     .img-reveal.from-right { clip-path: inset(0 0 0 100%); }
     .img-reveal.from-bottom { clip-path: inset(100% 0 0 0); }
     .slide.active .img-reveal { clip-path: inset(0 0 0 0); }
 
     .ken-burns {
-      animation: kenBurns 20s ease-in-out infinite alternate;
+      animation: kenBurns 18s ease-in-out infinite alternate;
       will-change: transform;
     }
     @keyframes kenBurns {
       0% { transform: scale(1) translate3d(0, 0, 0); }
-      100% { transform: scale(1.09) translate3d(-1.4%, -1.2%, 0); }
+      100% { transform: scale(1.1) translate3d(-1.5%, -1.5%, 0); }
     }
 
     /* 3D Hover Cards */
     .card-3d {
       transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s ease, border-color 0.35s ease;
     }
-    @media (hover: hover) {
-      .card-3d:hover {
-        transform: translateY(-7px) scale(1.015);
-        box-shadow: 0 24px 48px -12px rgba(18, 14, 13, 0.25);
-      }
-    }
-
-    /* Interactive Ministry Pills */
-    .ministry-pill {
-      transition: transform 0.3s var(--ease-out-expo), border-color 0.3s ease, background-color 0.3s ease;
-    }
-    .ministry-pill.active-pill {
-      border-color: #E2B96D;
-      background-color: rgba(201, 154, 69, 0.2);
-      transform: translateY(-2px);
+    .card-3d:hover {
+      transform: translateY(-8px) scale(1.015);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.28);
     }
 
     /* Charts & Progress */
-    .bar-col-wrap {
-      cursor: pointer;
-    }
     .bar-v {
       height: 0%;
-      transition: height 1.1s var(--ease-out-expo), filter 0.25s ease, box-shadow 0.25s ease;
-      transition-delay: calc(var(--d, 1) * 95ms);
+      transition: height 1.1s var(--ease-out-expo);
+      transition-delay: calc(var(--d, 2) * 100ms);
     }
-    .slide.active .bar-v { height: var(--h, 50%); }
-    .bar-col-wrap:hover .bar-v,
-    .bar-col-wrap.selected-bar .bar-v {
-      filter: brightness(1.1);
-      box-shadow: 0 10px 26px -6px rgba(184, 59, 46, 0.45);
-    }
-    .bar-col-wrap.selected-bar .bar-label {
-      color: #9A2E23;
-      font-weight: 700;
-    }
+    .slide.active .bar-v { height: var(--h, 70%); }
 
     .bar-h {
       width: 0%;
       transition: width 1.1s var(--ease-out-expo);
-      transition-delay: calc(var(--d, 1) * 90ms);
+      transition-delay: calc(var(--d, 2) * 100ms);
     }
-    .slide.active .bar-h { width: var(--w, 60%); }
+    .slide.active .bar-h { width: var(--w, 70%); }
 
     .roadmap-line {
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 1.3s var(--ease-out-expo) 0.2s;
+      transform: scaleX(0); transform-origin: left center;
+      transition: transform 1.3s var(--ease-out-expo) 0.25s;
     }
     .slide.active .roadmap-line { transform: scaleX(1); }
 
     .svg-ring-circle {
-      transition: stroke-dashoffset 1.35s var(--ease-out-expo) 0.28s;
-    }
-
-    /* Decorative Imperial Seal Frame */
-    .seal-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 1px;
-      transform: rotate(45deg);
-      background-color: #B83B2E;
-    }
-
-    /* Roadmap cards: glass on mobile, transparent along timeline on desktop */
-    .roadmap-card {
-      background: rgba(24, 18, 16, 0.72);
-      border: 1px solid rgba(226, 185, 109, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    @media (min-width: 768px) {
-      .roadmap-card {
-        background: transparent;
-        border: 0;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-      }
+      transition: stroke-dashoffset 1.4s var(--ease-out-expo) 0.3s;
     }
 
     /* HUD & Theme Adaptation */
     .hud-glass {
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
+      transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
     }
     body.theme-dark .hud-glass {
-      background: rgba(24, 18, 16, 0.78);
-      border: 1px solid rgba(226, 185, 109, 0.2);
-      color: #FAF6F0;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
     }
     body.theme-light .hud-glass {
-      background: rgba(250, 246, 240, 0.86);
-      border: 1px solid rgba(18, 14, 13, 0.14);
-      color: #120E0D;
-    }
-    body.theme-dark #progress-track { background: rgba(250, 246, 240, 0.16); }
-    body.theme-light #progress-track { background: rgba(18, 14, 13, 0.14); }
-
-    /* Mode button active style */
-    .mode-btn.is-active {
-      background: #B83B2E;
-      color: #FAF6F0;
-      opacity: 1;
-      box-shadow: 0 2px 10px rgba(184, 59, 46, 0.4);
+      background: rgba(248, 250, 252, 0.86);
+      border: 1px solid rgba(7, 11, 20, 0.14);
+      color: #070B14;
     }
 
     /* Overview Grid Modal */
     #overview-modal {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      opacity: 0; visibility: hidden; pointer-events: none;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     #overview-modal.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-
-    /* Smooth Toast */
-    #toast {
-      transition: opacity 0.3s ease, transform 0.35s var(--ease-out-expo);
-    }
-    #toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Focus rings for keyboard users */
-    button:focus-visible {
-      outline: 2px solid #E2B96D;
-      outline-offset: 2px;
+      opacity: 1; visibility: visible; pointer-events: auto;
     }
   </style>
 </head>
-<body data-transition="morph" class="theme-dark bg-lacquer-950 text-parchment-50">
+<body data-transition="morph" class="theme-dark bg-night-950 text-frost-50">
 
   <!-- Persistent Ambient Backdrop -->
-  <div id="ambient-backdrop" class="bg-lacquer-950">
-    <div id="orb-1" class="ambient-orb" style="width: 46vw; height: 46vw; top: -12%; left: -10%; background: rgba(184, 59, 46, 0.34);"></div>
-    <div id="orb-2" class="ambient-orb" style="width: 40vw; height: 40vw; bottom: -14%; right: -8%; background: rgba(201, 154, 69, 0.24);"></div>
+  <div id="ambient-backdrop" class="bg-night-950">
+    <div id="orb-1" class="ambient-orb" style="width: 44vw; height: 44vw; top: -10%; left: -8%; background: rgba(59, 130, 246, 0.35);"></div>
+    <div id="orb-2" class="ambient-orb" style="width: 38vw; height: 38vw; bottom: -12%; right: -6%; background: rgba(139, 92, 246, 0.28);"></div>
   </div>
-  <div id="grain-overlay"></div>
   <canvas id="particles-canvas"></canvas>
 
-  <!-- Top-Left Brand Mark -->
-  <div class="fixed top-3.5 left-3.5 sm:top-5 sm:left-6 z-[60] pointer-events-none">
-    <div class="hud-glass rounded-full px-3 sm:px-3.5 py-1.5 text-[10px] sm:text-xs font-semibold tracking-widest uppercase flex items-center gap-2 shadow-sm">
-      <span class="seal-dot animate-pulse"></span>
-      <span class="hidden sm:inline">Văn Minh Đại Việt</span>
-      <span class="sm:hidden">Đại Việt</span>
-    </div>
-  </div>
-
   <!-- Top-Right Transition Mode Switcher -->
-  <header class="fixed top-3.5 right-3.5 sm:top-5 sm:right-6 z-[60] flex items-center gap-2 pointer-events-auto">
-    <div class="hud-glass rounded-full p-1 flex items-center gap-0.5 sm:gap-1 shadow-lg text-[11px] sm:text-xs font-medium" role="group" aria-label="Chế độ chuyển cảnh">
-      <span class="hidden md:inline-block px-2.5 opacity-60 tracking-wider uppercase text-[10px]">Chuyển cảnh</span>
-      <button type="button" data-mode="morph" class="mode-btn is-active px-2.5 sm:px-3 py-1.5 rounded-full transition-all cursor-pointer">Morph</button>
-      <button type="button" data-mode="3d" class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-full transition-all opacity-75 hover:opacity-100 cursor-pointer">3D</button>
-      <button type="button" data-mode="curtain" class="mode-btn px-2.5 sm:px-3 py-1.5 rounded-full transition-all opacity-75 hover:opacity-100 cursor-pointer">Curtain</button>
+  <header class="fixed top-4 right-4 md:top-6 md:right-8 z-[60] flex items-center gap-2 pointer-events-auto">
+    <div class="hud-glass rounded-full p-1 flex items-center gap-1 shadow-lg text-xs font-medium">
+      <span class="hidden sm:inline-block px-2.5 opacity-60 tracking-wider uppercase text-[10px]">Chuyển cảnh</span>
+      <button type="button" data-mode="morph" class="mode-btn px-3 py-1.5 rounded-full transition-all bg-electric-500 text-white cursor-pointer">Morph</button>
+      <button type="button" data-mode="3d" class="mode-btn px-3 py-1.5 rounded-full transition-all opacity-75 hover:opacity-100 cursor-pointer">3D</button>
+      <button type="button" data-mode="curtain" class="mode-btn px-3 py-1.5 rounded-full transition-all opacity-75 hover:opacity-100 cursor-pointer">Curtain</button>
     </div>
   </header>
 
+  <!-- Top-Left Speaker Cue Badge (Phúc / Ngọc) -->
+  <div class="fixed top-4 left-4 md:top-6 md:left-8 z-[60] pointer-events-none">
+    <div id="speaker-pill" class="hud-glass rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide flex items-center gap-2 shadow-md">
+      <span id="speaker-dot" class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-electric-400 to-violet-400 animate-pulse"></span>
+      <span id="speaker-label">Phúc & Ngọc</span>
+    </div>
+  </div>
+
+  <!-- Speaker Notes Drawer (Toggle with N or HUD button) -->
+  <div id="speaker-notes-box" class="fixed left-1/2 -translate-x-1/2 z-[55] w-[92vw] max-w-xl hud-glass rounded-2xl px-4 py-3 text-xs sm:text-sm shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none" style="bottom: max(5.2rem, calc(env(safe-area-inset-bottom) + 4.2rem));">
+    <div class="flex items-center justify-between mb-1">
+      <span class="font-bold uppercase tracking-wider text-[10px] text-electric-400"><i class="fa-solid fa-microphone-lines mr-1.5"></i>Gợi ý lời dẫn (<span id="note-speaker">Phúc & Ngọc</span>)</span>
+      <button type="button" onclick="toggleNotes()" class="opacity-60 hover:opacity-100 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p id="note-text" class="opacity-90 leading-relaxed"></p>
+  </div>
+
   <!-- Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" class="fixed top-16 sm:top-20 right-4 sm:right-6 z-[70] hud-glass px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl opacity-0 -translate-y-2 pointer-events-none flex items-center gap-2">
-    <i class="fa-solid fa-wand-magic-sparkles text-gold-400"></i>
+  <div id="toast" class="fixed top-16 right-6 z-[70] hud-glass px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl opacity-0 translate-y-[-10px] pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i class="fa-solid fa-sparkles text-electric-400"></i>
     <span id="toast-msg">Đã đổi chế độ</span>
   </div>
 
   <!-- Main Presentation Deck -->
   <main id="deck">
 
-    <!-- SLIDE 01: COVER FULL-SCREEN (DARK) -->
-    <section class="slide active" data-theme="dark" data-title="Trang Bìa: Văn Minh Đại Việt"
-      data-orb1="translate(-4%, -6%) scale(1.12)|rgba(184, 59, 46, 0.34)"
-      data-orb2="translate(8%, 10%) scale(1.04)|rgba(201, 154, 69, 0.25)">
-      <div class="absolute inset-0 z-0 overflow-hidden">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Vietnam%2C_Hue%2C_Imperial_City_of_Hue%2C_Meridian_Gate.jpg/1280px-Vietnam%2C_Hue%2C_Imperial_City_of_Hue%2C_Meridian_Gate.jpg"
-             alt="Ngọ Môn Đại Nội Huế trong sương sớm"
-             class="w-full h-full object-cover ken-burns opacity-40"
-             referrerpolicy="no-referrer"
-             onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Meridian_Gate%2C_Hue_%28I%29.jpg/1280px-Meridian_Gate%2C_Hue_%28I%29.jpg';this.addEventListener('error',function(){this.style.display='none';},{once:true});" />
-        <div class="absolute inset-0 bg-gradient-to-t from-lacquer-950 via-lacquer-950/75 to-lacquer-950/45"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-lacquer-950/85 via-lacquer-950/40 to-transparent"></div>
+    <!-- SLIDE 01: COVER (DARK) - PHÚC & NGỌC -->
+    <section class="slide active" data-theme="dark" data-speaker="Phúc & Ngọc" data-speaker-type="both"
+      data-title="Trang Bìa: Kinh Tế Sáng Tạo & AI 2026"
+      data-note="Phúc mở đầu chào khán giả & giới thiệu chủ đề; Ngọc tiếp lời nhấn mạnh góc nhìn đồng sáng tạo giữa con người và AI."
+      data-orb1="translate(-5%, -8%) scale(1.1)|rgba(59, 130, 246, 0.38)"
+      data-orb2="translate(8%, 10%) scale(1.0)|rgba(139, 92, 246, 0.3)">
+      <div class="absolute inset-0 z-0 overflow-hidden opacity-30">
+        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=80"
+             alt="Abstract AI Art" class="w-full h-full object-cover ken-burns"
+             onerror="this.style.display='none'" />
+        <div class="absolute inset-0 bg-gradient-to-t from-night-950 via-night-950/75 to-night-950/40"></div>
       </div>
-
-      <div class="slide-inner relative z-10 max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8 space-y-5 sm:space-y-6">
-          <p class="eyebrow text-gold-400 text-[11px] sm:text-xs font-semibold uppercase flex items-center gap-2.5" style="--d:0">
-            <span class="seal-dot"></span>
-            <span>Di Sản Thể Chế Dân Tộc • 939 — 1858</span>
-          </p>
-          <h1 class="font-serif text-3xl sm:text-5xl lg:text-[4.25rem] font-bold leading-[1.12] text-parchment-50">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Tổ Chức Bộ Máy Nhà Nước</span></span>
-            <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">&amp; Luật Pháp Văn Minh Đại Việt</span></span>
+      <div class="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <p class="eyebrow text-electric-400 text-xs md:text-sm font-semibold uppercase" style="--d:0">Chuyên Đề Thuyết Trình 2026</p>
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] text-frost-50">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Kinh Tế Sáng Tạo &</span></span>
+            <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Đồng Sáng Tạo Với AI</span></span>
           </h1>
-          <div class="accent-rule h-[2px] w-28 bg-gradient-to-r from-vermilion-500 to-gold-400" style="--d:3"></div>
-          <p class="fade-up text-parchment-200/90 text-sm sm:text-lg max-w-2xl leading-relaxed" style="--d:4">
-            Hành trình gần một thiên niên kỷ kiến tạo mô hình quân chủ tập quyền chặt chẽ, cùng những bộ luật thành văn mang đậm bản sắc và tinh thần nhân văn Việt Nam.
+          <div class="accent-rule h-[2px] w-28 bg-gradient-to-r from-electric-500 to-violet-500" style="--d:3"></div>
+          <p class="fade-up text-frost-200/85 text-base md:text-xl max-w-2xl leading-relaxed" style="--d:4">
+            Khi công nghệ không thay thế nghệ sĩ, mà trở thành đòn bẩy nhân bản ý tưởng, cá nhân hóa trải nghiệm và tái cấu trúc ngành công nghiệp nội dung.
           </p>
-          <div class="fade-up flex flex-wrap items-center gap-3 pt-1" style="--d:5">
-            <button type="button" onclick="nextSlide()" class="px-6 py-3 rounded-full bg-vermilion-500 hover:bg-vermilion-600 text-parchment-50 font-medium text-sm transition-all shadow-lg shadow-vermilion-500/30 flex items-center gap-2 cursor-pointer">
-              <span>Bắt Đầu Khám Phá</span>
-              <i class="fa-solid fa-arrow-right text-xs"></i>
-            </button>
-            <button type="button" onclick="toggleOverview()" class="px-5 py-3 rounded-full hud-glass hover:border-gold-400/50 text-parchment-50 font-medium text-sm transition-all flex items-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-grip text-xs text-gold-400"></i>
-              <span>Mục Lục</span>
+          <div class="fade-up flex flex-wrap items-center gap-4 pt-2" style="--d:5">
+            <button type="button" onclick="nextSlide()" class="px-6 py-3 rounded-full bg-gradient-to-r from-electric-500 to-violet-500 hover:opacity-95 text-white font-medium text-sm transition-all shadow-lg shadow-electric-500/25 flex items-center gap-2 cursor-pointer">
+              <span>Bắt Đầu Thuyết Trình</span>
+              <i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
         </div>
-
-        <div class="lg:col-span-4" data-parallax="18">
-          <div class="fade-up hud-glass rounded-2xl p-6 space-y-4 shadow-2xl border border-gold-400/25" style="--d:5">
-            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-gold-400 font-semibold">
-              <span>Nhóm Thuyết Trình</span>
-              <i class="fa-solid fa-landmark"></i>
-            </div>
-            <ul class="space-y-2.5 text-sm sm:text-base font-medium text-parchment-50">
-              <li class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-vermilion-500/25 border border-vermilion-400/40 text-gold-300 text-xs flex items-center justify-center font-serif font-bold">M</span>
-                <span>Minh Ngọc</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs flex items-center justify-center font-serif font-bold">Y</span>
-                <span>Yến Nhi</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-celadon-500/30 border border-celadon-400/40 text-gold-300 text-xs flex items-center justify-center font-serif font-bold">P</span>
-                <span>Nguyễn Phúc</span>
-              </li>
-            </ul>
-            <div class="pt-3 border-t border-parchment-50/15 flex items-center justify-between text-xs text-parchment-200/75">
-              <span><i class="fa-solid fa-layer-group text-gold-400 mr-1.5"></i>12 Slides</span>
-              <span>Lịch Sử Văn Minh ĐV</span>
+        <div class="lg:col-span-4 fade-up" style="--d:5" data-parallax="16">
+          <div class="hud-glass rounded-2xl p-6 space-y-4 shadow-2xl">
+            <div class="text-xs uppercase tracking-widest text-violet-400 font-semibold">Diễn Giả Đồng Hành</div>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-electric-500/10 border border-electric-500/25">
+                <div class="w-10 h-10 rounded-full bg-electric-500 text-white flex items-center justify-center font-serif font-bold">P</div>
+                <div>
+                  <div class="font-bold text-sm">Phúc</div>
+                  <div class="text-xs text-frost-200/70">Dữ liệu, Hạ tầng AI & Mô hình</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-violet-500/10 border border-violet-500/25">
+                <div class="w-10 h-10 rounded-full bg-violet-500 text-white flex items-center justify-center font-serif font-bold">N</div>
+                <div>
+                  <div class="font-bold text-sm">Ngọc</div>
+                  <div class="text-xs text-frost-200/70">Sáng tạo, Cộng đồng & Trải nghiệm</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 02: 3-COLUMN METRICS + SVG RINGS (LIGHT) -->
-    <section class="slide bg-parchment-50 text-lacquer-950" data-theme="light" data-title="Số Liệu: Dấu Ấn Thể Chế"
-      data-orb1="translate(14%, -10%) scale(1.0)|rgba(201, 154, 69, 0.22)"
-      data-orb2="translate(-12%, 14%) scale(0.95)|rgba(184, 59, 46, 0.14)">
-      <div class="slide-inner max-w-6xl space-y-8 sm:space-y-10">
+    <!-- SLIDE 02: 3-COLUMN METRICS + SVG RINGS (LIGHT) - PHÚC -->
+    <section class="slide bg-frost-50 text-night-950" data-theme="light" data-speaker="Phúc" data-speaker-type="phuc"
+      data-title="Số Liệu: Quy Mô Thị Trường 2026"
+      data-note="Phúc trình bày 3 con số biết nói: quy mô thị trường Creator Economy, tỷ lệ nhà sáng tạo dùng AI và tốc độ sản xuất nội dung tăng vọt."
+      data-orb1="translate(15%, -10%) scale(1.0)|rgba(59, 130, 246, 0.14)"
+      data-orb2="translate(-12%, 15%) scale(0.95)|rgba(139, 92, 246, 0.14)">
+      <div class="max-w-6xl w-full space-y-10">
         <div class="text-center max-w-3xl mx-auto space-y-3">
-          <p class="eyebrow text-vermilion-600 text-xs font-bold uppercase" style="--d:0">Toàn Cảnh Thể Chế</p>
-          <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Những Con Số Khắc Ghi</span></span>
-            <span class="reveal-mask"><span class="reveal-line shimmer-text-light" style="--d:2">Đỉnh Cao Quản Trị Đại Việt</span></span>
+          <p class="eyebrow text-electric-600 text-xs font-bold uppercase" style="--d:0">Phần I • Phúc Trình Bày</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Cú Nhảy Vọt Của</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-violet-600" style="--d:2">Thị Trường Sáng Tạo</span></span>
           </h2>
-          <p class="fade-up text-sm sm:text-base text-lacquer-950/70 max-w-2xl mx-auto" style="--d:2">
-            Từ bộ luật thành văn đầu tiên <em>Hình thư</em> (1042) đến hệ thống hành chính thống nhất toàn quốc thế kỷ XIX.
-          </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          <!-- Metric 1 -->
-          <div class="fade-up card-3d bg-white/90 rounded-3xl p-6 sm:p-8 border border-lacquer-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:2">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-night-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:2">
             <div class="relative w-32 h-32 flex items-center justify-center">
-              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-                <circle cx="60" cy="60" r="52" fill="none" stroke="#E4DACB" stroke-width="8" />
-                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#B83B2E" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" data-target="26.14" />
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="8" />
+                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#3B82F6" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-target="65.3" />
               </svg>
-              <div class="absolute flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-serif font-bold text-vermilion-600"><span class="count-up" data-to="722" data-suffix="">0</span></span>
-                <span class="text-[10px] uppercase tracking-wider font-semibold text-lacquer-950/55">điều luật</span>
-              </div>
+              <div class="absolute text-2xl font-serif font-bold"><span class="count-up" data-to="480" data-suffix="B$">0</span></div>
             </div>
-            <h3 class="font-serif text-xl font-bold">Quốc Triều Hình Luật</h3>
-            <p class="text-xs sm:text-sm text-lacquer-950/70 leading-relaxed">
-              Hoàn thiện năm 1483 (triều Lê Thánh Tông), gồm <strong>6 quyển, 13 chương</strong> — đỉnh cao lập pháp phong kiến Việt Nam.
-            </p>
+            <h3 class="font-serif text-xl font-bold">Quy Mô Toàn Cầu</h3>
+            <p class="text-sm text-night-950/70">Giá trị nền kinh tế sáng tạo dự kiến chạm ngưỡng 480 tỷ USD vào cuối năm 2027.</p>
           </div>
 
-          <!-- Metric 2 -->
-          <div class="fade-up card-3d bg-white/90 rounded-3xl p-6 sm:p-8 border border-lacquer-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:3">
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-night-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:3">
             <div class="relative w-32 h-32 flex items-center justify-center">
-              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-                <circle cx="60" cy="60" r="52" fill="none" stroke="#E4DACB" stroke-width="8" />
-                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#C99A45" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" data-target="65.35" />
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="8" />
+                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#8B5CF6" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-target="52.2" />
               </svg>
-              <div class="absolute flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-serif font-bold text-gold-600"><span class="count-up" data-to="13" data-suffix="">0</span></span>
-                <span class="text-[10px] uppercase tracking-wider font-semibold text-lacquer-950/55">đạo thừa tuyên</span>
-              </div>
+              <div class="absolute text-2xl font-serif font-bold"><span class="count-up" data-to="84" data-suffix="%">0%</span></div>
             </div>
-            <h3 class="font-serif text-xl font-bold">Cải Cách Lê Sơ (1471)</h3>
-            <p class="text-xs sm:text-sm text-lacquer-950/70 leading-relaxed">
-              Năm 1466 lập 12 đạo, năm 1471 lập thêm đạo <strong>Quảng Nam</strong>; mỗi đạo do <strong>Tam ti</strong> kiềm chế chéo nhau.
-            </p>
+            <h3 class="font-serif text-xl font-bold">Ứng Dụng AI Tạo Sinh</h3>
+            <p class="text-sm text-night-950/70">Tỷ lệ nhà sáng tạo chuyên nghiệp tích hợp ít nhất 2 công cụ AI vào quy trình làm việc.</p>
           </div>
 
-          <!-- Metric 3 -->
-          <div class="fade-up card-3d bg-white/90 rounded-3xl p-6 sm:p-8 border border-lacquer-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:4">
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-night-950/10 shadow-sm flex flex-col items-center text-center space-y-4" style="--d:4">
             <div class="relative w-32 h-32 flex items-center justify-center">
-              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-                <circle cx="60" cy="60" r="52" fill="none" stroke="#E4DACB" stroke-width="8" />
-                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#1F5B50" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" data-target="39.21" />
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="8" />
+                <circle class="svg-ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#3B82F6" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" data-target="98.0" />
               </svg>
-              <div class="absolute flex flex-col items-center">
-                <span class="text-2xl sm:text-3xl font-serif font-bold text-celadon-600"><span class="count-up" data-to="30" data-suffix="">0</span></span>
-                <span class="text-[10px] uppercase tracking-wider font-semibold text-lacquer-950/55">tỉnh + 1 phủ</span>
-              </div>
+              <div class="absolute text-2xl font-serif font-bold"><span class="count-up" data-to="3.5" data-decimals="1" data-suffix="x">0x</span></div>
             </div>
-            <h3 class="font-serif text-xl font-bold">Hành Chính Minh Mạng</h3>
-            <p class="text-xs sm:text-sm text-lacquer-950/70 leading-relaxed">
-              Cải cách 1831–1832 xóa Bắc Thành &amp; Gia Định Thành, lập <strong>30 tỉnh và 1 phủ Thừa Thiên</strong> thống nhất cả nước.
-            </p>
+            <h3 class="font-serif text-xl font-bold">Tốc Độ Xuất Bản</h3>
+            <p class="text-sm text-night-950/70">Năng suất từ khâu lên ý tưởng đến hậu kỳ tăng gấp 3.5 lần nhờ tự động hóa thông minh.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 03: SPLIT LEFT IMAGE / RIGHT CONTENT (DARK) -->
-    <section class="slide" data-theme="dark" data-title="Phần I: Bộ Máy Trung Ương & Lục Bộ"
-      data-orb1="translate(-14%, 10%) scale(1.15)|rgba(184, 59, 46, 0.30)"
-      data-orb2="translate(18%, -12%) scale(0.95)|rgba(201, 154, 69, 0.24)">
-      <div class="slide-inner max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+    <!-- SLIDE 03: SPLIT LEFT IMAGE / RIGHT CONTENT (DARK) - NGỌC -->
+    <section class="slide" data-theme="dark" data-speaker="Ngọc" data-speaker-type="ngoc"
+      data-title="Sự Chuyển Dịch Của Nhà Sáng Tạo"
+      data-note="Ngọc tiếp lời từ số liệu của Phúc: giải thích vì sao vai trò của con người chuyển từ 'thợ thủ công' sang 'giám đốc sáng tạo'."
+      data-orb1="translate(-15%, 10%) scale(1.15)|rgba(139, 92, 246, 0.35)"
+      data-orb2="translate(20%, -15%) scale(0.9)|rgba(59, 130, 246, 0.25)">
+      <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-6" data-parallax="14">
-          <div class="img-reveal rounded-3xl overflow-hidden shadow-2xl border border-gold-400/20 aspect-[4/3] relative bg-lacquer-900">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Central_Sector_of_the_Imperial_Citadel_of_Thang_Long_-_Hanoi.jpg/1280px-Central_Sector_of_the_Imperial_Citadel_of_Thang_Long_-_Hanoi.jpg"
-                 alt="Đoan Môn - Khu trung tâm Hoàng thành Thăng Long, Hà Nội"
-                 class="w-full h-full object-cover ken-burns"
-                 referrerpolicy="no-referrer"
-                 onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Imperial_Citadel_of_Thang_Long_%2826910835332%29.jpg/1280px-Imperial_Citadel_of_Thang_Long_%2826910835332%29.jpg';" />
-            <div class="absolute inset-0 bg-gradient-to-t from-lacquer-950/65 via-transparent to-transparent"></div>
-            <div class="absolute bottom-3.5 left-3.5 right-3.5 sm:right-auto hud-glass px-3.5 py-2 rounded-xl text-[11px] sm:text-xs flex items-center gap-2">
-              <i class="fa-solid fa-crown text-gold-400"></i>
-              <span>Đoan Môn • Hoàng thành Thăng Long</span>
+          <div class="img-reveal rounded-3xl overflow-hidden shadow-2xl border border-white/10 aspect-[4/3] relative">
+            <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80"
+                 alt="Creative Studio" class="w-full h-full object-cover ken-burns"
+                 onerror="this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80'" />
+            <div class="absolute bottom-4 left-4 hud-glass px-4 py-2 rounded-xl text-xs">
+              <i class="fa-solid fa-wand-magic-sparkles text-violet-400 mr-1.5"></i> Con người là Giám đốc Sáng tạo
             </div>
           </div>
         </div>
-
-        <div class="lg:col-span-6 space-y-5">
-          <p class="eyebrow text-gold-400 text-xs font-semibold uppercase" style="--d:0">Phần I — Tổ Chức Trung Ương</p>
-          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Từ Quý Tộc Đến</span></span>
-            <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Quân Chủ Quan Liêu</span></span>
+        <div class="lg:col-span-6 space-y-6">
+          <p class="eyebrow text-violet-400 text-xs font-semibold uppercase" style="--d:0">Góc Nhìn • Ngọc Trình Bày</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Từ Người Thực Thi</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-electric-400" style="--d:2">Thành Người Định Hướng</span></span>
           </h2>
-          <div class="accent-rule h-[2px] w-20 bg-gold-500" style="--d:3"></div>
-          <p class="fade-up text-parchment-200/85 text-sm sm:text-base leading-relaxed" style="--d:3">
-            Thời Lý–Trần mang nét quân chủ quý tộc (vua, Thái thượng hoàng, Tể tướng, Đại hành khiển). Đến cải cách <strong>Lê Thánh Tông (1466)</strong>, chức Tể tướng bị bãi bỏ để vua trực tiếp điều hành <strong>Lục bộ</strong>, chịu giám sát của <strong>Lục khoa</strong> và <strong>Ngự sử đài</strong>.
+          <div class="accent-rule h-[2px] w-20 bg-violet-500" style="--d:3"></div>
+          <p class="fade-up text-frost-200/80 leading-relaxed" style="--d:3">
+            Trước đây, một ý tưởng hay có thể bị kẹt lại vì thiếu ngân sách dựng phim, thu âm hay lập trình. Nay, một cá nhân có thể vận hành cả một studio thu nhỏ.
           </p>
-
-          <!-- Interactive Lục Bộ Explorer -->
-          <div class="fade-up space-y-2.5 pt-1" style="--d:4">
-            <div class="text-[11px] uppercase tracking-widest text-gold-400/90 font-semibold">
-              <i class="fa-solid fa-hand-pointer mr-1.5"></i>Chọn từng Bộ để xem chức năng
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="tablist" aria-label="Lục bộ thời Lê sơ">
-              <button type="button" data-bo="lai" class="ministry-pill active-pill px-2 py-2 rounded-xl border border-parchment-50/15 bg-white/5 text-xs font-semibold text-parchment-50 cursor-pointer">Bộ Lại</button>
-              <button type="button" data-bo="ho" class="ministry-pill px-2 py-2 rounded-xl border border-parchment-50/15 bg-white/5 text-xs font-semibold text-parchment-50 hover:border-gold-400/50 cursor-pointer">Bộ Hộ</button>
-              <button type="button" data-bo="le" class="ministry-pill px-2 py-2 rounded-xl border border-parchment-50/15 bg-white/5 text-xs font-semibold text-parchment-50 hover:border-gold-400/50 cursor-pointer">Bộ Lễ</button>
-              <button type="button" data-bo="binh" class="ministry-pill px-2 py-2 rounded-xl border border-parchment-50/15 bg-white/5 text-xs font-semibold text-parchment-50 hover:border-gold-400/50 cursor-pointer">Bộ Binh</button>
-              <button type="button" data-bo="hinh" class="ministry-pill px-2 py-2 rounded-xl border border-parchment-50/15 bg-white/5 text-xs font-semibold text-parchment-50 hover:border-gold-400/50 cursor-pointer">Bộ Hình</button>
-              <button type="button" data-bo="cong" class="ministry-pill px-2 py-2 rounded-xl border border-parchment-50/15 bg-white/5 text-xs font-semibold text-parchment-50 hover:border-gold-400/50 cursor-pointer">Bộ Công</button>
-            </div>
-            <div id="ministry-detail" class="hud-glass rounded-xl p-3.5 text-xs sm:text-sm text-parchment-100/90 leading-relaxed min-h-[58px] flex items-center gap-3">
-              <i class="fa-solid fa-id-card-clip text-gold-400 text-base shrink-0"></i>
-              <span><strong>Bộ Lại:</strong> Quản lý tuyển dụng, bổ nhiệm, thăng thưởng, khảo xét và thuyên chuyển quan lại trong toàn quốc.</span>
-            </div>
-          </div>
+          <ul class="fade-up space-y-3 text-sm text-frost-100/90" style="--d:4">
+            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-violet-400 mt-1"></i><span><strong>Gu thẩm mỹ & Bản sắc:</strong> Thứ duy nhất AI không thể tự tạo ra nếu thiếu dấu ấn cá nhân.</span></li>
+            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-violet-400 mt-1"></i><span><strong>Kể chuyện chạm cảm xúc:</strong> Khán giả kết nối với câu chuyện thật của con người.</span></li>
+            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-violet-400 mt-1"></i><span><strong>Thử nghiệm không giới hạn:</strong> Tạo 10 bản nháp trong 5 phút để chọn ra 1 tuyệt tác.</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 04: VERTICAL INTERACTIVE BAR CHART (LIGHT) -->
-    <section class="slide bg-parchment-50 text-lacquer-950" data-theme="light" data-title="Biểu Đồ: Đơn Vị Hành Chính Địa Phương"
-      data-orb1="translate(10%, 15%) scale(1.0)|rgba(31, 91, 80, 0.14)"
-      data-orb2="translate(-14%, -10%) scale(1.0)|rgba(201, 154, 69, 0.20)">
-      <div class="slide-inner max-w-5xl space-y-6 sm:space-y-8">
+    <!-- SLIDE 04: VERTICAL BAR CHART (LIGHT) - PHÚC -->
+    <section class="slide bg-frost-50 text-night-950" data-theme="light" data-speaker="Phúc" data-speaker-type="phuc"
+      data-title="Biểu Đồ: Doanh Thu Theo Mô Hình"
+      data-note="Phúc phân tích biểu đồ tăng trưởng doanh thu trung bình của các nhóm sáng tạo từ 2022 đến 2026."
+      data-orb1="translate(10%, 15%) scale(1.0)|rgba(59, 130, 246, 0.14)"
+      data-orb2="translate(-15%, -10%) scale(1.0)|rgba(139, 92, 246, 0.14)">
+      <div class="max-w-5xl w-full space-y-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div class="space-y-2">
-            <p class="eyebrow text-celadon-600 text-xs font-bold uppercase" style="--d:0">Tổ Chức Địa Phương</p>
-            <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-              <span class="reveal-mask"><span class="reveal-line" style="--d:1">Đơn Vị Hành Chính Cấp Cao</span></span>
+            <p class="eyebrow text-electric-600 text-xs font-bold uppercase" style="--d:0">Dữ Liệu • Phúc Trình Bày</p>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+              <span class="reveal-mask"><span class="reveal-line" style="--d:1">Chỉ Số Tăng Trưởng Doanh Thu</span></span>
             </h2>
           </div>
-          <p class="fade-up text-xs sm:text-sm text-lacquer-950/70 max-w-sm" style="--d:2">
-            Số lượng đơn vị hành chính cấp cao nhất dưới trung ương qua 5 triều đại (nhấn vào từng cột để xem chi tiết).
-          </p>
+          <p class="fade-up text-sm text-night-950/70 max-w-sm" style="--d:2">Mức tăng biên lợi nhuận (%) của các studio độc lập khi chuyển đổi sang quy trình AI-Native (2022–2026).</p>
         </div>
 
-        <div class="fade-up bg-white/95 rounded-3xl p-5 sm:p-8 border border-lacquer-950/10 shadow-sm space-y-5" style="--d:2">
-          <div class="h-56 sm:h-64 flex items-end justify-around gap-3 sm:gap-6 border-b border-lacquer-950/15 pb-3 pt-6">
-            <div class="bar-col-wrap flex flex-col items-center h-full justify-end flex-1" data-dynasty="tienle" tabindex="0" role="button" aria-label="Đinh - Tiền Lê: 10 đạo">
-              <span class="bar-label text-xs sm:text-sm font-bold text-lacquer-950 mb-1.5">10</span>
-              <div class="w-full max-w-[60px] bg-parchment-200 rounded-t-xl bar-v" style="--h: 28%; --d:1"></div>
+        <div class="fade-up bg-white rounded-3xl p-6 sm:p-10 border border-night-950/10 shadow-sm" style="--d:2">
+          <div class="h-64 sm:h-72 flex items-end justify-around gap-3 sm:gap-6 border-b border-night-950/15 pb-4 pt-6">
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-night-950 mb-2">+15%</span>
+              <div class="w-full max-w-[56px] bg-frost-200 rounded-t-xl bar-v" style="--h: 24%; --d:1"></div>
             </div>
-            <div class="bar-col-wrap flex flex-col items-center h-full justify-end flex-1" data-dynasty="ly" tabindex="0" role="button" aria-label="Nhà Lý: 24 lộ">
-              <span class="bar-label text-xs sm:text-sm font-bold text-celadon-600 mb-1.5">24</span>
-              <div class="w-full max-w-[60px] bg-celadon-500/80 rounded-t-xl bar-v" style="--h: 67%; --d:2"></div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-night-950 mb-2">+28%</span>
+              <div class="w-full max-w-[56px] bg-electric-400/60 rounded-t-xl bar-v" style="--h: 42%; --d:2"></div>
             </div>
-            <div class="bar-col-wrap flex flex-col items-center h-full justify-end flex-1" data-dynasty="tran" tabindex="0" role="button" aria-label="Nhà Trần: 12 lộ">
-              <span class="bar-label text-xs sm:text-sm font-bold text-celadon-600 mb-1.5">12</span>
-              <div class="w-full max-w-[60px] bg-celadon-500 rounded-t-xl bar-v" style="--h: 34%; --d:3"></div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-night-950 mb-2">+46%</span>
+              <div class="w-full max-w-[56px] bg-electric-500 rounded-t-xl bar-v" style="--h: 64%; --d:3"></div>
             </div>
-            <div class="bar-col-wrap flex flex-col items-center h-full justify-end flex-1 selected-bar" data-dynasty="le" tabindex="0" role="button" aria-label="Lê Sơ: 13 đạo thừa tuyên">
-              <span class="bar-label text-xs sm:text-sm font-bold text-gold-600 mb-1.5">13</span>
-              <div class="w-full max-w-[60px] bg-gold-500 rounded-t-xl bar-v" style="--h: 36%; --d:4"></div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-violet-600 mb-2">+68%</span>
+              <div class="w-full max-w-[56px] bg-violet-400 rounded-t-xl bar-v" style="--h: 82%; --d:4"></div>
             </div>
-            <div class="bar-col-wrap flex flex-col items-center h-full justify-end flex-1" data-dynasty="nguyen" tabindex="0" role="button" aria-label="Nhà Nguyễn: 30 tỉnh">
-              <span class="bar-label text-xs sm:text-sm font-bold text-vermilion-600 mb-1.5">30</span>
-              <div class="w-full max-w-[60px] bg-vermilion-500 rounded-t-xl bar-v shadow-lg shadow-vermilion-500/25" style="--h: 84%; --d:5"></div>
+            <div class="flex flex-col items-center h-full justify-end flex-1">
+              <span class="text-xs font-bold text-violet-600 mb-2">+92%</span>
+              <div class="w-full max-w-[56px] bg-gradient-to-t from-electric-500 to-violet-500 rounded-t-xl bar-v shadow-lg shadow-violet-500/30" style="--h: 98%; --d:5"></div>
             </div>
           </div>
-          <div class="flex justify-around gap-2 sm:gap-6 text-[10px] sm:text-xs font-medium text-lacquer-950/75 text-center">
-            <span class="flex-1">Đinh–Tiền Lê<br><span class="opacity-60">đạo (TK X)</span></span>
-            <span class="flex-1">Lý<br><span class="opacity-60">lộ (đầu TK XI)</span></span>
-            <span class="flex-1">Trần<br><span class="opacity-60">lộ (1242)</span></span>
-            <span class="flex-1 font-bold text-gold-600">Lê Sơ<br><span class="opacity-80">thừa tuyên (1471)</span></span>
-            <span class="flex-1 font-bold text-vermilion-600">Nguyễn<br><span class="opacity-80">tỉnh (1832)</span></span>
-          </div>
-
-          <div id="dynasty-detail" class="rounded-2xl bg-parchment-100/90 border border-lacquer-950/10 p-4 text-xs sm:text-sm text-lacquer-950/85 flex items-start gap-3">
-            <i class="fa-solid fa-scroll text-vermilion-600 mt-0.5 shrink-0"></i>
-            <span><strong>Lê Sơ (1466–1471):</strong> Chia 12 đạo thừa tuyên rồi lập thêm Quảng Nam thành <strong>13 đạo</strong>. Dưới đạo là phủ → huyện/châu → xã; thiết lập Tam ti kiểm soát chéo.</span>
+          <div class="flex justify-around gap-3 sm:gap-6 pt-3 text-[11px] sm:text-xs font-medium text-night-950/75 text-center">
+            <span class="flex-1">2022<br><span class="opacity-60">Thủ công</span></span>
+            <span class="flex-1">2023<br><span class="opacity-60">Trợ lý viết</span></span>
+            <span class="flex-1">2024<br><span class="opacity-60">Đa phương tiện</span></span>
+            <span class="flex-1">2025<br><span class="opacity-60">Tự động hóa</span></span>
+            <span class="flex-1 font-bold text-violet-600">2026<br><span class="opacity-80">AI-Native</span></span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 05: SECTION DIVIDER WITH PARALLAX WATERMARK (DARK) -->
-    <section class="slide" data-theme="dark" data-title="Chuyển Chương: Luật Pháp Đại Việt"
-      data-orb1="translate(2%, 0%) scale(1.25)|rgba(184, 59, 46, 0.30)"
-      data-orb2="translate(-10%, -10%) scale(1.1)|rgba(201, 154, 69, 0.25)">
-      <div class="slide-inner relative max-w-5xl text-center space-y-6 py-12">
-        <div data-parallax="32" class="pointer-events-none select-none font-serif font-extrabold text-[11rem] sm:text-[17rem] leading-none text-gold-400/[0.06] absolute inset-0 flex items-center justify-center">
+    <!-- SLIDE 05: SECTION DIVIDER (DARK) - NGỌC -->
+    <section class="slide" data-theme="dark" data-speaker="Ngọc" data-speaker-type="ngoc"
+      data-title="Chuyển Chương: 3 Trụ Cột Đồng Sáng Tạo"
+      data-note="Ngọc dẫn chuyển sang phần 2: Làm thế nào để kết hợp hài hòa giữa trí tuệ nhân tạo và cảm xúc con người?"
+      data-orb1="translate(0%, 0%) scale(1.25)|rgba(139, 92, 246, 0.3)"
+      data-orb2="translate(-10%, -10%) scale(1.1)|rgba(59, 130, 246, 0.35)">
+      <div class="relative max-w-5xl w-full text-center space-y-6 py-12">
+        <div data-parallax="30" class="pointer-events-none select-none font-serif font-extrabold text-[12rem] sm:text-[18rem] leading-none text-white/[0.04] absolute inset-0 flex items-center justify-center">
           02
         </div>
-        <p class="eyebrow text-gold-400 text-xs sm:text-sm font-semibold uppercase relative z-10" style="--d:0">Phần II — Pháp Điển Thành Văn</p>
-        <h2 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight relative z-10">
-          <span class="reveal-mask"><span class="reveal-line" style="--d:1">Luật Pháp Đại Việt:</span></span>
-          <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Kỷ Cương &amp; Nhân Văn</span></span>
+        <p class="eyebrow text-violet-400 text-xs sm:text-sm font-semibold uppercase relative z-10" style="--d:0">Phần II • Ngọc Dẫn Nhập</p>
+        <h2 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold relative z-10">
+          <span class="reveal-mask"><span class="reveal-line" style="--d:1">Ba Trụ Cột Của</span></span>
+          <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Đồng Sáng Tạo Bền Vững</span></span>
         </h2>
-        <div class="accent-rule center-origin h-[2px] w-28 mx-auto bg-gradient-to-r from-vermilion-500 via-gold-400 to-vermilion-500 relative z-10" style="--d:3"></div>
-        <p class="fade-up text-parchment-200/80 max-w-2xl mx-auto text-sm sm:text-lg relative z-10 leading-relaxed" style="--d:3">
-          Khởi nguồn từ bộ <em>Hình thư</em> (1042) thời Lý, trải qua <em>Hình luật</em> thời Trần (1230–1341), kết tinh rực rỡ ở <em>Quốc triều hình luật</em> (1483) và khép lại bằng <em>Hoàng Việt luật lệ</em> (1815).
+        <p class="fade-up text-frost-200/75 max-w-xl mx-auto text-base sm:text-lg relative z-10" style="--d:3">
+          Công thức cân bằng giữa tốc độ máy móc, chiều sâu văn hóa và niềm tin của cộng đồng khán giả.
         </p>
-        <div class="fade-up flex flex-wrap justify-center gap-2 sm:gap-3 pt-2 relative z-10 text-xs" style="--d:4">
-          <span class="px-3.5 py-1.5 rounded-full hud-glass text-gold-300 font-medium">1042 • Hình thư</span>
-          <span class="px-3.5 py-1.5 rounded-full hud-glass text-gold-300 font-medium">1341 • Hình luật Trần</span>
-          <span class="px-3.5 py-1.5 rounded-full bg-vermilion-500/85 text-parchment-50 font-semibold border border-gold-400/40">1483 • Luật Hồng Đức</span>
-          <span class="px-3.5 py-1.5 rounded-full hud-glass text-gold-300 font-medium">1815 • Luật Gia Long</span>
-        </div>
       </div>
     </section>
 
-    <!-- SLIDE 06: 3 PILLARS FLOATING CARDS (LIGHT) -->
-    <section class="slide bg-parchment-50 text-lacquer-950" data-theme="light" data-title="3 Giá Trị Cốt Lõi Của Pháp Luật"
-      data-orb1="translate(-10%, -12%) scale(1.0)|rgba(201, 154, 69, 0.22)"
-      data-orb2="translate(15%, 10%) scale(1.0)|rgba(184, 59, 46, 0.14)">
-      <div class="slide-inner max-w-6xl space-y-8 sm:space-y-10">
-        <div class="space-y-2 max-w-2xl">
-          <p class="eyebrow text-vermilion-600 text-xs font-bold uppercase" style="--d:0">Nội Dung Trọng Tâm</p>
-          <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Ba Giá Trị Cốt Lõi</span></span>
+    <!-- SLIDE 06: 3 PILLARS FLOATING CARDS (LIGHT) - NGỌC -->
+    <section class="slide bg-frost-50 text-night-950" data-theme="light" data-speaker="Ngọc" data-speaker-type="ngoc"
+      data-title="3 Trụ Cột Đồng Sáng Tạo"
+      data-note="Ngọc đi qua 3 thẻ trụ cột: Ý tưởng nguyên bản, Cá nhân hóa đa kênh, và Đạo đức minh bạch."
+      data-orb1="translate(-10%, -12%) scale(1.0)|rgba(59, 130, 246, 0.14)"
+      data-orb2="translate(15%, 10%) scale(1.0)|rgba(139, 92, 246, 0.14)">
+      <div class="max-w-6xl w-full space-y-10">
+        <div class="space-y-2">
+          <p class="eyebrow text-violet-600 text-xs font-bold uppercase" style="--d:0">Khung Tư Duy • Ngọc Trình Bày</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Kiềng 3 Chân Sáng Tạo</span></span>
           </h2>
-          <div class="accent-rule h-[2px] w-20 bg-vermilion-500" style="--d:2"></div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-          <div class="fade-up card-3d bg-white/95 rounded-3xl p-7 border border-lacquer-950/10 space-y-4 shadow-sm" style="--d:2">
-            <div class="w-14 h-14 rounded-2xl bg-vermilion-500/15 text-vermilion-600 flex items-center justify-center text-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-night-950/10 space-y-5" style="--d:2">
+            <div class="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold">Ý Tưởng Nguyên Bản</h3>
+            <p class="text-sm text-night-950/75 leading-relaxed">
+              Con người giữ quyền kiểm soát thông điệp cốt lõi, trải nghiệm sống và góc nhìn độc đáo; AI chỉ đóng vai trò phác thảo và mở rộng biến thể.
+            </p>
+          </div>
+
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-night-950/10 space-y-5" style="--d:3">
+            <div class="w-14 h-14 rounded-2xl bg-electric-500/10 text-electric-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold">Đa Kênh Tức Thì</h3>
+            <p class="text-sm text-night-950/75 leading-relaxed">
+              Từ một bài viết hoặc video gốc, hệ thống tự động chuyển thể sang 5 định dạng và 10 ngôn ngữ mà vẫn giữ nguyên giọng văn thương hiệu.
+            </p>
+          </div>
+
+          <div class="fade-up card-3d bg-white rounded-3xl p-8 border border-night-950/10 space-y-5" style="--d:4">
+            <div class="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 flex items-center justify-center text-2xl">
               <i class="fa-solid fa-shield-halved"></i>
             </div>
-            <h3 class="font-serif text-xl sm:text-2xl font-bold">Chủ Quyền &amp; Vương Quyền</h3>
-            <p class="text-xs sm:text-sm text-lacquer-950/75 leading-relaxed">
-              Bảo vệ tuyệt đối uy quyền nhà vua, hoàng tộc và trật tự triều đình; trừng trị nghiêm khắc tội phản quốc, gián điệp hay xâm phạm bờ cõi Đại Việt.
+            <h3 class="font-serif text-2xl font-bold">Minh Bạch & Bản Quyền</h3>
+            <p class="text-sm text-night-950/75 leading-relaxed">
+              Gắn nhãn nội dung có sự hỗ trợ của AI và sử dụng nguồn dữ liệu huấn luyện sạch để xây dựng niềm tin dài hạn với người xem.
             </p>
-            <div class="pt-2 border-t border-lacquer-950/10 text-[11px] font-semibold text-vermilion-600 uppercase tracking-wider">An ninh &amp; Kỷ cương quốc gia</div>
-          </div>
-
-          <div class="fade-up card-3d bg-white/95 rounded-3xl p-7 border border-lacquer-950/10 space-y-4 shadow-sm" style="--d:3">
-            <div class="w-14 h-14 rounded-2xl bg-celadon-500/15 text-celadon-600 flex items-center justify-center text-2xl">
-              <i class="fa-solid fa-wheat-awn"></i>
-            </div>
-            <h3 class="font-serif text-xl sm:text-2xl font-bold">Bảo Vệ Nông Nghiệp</h3>
-            <p class="text-xs sm:text-sm text-lacquer-950/75 leading-relaxed">
-              Quy định nghiêm cấm giết trâu bò bừa bãi, bảo vệ ruộng công, đê điều, kênh mương và mùa màng — giữ vững huyết mạch kinh tế nông nghiệp lúa nước.
-            </p>
-            <div class="pt-2 border-t border-lacquer-950/10 text-[11px] font-semibold text-celadon-600 uppercase tracking-wider">Ruộng đất • Thủy lợi • Đê điều</div>
-          </div>
-
-          <div class="fade-up card-3d bg-white/95 rounded-3xl p-7 border border-lacquer-950/10 space-y-4 shadow-sm" style="--d:4">
-            <div class="w-14 h-14 rounded-2xl bg-gold-500/20 text-gold-600 flex items-center justify-center text-2xl">
-              <i class="fa-solid fa-scale-balanced"></i>
-            </div>
-            <h3 class="font-serif text-xl sm:text-2xl font-bold">Nhân Văn &amp; Quyền Phụ Nữ</h3>
-            <p class="text-xs sm:text-sm text-lacquer-950/75 leading-relaxed">
-              Nổi bật nhất ở <em>Luật Hồng Đức</em>: thừa nhận quyền thừa kế tài sản của con gái, xử phạt chồng bỏ rơi vợ và khoan hồng cho người già, trẻ nhỏ, người khuyết tật.
-            </p>
-            <div class="pt-2 border-t border-lacquer-950/10 text-[11px] font-semibold text-gold-600 uppercase tracking-wider">Vượt tầm thời đại phong kiến</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 07: SPLIT CONTENT LEFT / IMAGE RIGHT (DARK) -->
-    <section class="slide" data-theme="dark" data-title="Khoa Cử & Cơ Chế Giám Sát Chéo"
-      data-orb1="translate(15%, -8%) scale(1.1)|rgba(201, 154, 69, 0.25)"
-      data-orb2="translate(-15%, 12%) scale(1.0)|rgba(31, 91, 80, 0.35)">
-      <div class="slide-inner max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        <div class="lg:col-span-6 space-y-5 order-2 lg:order-1">
-          <p class="eyebrow text-gold-400 text-xs font-semibold uppercase" style="--d:0">Vận Hành &amp; Thực Thi</p>
-          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Tuyển Hiền Bằng Khoa Cử,</span></span>
-            <span class="reveal-mask"><span class="reveal-line text-gold-400" style="--d:2">Giữ Phép Nhờ Giám Sát</span></span>
-          </h2>
-          <div class="accent-rule h-[2px] w-20 bg-vermilion-500" style="--d:3"></div>
-          <p class="fade-up text-parchment-200/85 text-sm sm:text-base leading-relaxed" style="--d:3">
-            Từ khoa thi Minh kinh bác học năm <strong>1075</strong> (thời Lý), tầng lớp nho sĩ dần thay thế thế tập quý tộc. Tại mỗi đạo thời Lê Sơ, <strong>Tam ti</strong> gồm <em>Đô ti</em> (quân sự), <em>Thừa ti</em> (hành chính – tài chính) và <em>Hiến ti</em> (thanh tra – tư pháp) phối hợp, kiểm soát chéo nhằm hạn chế lạm quyền.
-          </p>
-          <div class="fade-up grid grid-cols-2 gap-3 sm:gap-4 pt-1" style="--d:4">
-            <div class="hud-glass rounded-2xl p-4">
-              <div class="text-2xl sm:text-3xl font-serif font-bold text-gold-400">1075</div>
-              <div class="text-xs text-parchment-200/80 mt-1">Khoa thi tuyển chọn quan lại đầu tiên dưới triều Lý</div>
-            </div>
-            <div class="hud-glass rounded-2xl p-4">
-              <div class="text-2xl sm:text-3xl font-serif font-bold text-gold-400">Tam Ti</div>
-              <div class="text-xs text-parchment-200/80 mt-1">Đô ti • Thừa ti • Hiến ti phân quyền tại cấp đạo</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-6 order-1 lg:order-2" data-parallax="14">
-          <div class="img-reveal from-right rounded-3xl overflow-hidden shadow-2xl border border-gold-400/20 aspect-[4/3] relative bg-lacquer-900">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Main_gate_of_the_Temple_of_Literature%2C_Hanoi%2C_Vietnam%2C_20240123_0929_3068.jpg/1280px-Main_gate_of_the_Temple_of_Literature%2C_Hanoi%2C_Vietnam%2C_20240123_0929_3068.jpg"
-                 alt="Cổng Văn Miếu - Quốc Tử Giám, Hà Nội"
-                 class="w-full h-full object-cover ken-burns"
-                 referrerpolicy="no-referrer"
-                 onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Dai_Trung_gate%2C_Temple_of_Literature%2C_Hanoi%2C_Vietnam%2C_20240123_0928_3065.jpg/1280px-Dai_Trung_gate%2C_Temple_of_Literature%2C_Hanoi%2C_Vietnam%2C_20240123_0928_3065.jpg';" />
-            <div class="absolute inset-0 bg-gradient-to-t from-lacquer-950/65 via-transparent to-transparent"></div>
-            <div class="absolute bottom-3.5 left-3.5 hud-glass px-3.5 py-2 rounded-xl text-[11px] sm:text-xs flex items-center gap-2">
-              <i class="fa-solid fa-graduation-cap text-gold-400"></i>
-              <span>Văn Miếu – Quốc Tử Giám • Hà Nội</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 08: VS COMPARISON (LIGHT) -->
-    <section class="slide bg-parchment-50 text-lacquer-950" data-theme="light" data-title="So Sánh: Luật Hồng Đức VS Luật Gia Long"
-      data-orb1="translate(-12%, 10%) scale(1.0)|rgba(184, 59, 46, 0.14)"
-      data-orb2="translate(12%, -10%) scale(1.0)|rgba(201, 154, 69, 0.22)">
-      <div class="slide-inner max-w-6xl space-y-7 sm:space-y-8">
-        <div class="text-center space-y-2">
-          <p class="eyebrow text-vermilion-600 text-xs font-bold uppercase" style="--d:0">Đối Chiếu Pháp Điển</p>
+    <!-- SLIDE 07: SPLIT CONTENT LEFT / IMAGE RIGHT (DARK) - PHÚC -->
+    <section class="slide" data-theme="dark" data-speaker="Phúc" data-speaker-type="phuc"
+      data-title="Hạ Tầng Công Cụ AI Thế Hệ Mới"
+      data-note="Phúc trình bày về mặt kỹ thuật: bộ công cụ Agentic Workflow giúp rút ngắn 70% thời gian hậu kỳ."
+      data-orb1="translate(15%, -8%) scale(1.1)|rgba(59, 130, 246, 0.35)"
+      data-orb2="translate(-15%, 12%) scale(1.0)|rgba(139, 92, 246, 0.25)">
+      <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
+          <p class="eyebrow text-electric-400 text-xs font-semibold uppercase" style="--d:0">Công Nghệ • Phúc Trình Bày</p>
           <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Hai Bộ Luật Lớn Nhất Lịch Sử</span></span>
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Agentic Workflow</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-violet-400" style="--d:2">Trong Sản Xuất Nội Dung</span></span>
+          </h2>
+          <div class="accent-rule h-[2px] w-20 bg-electric-500" style="--d:3"></div>
+          <p class="fade-up text-frost-200/80 leading-relaxed" style="--d:3">
+            Thay vì ra lệnh từng câu rời rạc, các tác nhân AI (AI Agents) phối hợp tự động từ khâu nghiên cứu xu hướng, dựng cảnh 3D đến tối ưu SEO phân phối.
+          </p>
+          <div class="fade-up grid grid-cols-2 gap-4 pt-2" style="--d:4">
+            <div class="hud-glass rounded-2xl p-4">
+              <div class="text-2xl font-serif font-bold text-electric-400">-70%</div>
+              <div class="text-xs text-frost-200/75 mt-1">Thời gian dựng & cắt ghép hậu kỳ</div>
+            </div>
+            <div class="hud-glass rounded-2xl p-4">
+              <div class="text-2xl font-serif font-bold text-violet-400">24/7</div>
+              <div class="text-xs text-frost-200/75 mt-1">Tương tác & phản hồi cộng đồng</div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 order-1 lg:order-2" data-parallax="14">
+          <div class="img-reveal from-right rounded-3xl overflow-hidden shadow-2xl border border-white/10 aspect-[4/3]">
+            <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1200&q=80"
+                 alt="AI Workflow" class="w-full h-full object-cover ken-burns"
+                 onerror="this.src='https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80'" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08: VS COMPARISON (LIGHT) - PHÚC & NGỌC -->
+    <section class="slide bg-frost-50 text-night-950" data-theme="light" data-speaker="Phúc & Ngọc" data-speaker-type="both"
+      data-title="So Sánh: Quy Trình Cũ VS Đồng Sáng Tạo AI"
+      data-note="Phúc đọc vế trái (Quy trình truyền thống), Ngọc đọc vế phải (Mô hình đồng sáng tạo) để tạo nhịp tung hứng đối thoại."
+      data-orb1="translate(-12%, 10%) scale(1.0)|rgba(59, 130, 246, 0.14)"
+      data-orb2="translate(12%, -10%) scale(1.0)|rgba(139, 92, 246, 0.14)">
+      <div class="max-w-6xl w-full space-y-8">
+        <div class="text-center space-y-2">
+          <p class="eyebrow text-electric-600 text-xs font-bold uppercase" style="--d:0">Đối Chiếu • Phúc & Ngọc</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Bước Ngoặt Quy Trình</span></span>
           </h2>
         </div>
 
         <div class="relative grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-          <!-- Left: Hong Duc -->
-          <div class="fade-up card-3d bg-white/95 rounded-3xl p-6 sm:p-8 border border-vermilion-500/25 space-y-4 shadow-md" style="--d:2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion-600">Lê Sơ • 1483</span>
-              <span class="px-3 py-1 rounded-full bg-vermilion-500/15 text-vermilion-600 text-[11px] font-bold">722 điều</span>
-            </div>
-            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-lacquer-950">Quốc Triều Hình Luật</h3>
-            <p class="text-xs font-semibold text-gold-600 uppercase tracking-wider">Luật Hồng Đức • 6 quyển • 13 chương</p>
-            <ul class="space-y-2.5 text-xs sm:text-sm text-lacquer-950/80 pt-1">
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-vermilion-600 mt-1"></i><span>Đậm <strong>bản sắc dân tộc</strong>, linh hoạt theo tập quán Việt Nam.</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-vermilion-600 mt-1"></i><span>Bao quát cả hình sự, dân sự, hôn nhân, điền sản và tố tụng.</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-vermilion-600 mt-1"></i><span><strong>Bảo vệ quyền phụ nữ</strong>, trẻ em, người già &amp; người yếu thế.</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-vermilion-600 mt-1"></i><span>Kiểm soát chặt chẽ quan lại (chương <em>Vi chế</em>: 144 điều).</span></li>
+          <div class="fade-up bg-frost-100 rounded-3xl p-8 border border-night-950/10 space-y-5" style="--d:2">
+            <div class="text-xs font-bold uppercase tracking-widest text-electric-600">Phúc • Quy Trình Truyền Thống</div>
+            <h3 class="font-serif text-2xl font-bold text-night-950/80">Sản Xuất Tuyến Tính</h3>
+            <ul class="space-y-3 text-sm text-night-950/70">
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Cần đội ngũ 5–10 người cho một chiến dịch</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Mất 2–4 tuần từ kịch bản đến xuất bản</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Chi phí thử nghiệm ý tưởng mới rất cao</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-xmark text-red-500"></i><span>Khó cá nhân hóa theo từng nhóm khán giả</span></li>
             </ul>
           </div>
 
-          <!-- VS Badge -->
-          <div class="flex md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 z-10 mx-auto -my-3 md:my-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-vermilion-500 text-parchment-50 font-serif font-bold text-base sm:text-lg items-center justify-center shadow-xl border-4 border-parchment-50">
+          <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 rounded-full bg-gradient-to-r from-electric-500 to-violet-500 text-white font-serif font-bold text-lg items-center justify-center shadow-xl border-4 border-frost-50">
             VS
           </div>
 
-          <!-- Right: Gia Long -->
-          <div class="fade-up card-3d bg-lacquer-950 text-parchment-50 rounded-3xl p-6 sm:p-8 border border-gold-400/30 space-y-4 shadow-xl" style="--d:3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">Triều Nguyễn • 1815</span>
-              <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-[11px] font-bold">398 điều</span>
-            </div>
-            <h3 class="font-serif text-2xl sm:text-3xl font-bold">Hoàng Việt Luật Lệ</h3>
-            <p class="text-xs font-semibold text-parchment-200/70 uppercase tracking-wider">Luật Gia Long • 22 quyển</p>
-            <ul class="space-y-2.5 text-xs sm:text-sm text-parchment-100/85 pt-1">
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-gold-400 mt-1 text-xs"></i><span>Tham khảo mạnh <em>Đại Thanh luật lệ</em>, kết hợp luật thời Lê.</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-gold-400 mt-1 text-xs"></i><span>Nặng về hình sự và hành chính, đề cao tính răn đe.</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-gold-400 mt-1 text-xs"></i><span>Củng cố tôn ti Nho giáo và <strong>quyền lực chuyên chế tối cao</strong>.</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-gold-400 mt-1 text-xs"></i><span>Chế tài hà khắc hơn, quyền dân sự phụ nữ bị thu hẹp.</span></li>
+          <div class="fade-up card-3d bg-night-950 text-frost-50 rounded-3xl p-8 border border-violet-500/40 space-y-5 shadow-xl" style="--d:3">
+            <div class="text-xs font-bold uppercase tracking-widest text-violet-400">Ngọc • Mô Hình Đồng Sáng Tạo</div>
+            <h3 class="font-serif text-2xl font-bold">Studio Tinh Gọn AI-Native</h3>
+            <ul class="space-y-3 text-sm text-frost-100/90">
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-violet-400"></i><span>1–2 người vận hành hiệu suất ngang cả agency</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-violet-400"></i><span>Ra mắt sản phẩm hoàn chỉnh trong 48 giờ</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-violet-400"></i><span>Thử nghiệm A/B hàng chục phiên bản miễn phí</span></li>
+              <li class="flex items-center gap-3"><i class="fa-solid fa-check text-violet-400"></i><span>Cá nhân hóa sâu theo ngữ cảnh & ngôn ngữ</span></li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 09: HORIZONTAL BAR CHART (DARK) -->
-    <section class="slide" data-theme="dark" data-title="Cấu Trúc Quốc Triều Hình Luật"
-      data-orb1="translate(-8%, -12%) scale(1.1)|rgba(201, 154, 69, 0.24)"
-      data-orb2="translate(14%, 14%) scale(1.0)|rgba(184, 59, 46, 0.28)">
-      <div class="slide-inner max-w-5xl space-y-6 sm:space-y-7">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div class="space-y-2">
-            <p class="eyebrow text-gold-400 text-xs font-semibold uppercase" style="--d:0">Phân Tích Số Liệu Thật</p>
-            <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-              <span class="reveal-mask"><span class="reveal-line" style="--d:1">6 Chương Lớn Nhất Luật Hồng Đức</span></span>
-            </h2>
-          </div>
-          <p class="fade-up text-xs sm:text-sm text-parchment-200/75 max-w-xs" style="--d:2">
-            Tổng cộng <strong>722 điều / 13 chương</strong>. Tỷ lệ hiển thị trên tổng số điều toàn bộ luật.
-          </p>
-        </div>
-
-        <div class="fade-up hud-glass rounded-3xl p-5 sm:p-8 space-y-4 sm:space-y-5" style="--d:2">
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-baseline text-xs sm:text-sm font-medium gap-2">
-              <span><strong>Vi chế</strong> <span class="text-parchment-200/65 text-xs">— Kỷ luật quan lại &amp; hành chính</span></span>
-              <span class="text-gold-400 font-bold shrink-0">144 điều (19,9%)</span>
-            </div>
-            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-vermilion-500 to-gold-400 rounded-full bar-h" style="--w: 100%; --d:1"></div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-baseline text-xs sm:text-sm font-medium gap-2">
-              <span><strong>Tạp luật</strong> <span class="text-parchment-200/65 text-xs">— Chợ búa, đê điều, người yếu thế</span></span>
-              <span class="text-gold-400 font-bold shrink-0">92 điều (12,7%)</span>
-            </div>
-            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-celadon-500 to-gold-400 rounded-full bar-h" style="--w: 63.9%; --d:2"></div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-baseline text-xs sm:text-sm font-medium gap-2">
-              <span><strong>Đoán ngục</strong> <span class="text-parchment-200/65 text-xs">— Tố tụng, giam giữ, xét xử</span></span>
-              <span class="text-gold-400 font-bold shrink-0">65 điều (9,0%)</span>
-            </div>
-            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-gold-500 rounded-full bar-h" style="--w: 45.1%; --d:3"></div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-baseline text-xs sm:text-sm font-medium gap-2">
-              <span><strong>Điền sản</strong> <span class="text-parchment-200/65 text-xs">— Ruộng đất, hương hỏa, tài sản</span></span>
-              <span class="text-gold-400 font-bold shrink-0">59 điều (8,2%)</span>
-            </div>
-            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-celadon-400 rounded-full bar-h" style="--w: 41.0%; --d:4"></div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-baseline text-xs sm:text-sm font-medium gap-2">
-              <span><strong>Hộ hôn</strong> <span class="text-parchment-200/65 text-xs">— Hộ tịch, hôn nhân, thừa kế</span></span>
-              <span class="text-gold-400 font-bold shrink-0">58 điều (8,0%)</span>
-            </div>
-            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-vermilion-400 rounded-full bar-h" style="--w: 40.3%; --d:5"></div>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between items-baseline text-xs sm:text-sm font-medium gap-2">
-              <span><strong>Đạo tặc</strong> <span class="text-parchment-200/65 text-xs">— Trộm cắp, cướp, giữ trị an</span></span>
-              <span class="text-gold-400 font-bold shrink-0">54 điều (7,5%)</span>
-            </div>
-            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
-              <div class="h-full bg-vermilion-500/80 rounded-full bar-h" style="--w: 37.5%; --d:6"></div>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-parchment-50/15 text-[11px] sm:text-xs text-parchment-200/75 leading-relaxed">
-            <i class="fa-solid fa-circle-info text-gold-400 mr-1.5"></i>
-            7 chương còn lại (250 điều): <em>Đấu tụng</em> (50) • <em>Danh lệ</em> (49) • <em>Cấm vệ</em> (47) • <em>Quân chính</em> (43) • <em>Trá ngụy</em> (38) • <em>Bộ vong</em> (13) • <em>Thông gian</em> (10). Độ dài thanh so với chương lớn nhất (Vi chế = 144 điều).
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 10: IMAGE-FORWARD 60/40 (LIGHT) -->
-    <section class="slide bg-parchment-50 text-lacquer-950" data-theme="light" data-title="Cải Cách Triều Nguyễn & Di Sản"
-      data-orb1="translate(10%, -10%) scale(1.0)|rgba(201, 154, 69, 0.22)"
-      data-orb2="translate(-10%, 10%) scale(1.0)|rgba(184, 59, 46, 0.14)">
-      <div class="slide-inner max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
-        <div class="lg:col-span-7" data-parallax="16">
-          <div class="img-reveal from-bottom rounded-3xl overflow-hidden shadow-2xl border border-lacquer-950/10 aspect-[16/10] relative bg-parchment-200">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Meridian_Gate%2C_Hue_%28I%29.jpg/1280px-Meridian_Gate%2C_Hue_%28I%29.jpg"
-                 alt="Ngọ Môn - Cửa chính phía Nam Hoàng thành Huế, xây dựng năm 1833 dưới triều vua Minh Mạng"
-                 class="w-full h-full object-cover ken-burns"
-                 referrerpolicy="no-referrer"
-                 onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Vietnam%2C_Hue%2C_Imperial_City_of_Hue%2C_The_Meridian_Gate_2.jpg/1280px-Vietnam%2C_Hue%2C_Imperial_City_of_Hue%2C_The_Meridian_Gate_2.jpg';" />
-            <div class="absolute bottom-3 left-3 bg-lacquer-950/75 backdrop-blur-md text-parchment-50 px-3 py-1.5 rounded-lg text-[11px] font-medium">
-              Ngọ Môn, Huế — xây dựng năm 1833 dưới triều Minh Mạng
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 space-y-5">
-          <p class="eyebrow text-vermilion-600 text-xs font-bold uppercase" style="--d:0">Hoàn Thiện Thống Nhất</p>
-          <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Cải Cách Minh Mạng</span></span>
-            <span class="reveal-mask"><span class="reveal-line text-vermilion-600" style="--d:2">Nền Móng Hành Chính</span></span>
+    <!-- SLIDE 09: HORIZONTAL BAR CHART (DARK) - NGỌC -->
+    <section class="slide" data-theme="dark" data-speaker="Ngọc" data-speaker-type="ngoc"
+      data-title="Khảo Sát: Mức Độ Đón Nhận Của Khán Giả"
+      data-note="Ngọc chia sẻ kết quả khảo sát khán giả: điều gì khiến người xem ở lại và yêu thích một kênh sáng tạo có dùng AI."
+      data-orb1="translate(-8%, -12%) scale(1.1)|rgba(139, 92, 246, 0.35)"
+      data-orb2="translate(14%, 14%) scale(1.0)|rgba(59, 130, 246, 0.25)">
+      <div class="max-w-5xl w-full space-y-8">
+        <div class="space-y-2">
+          <p class="eyebrow text-violet-400 text-xs font-semibold uppercase" style="--d:0">Khán Giả • Ngọc Trình Bày</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Điều Khán Giả Thực Sự Quan Tâm</span></span>
           </h2>
-          <div class="accent-rule h-[2px] w-16 bg-gold-500" style="--d:2"></div>
-          <p class="fade-up text-sm sm:text-base text-lacquer-950/75 leading-relaxed" style="--d:3">
-            Ở trung ương, vua Minh Mạng lập <strong>Nội các</strong> (1829) và <strong>Cơ mật viện</strong> (1834). Ở địa phương (1831–1832), xóa bỏ Bắc Thành &amp; Gia Định Thành để chuẩn hóa chuỗi cấp bậc: <em>Trung ương → Tỉnh → Phủ → Huyện/Châu → Tổng → Xã</em>.
-          </p>
-          <div class="fade-up pt-1 flex flex-wrap gap-2.5" style="--d:4">
-            <span class="px-3.5 py-2 rounded-xl bg-vermilion-500/15 text-vermilion-600 text-xs font-bold">30 Tỉnh + 1 Phủ Thừa Thiên</span>
-            <span class="px-3.5 py-2 rounded-xl bg-celadon-500/15 text-celadon-600 text-xs font-bold">Nội Các • Cơ Mật Viện</span>
+        </div>
+
+        <div class="fade-up hud-glass rounded-3xl p-6 sm:p-10 space-y-6" style="--d:2">
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Giá Trị Thực Tiễn & Câu Chuyện Chân Thật</span>
+              <span class="text-violet-400 font-bold">91%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-electric-500 to-violet-500 rounded-full bar-h" style="--w: 91%; --d:1"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Chất Lượng Hình Ảnh & Nhịp Dựng Cuốn Hút</span>
+              <span class="text-electric-400 font-bold">82%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-electric-500 to-violet-400 rounded-full bar-h" style="--w: 82%; --d:2"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Sự Minh Bạch Khi Sử Dụng Công Cụ AI</span>
+              <span class="text-violet-400 font-bold">74%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-violet-500 rounded-full bar-h" style="--w: 74%; --d:3"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-medium">
+              <span>Trải Nghiệm Tương Tác Trực Tiếp Với Diễn Giả</span>
+              <span class="text-electric-400 font-bold">67%</span>
+            </div>
+            <div class="h-3.5 w-full bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-electric-500 rounded-full bar-h" style="--w: 67%; --d:4"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 11: ROADMAP 4 STAGES (DARK) -->
-    <section class="slide" data-theme="dark" data-title="Lộ Trình: 4 Giai Đoạn Phát Triển"
-      data-orb1="translate(-10%, 12%) scale(1.1)|rgba(184, 59, 46, 0.28)"
-      data-orb2="translate(15%, -10%) scale(1.0)|rgba(201, 154, 69, 0.25)">
-      <div class="slide-inner max-w-6xl space-y-10 sm:space-y-12">
+    <!-- SLIDE 10: IMAGE-FORWARD 60/40 (LIGHT) - PHÚC -->
+    <section class="slide bg-frost-50 text-night-950" data-theme="light" data-speaker="Phúc" data-speaker-type="phuc"
+      data-title="Case Study: Mô Hình Studio Đôi"
+      data-note="Phúc giới thiệu một case study thực tế về nhóm 2 người kết hợp AI để xây dựng kênh nội dung triệu lượt xem."
+      data-orb1="translate(10%, -10%) scale(1.0)|rgba(59, 130, 246, 0.14)"
+      data-orb2="translate(-10%, 10%) scale(1.0)|rgba(139, 92, 246, 0.14)">
+      <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7" data-parallax="16">
+          <div class="img-reveal from-bottom rounded-3xl overflow-hidden shadow-2xl aspect-[16/10] relative">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1400&q=80"
+                 alt="Duo Team Collaboration" class="w-full h-full object-cover ken-burns"
+                 onerror="this.src='https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1400&q=80'" />
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-5">
+          <p class="eyebrow text-electric-600 text-xs font-bold uppercase" style="--d:0">Case Study • Phúc Trình Bày</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">Sức Mạnh Của</span></span>
+            <span class="reveal-mask"><span class="reveal-line text-violet-600" style="--d:2">Đội Ngũ Tinh Gọn 2 Người</span></span>
+          </h2>
+          <p class="fade-up text-sm sm:text-base text-night-950/75 leading-relaxed" style="--d:3">
+            Một người phụ trách chiến lược dữ liệu & kỹ thuật, một người dẫn dắt câu chuyện & cộng đồng — kết hợp cùng AI tạo nên tốc độ triển khai vượt trội.
+          </p>
+          <div class="fade-up pt-2 flex flex-wrap items-center gap-3" style="--d:4">
+            <div class="px-4 py-2 rounded-xl bg-electric-500/10 text-electric-600 text-xs font-bold">4x Tần Suất Ra Mắt</div>
+            <div class="px-4 py-2 rounded-xl bg-violet-500/10 text-violet-600 text-xs font-bold">-60% Chi Phí Vận Hành</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: ROADMAP 4 STAGES (DARK) - PHÚC & NGỌC -->
+    <section class="slide" data-theme="dark" data-speaker="Phúc & Ngọc" data-speaker-type="both"
+      data-title="Lộ Trình Hành Động Cho Người Mới"
+      data-note="Phúc trình bày Bước 1 & 2 (Làm chủ công cụ & Quy trình); Ngọc trình bày Bước 3 & 4 (Xây bản sắc & Nhân rộng cộng đồng)."
+      data-orb1="translate(-10%, 12%) scale(1.1)|rgba(59, 130, 246, 0.35)"
+      data-orb2="translate(15%, -10%) scale(1.0)|rgba(139, 92, 246, 0.3)">
+      <div class="max-w-6xl w-full space-y-12">
         <div class="text-center space-y-2">
-          <p class="eyebrow text-gold-400 text-xs font-semibold uppercase" style="--d:0">Trục Thời Gian Lịch Sử</p>
-          <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-            <span class="reveal-mask"><span class="reveal-line" style="--d:1">4 Giai Đoạn Tiến Hóa Thể Chế</span></span>
+          <p class="eyebrow text-electric-400 text-xs font-semibold uppercase" style="--d:0">Lộ Trình • Phúc & Ngọc</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold">
+            <span class="reveal-mask"><span class="reveal-line" style="--d:1">4 Bước Bắt Đầu Ngay Hôm Nay</span></span>
           </h2>
         </div>
 
         <div class="relative">
-          <div class="hidden md:block absolute top-7 left-6 right-6 h-[2px] bg-white/15">
-            <div class="h-full bg-gradient-to-r from-celadon-400 via-gold-400 to-vermilion-500 roadmap-line"></div>
+          <div class="hidden md:block absolute top-7 left-0 right-0 h-[2px] bg-white/15">
+            <div class="h-full bg-gradient-to-r from-electric-500 via-violet-500 to-violet-400 roadmap-line"></div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 md:gap-6 relative z-10">
-            <div class="fade-up roadmap-card space-y-2.5 p-4 md:p-0 rounded-2xl" style="--d:1">
-              <div class="w-14 h-14 rounded-full bg-lacquer-900 border-2 border-celadon-400 flex items-center justify-center font-serif font-bold text-celadon-400 shadow-lg">01</div>
-              <div class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">939 — 1009</div>
-              <h3 class="font-serif text-lg sm:text-xl font-bold">Ngô • Đinh • Tiền Lê</h3>
-              <p class="text-xs text-parchment-200/80 leading-relaxed">Đặt nền móng độc lập, lập triều đình sơ khai và 10 đạo địa phương (1002 đổi lộ, phủ, châu, giáp).</p>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
+            <div class="fade-up space-y-3" style="--d:1">
+              <div class="w-14 h-14 rounded-full bg-night-900 border-2 border-electric-500 flex items-center justify-center font-serif font-bold text-electric-400 shadow-lg">01</div>
+              <div class="text-xs uppercase tracking-widest text-electric-400">Phúc • Tuần 1–2</div>
+              <h3 class="font-serif text-xl font-bold">Chuẩn Hóa Bộ Công Cụ</h3>
+              <p class="text-xs text-frost-200/75 leading-relaxed">Chọn 1 công cụ chữ, 1 công cụ hình ảnh và 1 công cụ hậu kỳ phù hợp nhất.</p>
             </div>
 
-            <div class="fade-up roadmap-card space-y-2.5 p-4 md:p-0 rounded-2xl" style="--d:2">
-              <div class="w-14 h-14 rounded-full bg-lacquer-900 border-2 border-gold-400 flex items-center justify-center font-serif font-bold text-gold-400 shadow-lg">02</div>
-              <div class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">1009 — 1400</div>
-              <h3 class="font-serif text-lg sm:text-xl font-bold">Lý • Trần • Hồ</h3>
-              <p class="text-xs text-parchment-200/80 leading-relaxed">Ban hành <em>Hình thư</em> (1042), mở khoa cử (1075), <em>Quốc triều thông chế</em> (1230), <em>Hình luật</em> (1341).</p>
+            <div class="fade-up space-y-3" style="--d:2">
+              <div class="w-14 h-14 rounded-full bg-night-900 border-2 border-electric-500 flex items-center justify-center font-serif font-bold text-electric-400 shadow-lg">02</div>
+              <div class="text-xs uppercase tracking-widest text-electric-400">Phúc • Tháng 1</div>
+              <h3 class="font-serif text-xl font-bold">Đóng Gói Quy Trình</h3>
+              <p class="text-xs text-frost-200/75 leading-relaxed">Xây dựng bộ prompt chuẩn và template riêng để đảm bảo chất lượng đồng đều.</p>
             </div>
 
-            <div class="fade-up roadmap-card space-y-2.5 p-4 md:p-0 rounded-2xl" style="--d:3">
-              <div class="w-14 h-14 rounded-full bg-vermilion-500 border-2 border-gold-300 flex items-center justify-center font-serif font-bold text-parchment-50 shadow-lg shadow-vermilion-500/35">03</div>
-              <div class="text-[11px] uppercase tracking-widest text-vermilion-400 font-semibold">1428 — 1527 • Đỉnh Cao</div>
-              <h3 class="font-serif text-lg sm:text-xl font-bold">Triều Lê Sơ</h3>
-              <p class="text-xs text-parchment-200/80 leading-relaxed">Lục bộ – Lục khoa – Tam ti, 13 đạo thừa tuyên (1471) và <em>Quốc triều hình luật</em> (722 điều, 1483).</p>
+            <div class="fade-up space-y-3" style="--d:3">
+              <div class="w-14 h-14 rounded-full bg-night-900 border-2 border-violet-500 flex items-center justify-center font-serif font-bold text-violet-400 shadow-lg">03</div>
+              <div class="text-xs uppercase tracking-widest text-violet-400">Ngọc • Tháng 2–3</div>
+              <h3 class="font-serif text-xl font-bold">Định Hình Bản Sắc</h3>
+              <p class="text-xs text-frost-200/75 leading-relaxed">Đưa trải nghiệm thực tế và góc nhìn cá nhân vào từng sản phẩm xuất bản.</p>
             </div>
 
-            <div class="fade-up roadmap-card space-y-2.5 p-4 md:p-0 rounded-2xl" style="--d:4">
-              <div class="w-14 h-14 rounded-full bg-lacquer-900 border-2 border-vermilion-400 flex items-center justify-center font-serif font-bold text-vermilion-400 shadow-lg">04</div>
-              <div class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">1802 — 1858</div>
-              <h3 class="font-serif text-lg sm:text-xl font-bold">Triều Nguyễn</h3>
-              <p class="text-xs text-parchment-200/80 leading-relaxed">Ban hành <em>Hoàng Việt luật lệ</em> (1815), lập Nội các (1829), 30 tỉnh &amp; Cơ mật viện (1831–1834).</p>
+            <div class="fade-up space-y-3" style="--d:4">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-r from-electric-500 to-violet-500 text-white flex items-center justify-center font-serif font-bold shadow-lg shadow-violet-500/30">04</div>
+              <div class="text-xs uppercase tracking-widest text-violet-400">Ngọc • Tháng 4+</div>
+              <h3 class="font-serif text-xl font-bold">Nhân Rộng Cộng Đồng</h3>
+              <p class="text-xs text-frost-200/75 leading-relaxed">Lắng nghe phản hồi, mở rộng đa kênh và tạo giá trị thương mại bền vững.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 12: CLOSING / Q&A (LIGHT) -->
-    <section class="slide bg-parchment-50 text-lacquer-950" data-theme="light" data-title="Kết Thúc & Thảo Luận (Q&A)"
-      data-orb1="translate(0%, -10%) scale(1.1)|rgba(201, 154, 69, 0.24)"
-      data-orb2="translate(0%, 10%) scale(1.1)|rgba(184, 59, 46, 0.14)">
-      <div class="slide-inner max-w-4xl text-center space-y-7">
-        <p class="eyebrow text-vermilion-600 text-xs font-bold uppercase flex items-center justify-center gap-2.5" style="--d:0">
-          <span class="seal-dot"></span>
-          <span>Cảm Ơn Thầy Cô &amp; Các Bạn Đã Lắng Nghe</span>
-          <span class="seal-dot"></span>
-        </p>
+    <!-- SLIDE 12: CLOSING / Q&A (LIGHT) - PHÚC & NGỌC -->
+    <section class="slide bg-frost-50 text-night-950" data-theme="light" data-speaker="Phúc & Ngọc" data-speaker-type="both"
+      data-title="Kết Thúc & Hỏi Đáp (Q&A)"
+      data-note="Phúc & Ngọc cùng cảm ơn khán giả và mời đặt câu hỏi giao lưu."
+      data-orb1="translate(0%, -10%) scale(1.1)|rgba(59, 130, 246, 0.16)"
+      data-orb2="translate(0%, 10%) scale(1.1)|rgba(139, 92, 246, 0.16)">
+      <div class="max-w-4xl w-full text-center space-y-8">
+        <p class="eyebrow text-electric-600 text-xs font-bold uppercase" style="--d:0">Cảm Ơn Đã Lắng Nghe</p>
         <h2 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-tight">
-          <span class="reveal-mask"><span class="reveal-line" style="--d:1">Di Sản Nghìn Năm,</span></span>
-          <span class="reveal-mask"><span class="reveal-line shimmer-text-light" style="--d:2">Thảo Luận &amp; Hỏi Đáp</span></span>
+          <span class="reveal-mask"><span class="reveal-line" style="--d:1">Phúc & Ngọc</span></span>
+          <span class="reveal-mask"><span class="reveal-line shimmer-text" style="--d:2">Sẵn Sàng Hỏi Đáp (Q&A)</span></span>
         </h2>
-        <div class="accent-rule center-origin h-[2px] w-24 mx-auto bg-vermilion-500" style="--d:3"></div>
-        <p class="fade-up text-lacquer-950/75 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed" style="--d:3">
-          Bộ máy hành chính chặt chẽ cùng truyền thống thượng tôn pháp luật và tinh thần nhân văn của Đại Việt chính là nền tảng bền vững cho nhà nước pháp quyền Việt Nam hôm nay.
+        <p class="fade-up text-night-950/75 text-base sm:text-lg max-w-xl mx-auto" style="--d:3">
+          "AI không thay thế người làm sáng tạo — người biết đồng sáng tạo cùng AI sẽ dẫn đầu kỷ nguyên mới."
         </p>
-        <div class="fade-up inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-5 py-2.5 rounded-full bg-white/90 border border-lacquer-950/10 text-xs sm:text-sm font-medium text-lacquer-950/85 shadow-sm" style="--d:4">
-          <span class="text-vermilion-600 font-bold uppercase tracking-wider text-[11px]">Thực hiện:</span>
-          <span>Minh Ngọc</span>
-          <span class="text-gold-500">•</span>
-          <span>Yến Nhi</span>
-          <span class="text-gold-500">•</span>
-          <span>Nguyễn Phúc</span>
-        </div>
-        <div class="fade-up flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-1" style="--d:5">
-          <button type="button" onclick="goToSlide(0)" class="px-6 py-3 rounded-full bg-lacquer-950 text-parchment-50 hover:bg-lacquer-800 font-medium text-sm transition-all flex items-center gap-2 shadow-lg cursor-pointer">
-            <i class="fa-solid fa-rotate-left text-xs"></i>
+        <div class="fade-up flex flex-wrap items-center justify-center gap-4 pt-2" style="--d:4">
+          <button type="button" onclick="goToSlide(0)" class="px-6 py-3 rounded-full bg-night-950 text-frost-50 hover:bg-night-800 font-medium text-sm transition-all flex items-center gap-2 shadow-lg cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>
             <span>Trình Chiếu Lại</span>
           </button>
-          <button type="button" id="btn-closing-auto" onclick="toggleAutoplay()" class="px-6 py-3 rounded-full bg-vermilion-500 hover:bg-vermilion-600 text-parchment-50 font-medium text-sm transition-all flex items-center gap-2 shadow-lg shadow-vermilion-500/25 cursor-pointer">
-            <i class="fa-solid fa-play text-xs"></i>
+          <button type="button" onclick="toggleAutoplay()" class="px-6 py-3 rounded-full bg-gradient-to-r from-electric-500 to-violet-500 hover:opacity-95 text-white font-medium text-sm transition-all flex items-center gap-2 shadow-lg shadow-electric-500/25 cursor-pointer">
+            <i class="fa-solid fa-play"></i>
             <span>Chạy Tự Động</span>
           </button>
         </div>
-        <p class="fade-up text-[11px] text-lacquer-950/50" style="--d:5">
-          Phím tắt: <kbd class="px-1.5 py-0.5 rounded bg-parchment-200 text-lacquer-950/80 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-parchment-200 text-lacquer-950/80 font-mono">→</kbd> chuyển slide • <kbd class="px-1.5 py-0.5 rounded bg-parchment-200 text-lacquer-950/80 font-mono">A</kbd> tự động • <kbd class="px-1.5 py-0.5 rounded bg-parchment-200 text-lacquer-950/80 font-mono">G</kbd> mục lục • <kbd class="px-1.5 py-0.5 rounded bg-parchment-200 text-lacquer-950/80 font-mono">F</kbd> toàn màn hình
-        </p>
       </div>
     </section>
 
   </main>
 
   <!-- Bottom Glassmorphism HUD Dock -->
-  <nav aria-label="Điều khiển bài thuyết trình" class="fixed left-1/2 -translate-x-1/2 z-[60] w-[94vw] max-w-2xl pointer-events-auto" style="bottom: max(0.85rem, env(safe-area-inset-bottom));">
-    <div class="hud-glass rounded-2xl px-2.5 sm:px-4 py-2 shadow-2xl flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-0.5 sm:gap-1">
-        <button type="button" id="btn-prev" onclick="prevSlide()" aria-label="Slide trước" title="Slide trước (←)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:bg-gold-500/20 active:scale-95 transition-all cursor-pointer">
+  <nav class="fixed left-1/2 -translate-x-1/2 z-[60] w-[94vw] max-w-2xl pointer-events-auto" style="bottom: max(1rem, env(safe-area-inset-bottom));">
+    <div class="hud-glass rounded-2xl px-3 sm:px-4 py-2 shadow-2xl flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-1">
+        <button type="button" id="btn-prev" onclick="prevSlide()" title="Slide trước (←)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-electric-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-chevron-left text-xs"></i>
         </button>
-        <span id="slide-counter" class="text-[11px] sm:text-xs font-mono font-semibold px-1 min-w-[48px] sm:min-w-[52px] text-center">01 / 12</span>
-        <button type="button" id="btn-next" onclick="nextSlide()" aria-label="Slide tiếp theo" title="Slide tiếp (→)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:bg-gold-500/20 active:scale-95 transition-all cursor-pointer">
+        <span id="slide-counter" class="text-xs font-mono font-semibold px-1.5 min-w-[52px] text-center">01 / 12</span>
+        <button type="button" id="btn-next" onclick="nextSlide()" title="Slide tiếp (→)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-electric-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
       </div>
 
       <!-- Interactive Progress Bar -->
-      <div id="progress-track" role="slider" aria-label="Tiến độ bài thuyết trình" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1" tabindex="0" class="flex-1 h-2.5 rounded-full overflow-hidden cursor-pointer relative" title="Nhấn để nhảy tới slide">
-        <div id="progress-fill" class="h-full bg-gradient-to-r from-vermilion-500 to-gold-400 rounded-full transition-all duration-500" style="width: 8.33%;"></div>
+      <div id="progress-track" class="flex-1 h-2.5 bg-current/15 rounded-full overflow-hidden cursor-pointer relative" title="Nhấn để nhảy tới slide">
+        <div id="progress-fill" class="h-full bg-gradient-to-r from-electric-500 to-violet-500 rounded-full transition-all duration-500" style="width: 8.33%;"></div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center gap-0.5 sm:gap-1">
-        <button type="button" id="btn-auto" onclick="toggleAutoplay()" aria-label="Tự động chạy" title="Tự động chạy (A)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:bg-gold-500/20 active:scale-95 transition-all cursor-pointer">
+      <div class="flex items-center gap-1">
+        <button type="button" id="btn-notes" onclick="toggleNotes()" title="Gợi ý lời dẫn (N)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-electric-500/20 active:scale-95 transition-all cursor-pointer">
+          <i class="fa-solid fa-microphone-lines text-xs"></i>
+        </button>
+        <button type="button" id="btn-auto" onclick="toggleAutoplay()" title="Tự động chạy (A)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-electric-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-play text-xs"></i>
         </button>
-        <button type="button" onclick="toggleOverview()" aria-label="Lưới tổng quan" title="Lưới tổng quan (G)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:bg-gold-500/20 active:scale-95 transition-all cursor-pointer">
+        <button type="button" onclick="toggleOverview()" title="Lưới tổng quan (G)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-electric-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-grip text-xs"></i>
         </button>
-        <button type="button" onclick="toggleFullscreen()" aria-label="Toàn màn hình" title="Toàn màn hình (F)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:bg-gold-500/20 active:scale-95 transition-all cursor-pointer">
+        <button type="button" onclick="toggleFullscreen()" title="Toàn màn hình (F)" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-electric-500/20 active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-expand text-xs"></i>
         </button>
       </div>
@@ -1145,14 +876,11 @@
   </nav>
 
   <!-- Overview Grid Modal -->
-  <div id="overview-modal" role="dialog" aria-modal="true" aria-label="Tổng quan 12 slide" class="fixed inset-0 z-[80] bg-lacquer-950/95 backdrop-blur-xl p-5 sm:p-10 overflow-y-auto">
-    <div class="max-w-6xl mx-auto space-y-6 pb-8">
-      <div class="flex items-center justify-between text-parchment-50">
-        <div>
-          <p class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">Văn Minh Đại Việt</p>
-          <h3 class="font-serif text-2xl sm:text-3xl font-bold">Tổng Quan 12 Slides</h3>
-        </div>
-        <button type="button" onclick="toggleOverview()" aria-label="Đóng mục lục" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer transition-colors">
+  <div id="overview-modal" class="fixed inset-0 z-[80] bg-night-950/90 backdrop-blur-xl p-6 sm:p-10 overflow-y-auto">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex items-center justify-between text-frost-50">
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold">Tổng Quan 12 Slides — Phúc & Ngọc</h3>
+        <button type="button" onclick="toggleOverview()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -1161,457 +889,295 @@
   </div>
 
   <script>
-    (() => {
-      'use strict';
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+    let autoplayTimer = null;
+    let isTransitioning = false;
+    let notesVisible = false;
 
-      const slides = Array.from(document.querySelectorAll('.slide'));
-      const totalSlides = slides.length;
-      let currentIndex = 0;
-      let autoplayTimer = null;
-      let transitionTimer = null;
-      const metricRafs = new Set();
+    const orb1 = document.getElementById('orb-1');
+    const orb2 = document.getElementById('orb-2');
+    const backdrop = document.getElementById('ambient-backdrop');
+    const counterEl = document.getElementById('slide-counter');
+    const progressFill = document.getElementById('progress-fill');
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    const speakerLabel = document.getElementById('speaker-label');
+    const speakerDot = document.getElementById('speaker-dot');
+    const notesBox = document.getElementById('speaker-notes-box');
+    const noteSpeaker = document.getElementById('note-speaker');
+    const noteText = document.getElementById('note-text');
 
-      const orb1 = document.getElementById('orb-1');
-      const orb2 = document.getElementById('orb-2');
-      const backdrop = document.getElementById('ambient-backdrop');
-      const counterEl = document.getElementById('slide-counter');
-      const progressTrack = document.getElementById('progress-track');
-      const progressFill = document.getElementById('progress-fill');
-      const toastEl = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
-      const overviewModal = document.getElementById('overview-modal');
-      const overviewGrid = document.getElementById('overview-grid');
-      const btnAuto = document.getElementById('btn-auto');
-      const btnClosingAuto = document.getElementById('btn-closing-auto');
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-[-10px]');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-[-10px]');
+      }, 2200);
+    }
 
-      // Interactive Data: Lục bộ thời Lê Sơ
-      const MINISTRY_DATA = {
-        lai: { icon: 'fa-id-card-clip', title: 'Bộ Lại', desc: 'Quản lý tuyển dụng, bổ nhiệm, thăng thưởng, khảo xét và thuyên chuyển quan lại trong toàn quốc.' },
-        ho: { icon: 'fa-coins', title: 'Bộ Hộ', desc: 'Phụ trách ruộng đất, hộ khẩu, tài chính, thuế khóa, kho tàng và chi tiêu của triều đình.' },
-        le: { icon: 'fa-scroll', title: 'Bộ Lễ', desc: 'Lo nghi lễ, tế tự, học hành, khoa cử tuyển sĩ, ấn tín và quan hệ ngoại giao.' },
-        binh: { icon: 'fa-shield', title: 'Bộ Binh', desc: 'Quản lý quân đội, vũ khí, đồn trại, phòng thủ biên cương và chế độ thưởng phạt binh sĩ.' },
-        hinh: { icon: 'fa-gavel', title: 'Bộ Hình', desc: 'Phụ trách pháp luật, xét xử án hình, giám sát ngục tù và thực thi hình phạt theo luật.' },
-        cong: { icon: 'fa-compass-drafting', title: 'Bộ Công', desc: 'Tổ chức xây dựng cung điện, thành lũy, cầu đường, đê điều thủy lợi và quản lý thợ công.' }
-      };
+    function updateSpeakerUI(slide) {
+      const speaker = slide.dataset.speaker || 'Phúc & Ngọc';
+      const type = slide.dataset.speakerType || 'both';
+      speakerLabel.textContent = speaker;
+      noteSpeaker.textContent = speaker;
+      noteText.textContent = slide.dataset.note || '';
 
-      // Interactive Data: Administrative Units by Dynasty
-      const DYNASTY_DATA = {
-        tienle: '<strong>Đinh – Tiền Lê (TK X):</strong> Thời Đinh chia cả nước thành <strong>10 đạo</strong>; năm 1002 thời Tiền Lê đổi thành <em>lộ → phủ → châu → giáp</em> và xã để tăng cường kiểm soát.',
-        ly: '<strong>Nhà Lý (đầu TK XI):</strong> Sau khi dời đô về Thăng Long (1010), chia cả nước thành <strong>24 lộ</strong> ở đồng bằng; vùng miền núi, biên viễn đặt các châu, trại.',
-        tran: '<strong>Nhà Trần (1242):</strong> Vua Trần Thái Tông tinh gọn từ 24 lộ xuống còn <strong>12 lộ</strong> giúp liên kết trung ương – địa phương chặt chẽ, huy động sức dân hiệu quả.',
-        le: '<strong>Lê Sơ (1466–1471):</strong> Chia 12 đạo thừa tuyên rồi lập thêm Quảng Nam thành <strong>13 đạo</strong>. Dưới đạo là phủ → huyện/châu → xã; thiết lập Tam ti kiểm soát chéo.',
-        nguyen: '<strong>Nhà Nguyễn (1831–1832):</strong> Vua Minh Mạng xóa bỏ Bắc Thành &amp; Gia Định Thành, lập <strong>30 tỉnh và 1 phủ Thừa Thiên</strong> thống nhất toàn quốc.'
-      };
+      speakerDot.className = 'w-2.5 h-2.5 rounded-full animate-pulse ';
+      if (type === 'phuc') speakerDot.className += 'bg-electric-400';
+      else if (type === 'ngoc') speakerDot.className += 'bg-violet-400';
+      else speakerDot.className += 'bg-gradient-to-r from-electric-400 to-violet-400';
+    }
 
-      function showToast(msg) {
-        toastMsg.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastEl._t);
-        toastEl._t = setTimeout(() => {
-          toastEl.classList.remove('show');
-        }, 2200);
+    function toggleNotes() {
+      notesVisible = !notesVisible;
+      const btn = document.getElementById('btn-notes');
+      if (notesVisible) {
+        notesBox.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        btn.classList.add('text-electric-400');
+      } else {
+        notesBox.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        btn.classList.remove('text-electric-400');
       }
+    }
 
-      function updateAmbient(slide) {
-        const theme = slide.dataset.theme || 'dark';
-        document.body.classList.remove('theme-dark', 'theme-light');
-        document.body.classList.add(`theme-${theme}`);
-        backdrop.style.backgroundColor = theme === 'dark' ? '#120E0D' : '#FAF6F0';
+    function updateAmbient(slide) {
+      const theme = slide.dataset.theme || 'dark';
+      document.body.classList.remove('theme-dark', 'theme-light');
+      document.body.classList.add(`theme-${theme}`);
+      backdrop.style.backgroundColor = theme === 'dark' ? '#070B14' : '#F8FAFC';
 
-        const [t1, c1] = (slide.dataset.orb1 || '').split('|');
-        const [t2, c2] = (slide.dataset.orb2 || '').split('|');
-        if (t1) orb1.style.transform = t1;
-        if (c1) orb1.style.background = c1;
-        if (t2) orb2.style.transform = t2;
-        if (c2) orb2.style.background = c2;
-      }
+      const [t1, c1] = (slide.dataset.orb1 || '').split('|');
+      const [t2, c2] = (slide.dataset.orb2 || '').split('|');
+      if (t1) orb1.style.transform = t1;
+      if (c1) orb1.style.background = c1;
+      if (t2) orb2.style.transform = t2;
+      if (c2) orb2.style.background = c2;
+    }
 
-      function cancelActiveMetrics() {
-        metricRafs.forEach(id => cancelAnimationFrame(id));
-        metricRafs.clear();
-      }
+    function animateSlideMetrics(slide) {
+      slide.querySelectorAll('.count-up').forEach(el => {
+        const target = parseFloat(el.dataset.to);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 1200;
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+          el.textContent = (target * eased).toFixed(decimals) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
 
-      function resetSlideMetrics(slide) {
-        slide.querySelectorAll('.svg-ring-circle').forEach(circle => {
-          circle.style.strokeDashoffset = '326.73';
-        });
-        slide.querySelectorAll('.count-up').forEach(el => {
-          el.textContent = '0' + (el.dataset.suffix || '');
-        });
-      }
-
-      function animateSlideMetrics(slide) {
-        cancelActiveMetrics();
-
-        // Count-up numbers with expo easing
-        slide.querySelectorAll('.count-up').forEach(el => {
-          const target = parseFloat(el.dataset.to || '0');
-          const decimals = parseInt(el.dataset.decimals || '0', 10);
-          const suffix = el.dataset.suffix || '';
-          const duration = 1250;
-          const start = performance.now();
-          let rafId = 0;
-          function step(now) {
-            const p = Math.min((now - start) / duration, 1);
-            const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-            el.textContent = (target * eased).toFixed(decimals) + suffix;
-            if (p < 1) {
-              rafId = requestAnimationFrame(step);
-              metricRafs.add(rafId);
-            } else {
-              metricRafs.delete(rafId);
-            }
-          }
-          rafId = requestAnimationFrame(step);
-          metricRafs.add(rafId);
-        });
-
-        // SVG Rings stroke-dashoffset animation
-        slide.querySelectorAll('.svg-ring-circle').forEach(circle => {
-          const targetOffset = parseFloat(circle.dataset.target || '0');
-          circle.style.transition = 'none';
-          circle.style.strokeDashoffset = '326.73';
-          void circle.getBoundingClientRect();
-          circle.style.transition = '';
+      slide.querySelectorAll('.svg-ring-circle').forEach(circle => {
+        const targetOffset = parseFloat(circle.dataset.target || '0');
+        circle.style.strokeDashoffset = '326.7';
+        requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            circle.style.strokeDashoffset = String(targetOffset);
+            circle.style.strokeDashoffset = targetOffset;
           });
         });
-      }
+      });
+    }
 
-      function updateProgressUI() {
-        const num = currentIndex + 1;
-        counterEl.textContent = `${String(num).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
-        progressFill.style.width = `${(num / totalSlides) * 100}%`;
-        progressTrack.setAttribute('aria-valuenow', String(num));
-      }
+    function goToSlide(index) {
+      if (index < 0) index = totalSlides - 1;
+      if (index >= totalSlides) index = 0;
+      if (index === currentIndex || isTransitioning) return;
 
-      function goToSlide(index, force) {
-        const normalized = ((index % totalSlides) + totalSlides) % totalSlides;
-        if (normalized === currentIndex && !force) return;
+      const dir = index > currentIndex ? 'next' : 'prev';
+      const prevSlide = slides[currentIndex];
+      const next = slides[index];
 
-        const isWrapNext = currentIndex === totalSlides - 1 && normalized === 0;
-        const isWrapPrev = currentIndex === 0 && normalized === totalSlides - 1;
-        const dir = isWrapNext ? 'next' : (isWrapPrev ? 'prev' : (normalized > currentIndex ? 'next' : 'prev'));
-        const prevSlide = slides[currentIndex];
-        const nextSlideEl = slides[normalized];
+      isTransitioning = true;
+      prevSlide.classList.remove('active');
+      prevSlide.classList.add('leaving', dir === 'next' ? 'leaving-next' : 'leaving-prev');
 
-        // Clear any leftover leaving classes cleanly to prevent deadlock
-        if (transitionTimer) {
-          clearTimeout(transitionTimer);
-          transitionTimer = null;
-        }
-        slides.forEach(s => {
-          if (s !== nextSlideEl && s !== prevSlide) {
-            s.classList.remove('active', 'leaving', 'leaving-next', 'leaving-prev');
-          }
+      next.classList.add('active');
+      next.scrollTop = 0;
+      currentIndex = index;
+
+      updateAmbient(next);
+      updateSpeakerUI(next);
+      animateSlideMetrics(next);
+
+      counterEl.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+      setTimeout(() => {
+        prevSlide.classList.remove('leaving', 'leaving-next', 'leaving-prev');
+        isTransitioning = false;
+      }, 900);
+    }
+
+    function nextSlide() { goToSlide(currentIndex + 1); }
+    function prevSlide() { goToSlide(currentIndex - 1); }
+
+    // Transition Mode Switcher
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.body.dataset.transition = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.classList.remove('bg-electric-500', 'text-white');
+          b.classList.add('opacity-75');
         });
+        btn.classList.add('bg-electric-500', 'text-white');
+        btn.classList.remove('opacity-75');
+        showToast(`Chế độ chuyển cảnh: ${mode.toUpperCase()}`);
+      });
+    });
 
-        prevSlide.classList.remove('active');
-        prevSlide.classList.add('leaving', dir === 'next' ? 'leaving-next' : 'leaving-prev');
-
-        nextSlideEl.classList.remove('leaving', 'leaving-next', 'leaving-prev');
-        nextSlideEl.scrollTop = 0;
-        nextSlideEl.classList.add('active');
-
-        currentIndex = normalized;
-        updateAmbient(nextSlideEl);
-        animateSlideMetrics(nextSlideEl);
-        updateProgressUI();
-
-        transitionTimer = setTimeout(() => {
-          prevSlide.classList.remove('leaving', 'leaving-next', 'leaving-prev');
-          resetSlideMetrics(prevSlide);
-          transitionTimer = null;
-        }, 980);
+    function toggleAutoplay() {
+      const btn = document.getElementById('btn-auto');
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+        btn.innerHTML = '<i class="fa-solid fa-play text-xs"></i>';
+        showToast('Đã tắt tự động chạy');
+      } else {
+        autoplayTimer = setInterval(nextSlide, 5500);
+        btn.innerHTML = '<i class="fa-solid fa-pause text-xs text-electric-400"></i>';
+        showToast('Đang bật tự động chạy (5.5s)');
       }
+    }
 
-      function nextSlide() { goToSlide(currentIndex + 1); }
-      function prevSlide() { goToSlide(currentIndex - 1); }
-
-      function updateAutoplayUI(isRunning) {
-        btnAuto.innerHTML = isRunning
-          ? '<i class="fa-solid fa-pause text-xs text-gold-400"></i>'
-          : '<i class="fa-solid fa-play text-xs"></i>';
-        if (btnClosingAuto) {
-          btnClosingAuto.innerHTML = isRunning
-            ? '<i class="fa-solid fa-pause text-xs"></i><span>Tạm Dừng</span>'
-            : '<i class="fa-solid fa-play text-xs"></i><span>Chạy Tự Động</span>';
-        }
+    function toggleOverview() {
+      const modal = document.getElementById('overview-modal');
+      const grid = document.getElementById('overview-grid');
+      if (!modal.classList.contains('open')) {
+        grid.innerHTML = slides.map((s, i) => `
+          <button type="button" onclick="goToSlide(${i}); toggleOverview();"
+            class="text-left p-5 rounded-2xl border transition-all hover:scale-[1.02] cursor-pointer ${i === currentIndex ? 'bg-electric-500 text-white border-electric-400' : 'bg-white/5 text-frost-50 border-white/10 hover:bg-white/10'}">
+            <div class="flex items-center justify-between text-xs opacity-70 font-mono mb-2">
+              <span>SLIDE ${String(i + 1).padStart(2, '0')}</span>
+              <span>${s.dataset.speaker || ''}</span>
+            </div>
+            <div class="font-serif font-bold text-base leading-snug">${s.dataset.title || 'Slide ' + (i + 1)}</div>
+          </button>
+        `).join('');
       }
+      modal.classList.toggle('open');
+    }
 
-      function toggleAutoplay() {
-        if (autoplayTimer) {
-          clearInterval(autoplayTimer);
-          autoplayTimer = null;
-          updateAutoplayUI(false);
-          showToast('Đã tắt tự động chạy');
-        } else {
-          autoplayTimer = setInterval(nextSlide, 6000);
-          updateAutoplayUI(true);
-          showToast('Đang bật tự động chạy (6s/slide)');
-        }
-      }
-
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-      }
-
-      function toggleOverview() {
-        if (!overviewModal.classList.contains('open')) {
-          overviewGrid.innerHTML = slides.map((s, i) => {
-            const isActive = i === currentIndex;
-            const themeLabel = s.dataset.theme === 'dark' ? 'Nền tối' : 'Nền sáng';
-            const title = escapeHtml(s.dataset.title || ('Slide ' + (i + 1)));
-            return `
-              <button type="button" data-jump="${i}"
-                class="overview-card text-left p-5 rounded-2xl border transition-all hover:scale-[1.02] cursor-pointer ${isActive ? 'bg-vermilion-500 text-parchment-50 border-gold-300 shadow-lg shadow-vermilion-500/30' : 'bg-white/5 text-parchment-50 border-white/15 hover:bg-white/10 hover:border-gold-400/40'}">
-                <div class="flex items-center justify-between text-[11px] font-mono mb-2 opacity-75">
-                  <span>SLIDE ${String(i + 1).padStart(2, '0')}</span>
-                  <span>${themeLabel}</span>
-                </div>
-                <div class="font-serif font-bold text-base leading-snug">${title}</div>
-              </button>
-            `;
-          }).join('');
-          overviewGrid.querySelectorAll('.overview-card').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const target = parseInt(btn.dataset.jump, 10);
-              overviewModal.classList.remove('open');
-              goToSlide(target);
-            });
-          });
-          overviewModal.classList.add('open');
-        } else {
-          overviewModal.classList.remove('open');
-        }
-      }
-
-      function toggleFullscreen() {
-        const el = document.documentElement;
-        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        if (!fsEl) {
-          const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) {
-            Promise.resolve(req.call(el)).catch(() => {
-              showToast('Trình duyệt không hỗ trợ toàn màn hình');
-            });
-          } else {
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el)).catch(() => {
             showToast('Trình duyệt không hỗ trợ toàn màn hình');
-          }
+          });
         } else {
-          const exit = document.exitFullscreen || document.webkitExitFullscreen;
-          if (exit) {
-            Promise.resolve(exit.call(document)).catch(() => {});
-          }
+          showToast('Trình duyệt không hỗ trợ toàn màn hình');
         }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
       }
+    }
 
-      // Expose handlers used by inline onclick attributes
-      window.nextSlide = nextSlide;
-      window.prevSlide = prevSlide;
-      window.goToSlide = goToSlide;
-      window.toggleAutoplay = toggleAutoplay;
-      window.toggleOverview = toggleOverview;
-      window.toggleFullscreen = toggleFullscreen;
+    document.getElementById('progress-track').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const target = Math.min(totalSlides - 1, Math.floor(ratio * totalSlides));
+      goToSlide(target);
+    });
 
-      // Transition Mode Switcher
-      const modeNames = { morph: 'MORPH (Trượt parallax)', '3d': '3D (Xoay không gian)', curtain: 'CURTAIN (Vén rèm)' };
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.mode;
-          document.body.dataset.transition = mode;
-          document.querySelectorAll('.mode-btn').forEach(b => {
-            b.classList.remove('is-active');
-            b.classList.add('opacity-75');
-          });
-          btn.classList.add('is-active');
-          btn.classList.remove('opacity-75');
-          showToast(`Chuyển cảnh: ${modeNames[mode] || mode.toUpperCase()}`);
-        });
-      });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'a') toggleAutoplay();
+      else if (e.key.toLowerCase() === 'g') toggleOverview();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key.toLowerCase() === 'n') toggleNotes();
+      else if (e.key >= '1' && e.key <= '9') goToSlide(parseInt(e.key, 10) - 1);
+    });
 
-      // Interactive Lục Bộ pills (Slide 03)
-      const ministryDetail = document.getElementById('ministry-detail');
-      document.querySelectorAll('.ministry-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          const key = pill.dataset.bo;
-          const info = MINISTRY_DATA[key];
-          if (!info) return;
-          document.querySelectorAll('.ministry-pill').forEach(p => p.classList.remove('active-pill'));
-          pill.classList.add('active-pill');
-          ministryDetail.innerHTML = `<i class="fa-solid ${info.icon} text-gold-400 text-base shrink-0"></i><span><strong>${info.title}:</strong> ${info.desc}</span>`;
-        });
-      });
+    let wheelLock = false;
+    window.addEventListener('wheel', (e) => {
+      if (wheelLock || document.getElementById('overview-modal').classList.contains('open')) return;
+      if (Math.abs(e.deltaY) < 28) return;
+      wheelLock = true;
+      if (e.deltaY > 0) nextSlide();
+      else prevSlide();
+      setTimeout(() => { wheelLock = false; }, 750);
+    }, { passive: true });
 
-      // Interactive Dynasty Bar Chart (Slide 04)
-      const dynastyDetail = document.getElementById('dynasty-detail');
-      function selectDynasty(col) {
-        const key = col.dataset.dynasty;
-        if (!DYNASTY_DATA[key]) return;
-        document.querySelectorAll('.bar-col-wrap').forEach(c => c.classList.remove('selected-bar'));
-        col.classList.add('selected-bar');
-        dynastyDetail.innerHTML = `<i class="fa-solid fa-scroll text-vermilion-600 mt-0.5 shrink-0"></i><span>${DYNASTY_DATA[key]}</span>`;
-      }
-      document.querySelectorAll('.bar-col-wrap').forEach(col => {
-        col.addEventListener('click', () => selectDynasty(col));
-        col.addEventListener('mouseenter', () => selectDynasty(col));
-        col.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            selectDynasty(col);
-          }
-        });
-      });
-
-      // Progress Track Click + Keyboard
-      progressTrack.addEventListener('click', (e) => {
-        const rect = progressTrack.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const target = Math.min(totalSlides - 1, Math.floor(ratio * totalSlides));
-        goToSlide(target);
-      });
-
-      // Keyboard Navigation
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
-          overviewModal.classList.remove('open');
-          return;
-        }
-        if (overviewModal.classList.contains('open')) return;
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-
-        if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
-        else if (e.key === ' ') {
-          if (tag !== 'button') { e.preventDefault(); nextSlide(); }
-        }
-        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
-        else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
-        else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
-        else if (e.key.toLowerCase() === 'a') toggleAutoplay();
-        else if (e.key.toLowerCase() === 'g') toggleOverview();
-        else if (e.key.toLowerCase() === 'f') toggleFullscreen();
-        else if (e.key >= '1' && e.key <= '9') goToSlide(parseInt(e.key, 10) - 1);
-        else if (e.key === '0') goToSlide(9);
-      });
-
-      // Smart Debounced Mouse Wheel (never conflicts with vertical scrolling on small screens)
-      let wheelLock = false;
-      window.addEventListener('wheel', (e) => {
-        if (wheelLock || overviewModal.classList.contains('open')) return;
-        if (Math.abs(e.deltaY) < 30 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-
-        const active = slides[currentIndex];
-        const canScroll = active.scrollHeight > active.clientHeight + 8;
-        if (canScroll) {
-          const atTop = active.scrollTop <= 2;
-          const atBottom = active.scrollTop + active.clientHeight >= active.scrollHeight - 2;
-          if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
-        }
-
-        wheelLock = true;
-        if (e.deltaY > 0) nextSlide();
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 55) {
+        if (dx < 0) nextSlide();
         else prevSlide();
-        setTimeout(() => { wheelLock = false; }, 750);
-      }, { passive: true });
-
-      // Touch Swipe (ignores vertical scrolls inside tall slides)
-      let touchStartX = 0;
-      let touchStartY = 0;
-      window.addEventListener('touchstart', (e) => {
-        if (overviewModal.classList.contains('open') || e.touches.length !== 1) return;
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-      }, { passive: true });
-      window.addEventListener('touchend', (e) => {
-        if (overviewModal.classList.contains('open')) return;
-        const dx = e.changedTouches[0].screenX - touchStartX;
-        const dy = e.changedTouches[0].screenY - touchStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-          if (dx < 0) nextSlide();
-          else prevSlide();
-        }
-      }, { passive: true });
-
-      // Smooth Parallax Lerp
-      let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
-      window.addEventListener('mousemove', (e) => {
-        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-      }, { passive: true });
-
-      function parallaxLoop() {
-        curX += (mouseX - curX) * 0.08;
-        curY += (mouseY - curY) * 0.08;
-        const active = slides[currentIndex];
-        if (active) {
-          active.querySelectorAll('[data-parallax]').forEach(el => {
-            const strength = parseFloat(el.dataset.parallax || '12');
-            el.style.transform = `translate3d(${(curX * strength).toFixed(2)}px, ${(curY * strength).toFixed(2)}px, 0)`;
-          });
-        }
-        requestAnimationFrame(parallaxLoop);
       }
-      requestAnimationFrame(parallaxLoop);
+    }, { passive: true });
 
-      // Persistent Ambient Canvas Particles
-      const canvas = document.getElementById('particles-canvas');
-      const ctx = canvas.getContext('2d');
-      let cw = window.innerWidth;
-      let ch = window.innerHeight;
-      function resizeCanvas() {
-        cw = window.innerWidth;
-        ch = window.innerHeight;
-        canvas.width = cw;
-        canvas.height = ch;
-      }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      const particleCount = cw < 640 ? 22 : 40;
-      const particles = Array.from({ length: particleCount }, () => ({
-        x: Math.random() * cw,
-        y: Math.random() * ch,
-        r: Math.random() * 2 + 0.7,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        a: Math.random() * 0.38 + 0.14
-      }));
-
-      function drawParticles() {
-        ctx.clearRect(0, 0, cw, ch);
-        const isDark = document.body.classList.contains('theme-dark');
-        ctx.fillStyle = isDark ? 'rgba(226, 185, 109, 0.42)' : 'rgba(154, 46, 35, 0.16)';
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x = cw;
-          if (p.x > cw) p.x = 0;
-          if (p.y < 0) p.y = ch;
-          if (p.y > ch) p.y = 0;
-          ctx.globalAlpha = p.a;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-        requestAnimationFrame(drawParticles);
-      }
-      drawParticles();
-
-      // Close overview when clicking backdrop outside grid
-      overviewModal.addEventListener('click', (e) => {
-        if (e.target === overviewModal) overviewModal.classList.remove('open');
+    let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+    function parallaxLoop() {
+      curX += (mouseX - curX) * 0.08;
+      curY += (mouseY - curY) * 0.08;
+      document.querySelectorAll('.slide.active [data-parallax]').forEach(el => {
+        const strength = parseFloat(el.dataset.parallax || '12');
+        el.style.transform = `translate3d(${curX * strength}px, ${curY * strength}px, 0)`;
       });
+      requestAnimationFrame(parallaxLoop);
+    }
+    requestAnimationFrame(parallaxLoop);
 
-      // Initialize first slide
-      updateAmbient(slides[0]);
-      animateSlideMetrics(slides[0]);
-      updateProgressUI();
-    })();
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 38; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        a: Math.random() * 0.4 + 0.15
+      });
+    }
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isDark = document.body.classList.contains('theme-dark');
+      ctx.fillStyle = isDark ? 'rgba(248, 250, 252, 0.35)' : 'rgba(15, 23, 42, 0.2)';
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+        ctx.globalAlpha = p.a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // Init first slide
+    updateAmbient(slides[0]);
+    updateSpeakerUI(slides[0]);
+    animateSlideMetrics(slides[0]);
   </script>
 </body>
 </html>
